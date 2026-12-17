@@ -1,0 +1,18 @@
+api:
+  specs:
+  - openapi: ./openapi.yml
+    overrides: ./openapi-overrides.yml
+    settings:
+      title-as-schema-name: false
+groups:
+  python:
+    generators:
+    - name: fernapi/fern-python-sdk
+      version: 5.43.3
+      output:
+        location: local-file-system
+        path: ../build/python
+      config:
+        client_class_name: ZvenoAI
+        package_name: zvenoai
+      smart-casing-digit-word-boundary: true

@@ -1,0 +1,5457 @@
+openapi: 3.0.0
+info:
+  title: ZvenoAI API
+  version: 3.84.1
+  description: 'Публичный API ZvenoAI: сотни моделей через один ключ, оплата в рублях.'
+servers:
+- url: https://api.zveno.ai
+  description: Production
+security:
+- BearerAuth: []
+tags:
+- name: Activity
+- name: Audio
+- name: Chat
+- name: Credits
+- name: Embeddings
+- name: Files
+- name: Generation
+- name: Images
+- name: Key
+- name: Messages
+- name: Models
+- name: Moderation
+- name: Rerank
+- name: Responses
+- name: Videos
+paths:
+  /v1/activity:
+    get:
+      operationId: V1Activity_getActivity
+      summary: Get User Activity
+      description: 'Возвращает активность пользователя, сгруппированную по дате и модели,
+
+        за последние 30 завершённых UTC-дней.
+
+
+        Поддерживает фильтрацию по конкретной дате.'
+      parameters:
+      - name: date
+        in: query
+        required: false
+        description: Фильтр по дате (YYYY-MM-DD). Если не указан — последние 30 дней.
+        schema:
+          type: string
+        explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1ActivityResponse'
+      tags:
+      - Activity
+      security:
+      - BearerAuth: []
+  /v1/audio/transcriptions:
+    post:
+      operationId: V1Audio_transcribe
+      summary: Audio Transcriptions
+      description: 'Транскрибирует аудиофайл в текст.
+
+        Совместим с OpenAI Audio Transcriptions API — можно использовать любой OpenAI SDK,
+
+        указав `base_url: "https://api.zveno.ai/v1"`.
+
+
+        Ограничение на размер файла: **25 MB**.
+
+
+        Поддерживаемые форматы входного аудио: `mp3`, `mp4`, `mpeg`, `mpga`, `m4a`, `wav`, `webm`.
+
+
+        Формат ответа (`response_format`) зависит от модели и подключения.
+
+        При прямом подключении:
+
+        - `openai/whisper-1` — `json`, `text`, `srt`, `verbose_json`, `vtt`
+
+        - `openai/gpt-4o-transcribe`, `openai/gpt-4o-mini-transcribe` — `json`, `text`
+
+        - `openai/gpt-4o-transcribe-diarize` — `json`, `text`, `diarized_json` (с сегментами по говорящим)
+
+
+        Для остальных подключений доступны только `json` и `text`. Неподдерживаемый формат возвращает 400 с `error.metadata.reason
+        = response_format_unsupported` до обращения к поставщику.
+
+
+        Референсные аудио-сэмплы говорящих (`known_speaker_references`) передаются как data URLs
+
+        и принимают те же форматы, что и входной файл.
+
+
+        Модель указывается в формате `vendor/model` (например, `openai/whisper-1`).
+
+
+        Аутентификация: `Authorization: Bearer <api-key>`.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioTranscriptionResponse'
+        '400':
+          description: 400 Bad Request — invalid or missing params, malformed input, CORS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Audio
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoutesAudioTranscriptionMultipart'
+      security:
+      - BearerAuth: []
+  /v1/chat/completions:
+    post:
+      operationId: V1Chat_chatCompletion
+      summary: Chat Completions
+      description: 'Создает chat completion запрос к LLM-модели.
+
+        Совместим с OpenAI Chat Completions API — можно использовать любой OpenAI SDK,
+
+        указав `base_url: "https://api.zveno.ai/v1"`.
+
+
+        Поддерживает:
+
+        - Обычный и streaming (`stream: true`) режимы
+
+        - Function calling / tool use
+
+        - Vision (изображения в сообщениях)
+
+        - Structured output (JSON schema, grammar)
+
+        - Reasoning (extended thinking)
+
+        - Мульти-модельный fallback (`models: [...]`)
+
+        - Настройки выбора провайдера (`provider`)
+
+
+        Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
+
+
+        Аутентификация: `Authorization: Bearer <api-key>`.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatCompletionResponse'
+            text/event-stream:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ChatCompletionStreamChunk'
+                - $ref: '#/components/schemas/ChatCompletionStreamErrorChunk'
+        '400':
+          description: '400 Bad Request — invalid or missing params, malformed input, CORS.
+
+            Невалидный запрос, в том числе модель генерации видео (`video_generation`): используйте /v1/videos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: '402 Payment Required — insufficient account credits or exhausted API key
+
+            budget; error.metadata несёт PaymentRequiredErrorMetadata с машиночитаемым
+
+            reason и моментом сброса окна. Вариант api_key_budget_exceeded возможен
+
+            только при аутентификации API-ключом; на JWT-маршрутах /frontend/v1 —
+
+            account_insufficient_funds или negative_balance.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 403 Forbidden — model requires moderation and input was flagged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '408':
+          description: 408 Request Timeout — request timed out before completion.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: 429 Too Many Requests — request was rate limited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 Bad Gateway — chosen model/provider is down or returned an invalid response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 503 Service Unavailable — no available provider satisfies routing requirements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatCompletionRequest'
+      security:
+      - BearerAuth: []
+  /v1/credits:
+    get:
+      operationId: V1Credits_getCredits
+      summary: Get Credits
+      description: 'Возвращает информацию о кредитах пользователя:
+
+        общую сумму зачислений, общую сумму списаний и текущий баланс.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditsResponse'
+      tags:
+      - Credits
+      security:
+      - BearerAuth: []
+  /v1/embeddings:
+    post:
+      operationId: V1Embeddings_createEmbeddings
+      summary: Create Embeddings
+      description: 'Генерирует векторные представления (embeddings) для текста.
+
+        Совместим с OpenAI Embeddings API — можно использовать любой OpenAI SDK,
+
+        указав `base_url: "https://api.zveno.ai/v1"`.
+
+
+        Поддерживает:
+
+        - Единичный и batch input (строка или массив строк)
+
+        - Выбор формата (float, base64)
+
+        - Настройки выбора провайдера (`provider`)
+
+
+        Модель указывается в формате `vendor/model` (например, `openai/text-embedding-3-small`).
+
+
+        Аутентификация: `Authorization: Bearer <api-key>`.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbeddingsResponse'
+      tags:
+      - Embeddings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmbeddingsRequest'
+      security:
+      - BearerAuth: []
+  /v1/embeddings/models:
+    get:
+      operationId: V1Embeddings_listModels
+      summary: List Embedding Models
+      description: 'Возвращает список доступных embedding моделей с информацией
+
+        о размерности, ценах и поддерживаемых возможностях.
+
+
+        Авторизация не требуется.'
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Поиск по названию, вендору или описанию
+        schema:
+          type: string
+        explode: false
+      - name: model_type
+        in: query
+        required: false
+        description: Фильтр по типу модели
+        schema:
+          type: string
+        explode: false
+      - name: sort_by
+        in: query
+        required: false
+        description: Поле сортировки; popularity — по умолчанию, по убыванию (desc). rank устарел и будет удалён в 4.0.0.
+        schema:
+          type: string
+        explode: false
+      - name: sort_order
+        in: query
+        required: false
+        description: Направление сортировки (asc, desc); для popularity по умолчанию desc.
+        schema:
+          type: string
+        explode: false
+      - name: page
+        in: query
+        required: false
+        description: Номер страницы
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: per_page
+        in: query
+        required: false
+        description: Количество на странице (max 100)
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbeddingsModelsListResponse'
+      tags:
+      - Embeddings
+      security:
+      - BearerAuth: []
+  /v1/files:
+    post:
+      operationId: V1Files_upload
+      summary: Upload File
+      description: 'Загружает файл. Тело передаётся потоком, файл появляется в списке только после
+
+        успешного ответа.'
+      parameters:
+      - name: anthropic-version
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/AnthropicFile'
+                - $ref: '#/components/schemas/OpenAIFile'
+        '400':
+          description: 400 — неверный запрос, неподдерживаемый тип файла или параметр, превышен лимит аккаунта
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '401':
+          description: 401 — неверный или отключённый ключ
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '403':
+          description: 403 — загрузка доступна после хотя бы одного пополнения баланса деньгами
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '413':
+          description: 413 — файл больше 32 МБ
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '429':
+          description: 429 — превышена частота загрузок, повторите позже
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '502':
+          description: 502 — хранилище файлов недоступно, файл не сохранён либо не удалён
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '503':
+          description: 503 — общее хранилище файлов заполнено, повторите позже
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+      tags:
+      - Files
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoutesFileUploadMultipart'
+      security:
+      - BearerAuth: []
+    get:
+      operationId: V1Files_list
+      summary: List Files
+      description: 'Возвращает файлы аккаунта от новых к старым.
+
+
+        Курсор — идентификатор последнего файла предыдущей страницы. Его принимают
+
+        равнозначные параметры `after` (OpenAI SDK), `after_id` и `page` (Anthropic SDK);
+
+        разные значения в одном запросе дают 400. `before_id` и `order=asc` не
+
+        поддерживаются (400).'
+      parameters:
+      - name: anthropic-version
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        description: Размер страницы, 1–1000. По умолчанию 20 в формате Anthropic и 1000 в формате OpenAI
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: after
+        in: query
+        required: false
+        description: Курсор OpenAI SDK
+        schema:
+          type: string
+        explode: false
+      - name: after_id
+        in: query
+        required: false
+        description: Курсор Anthropic SDK
+        schema:
+          type: string
+        explode: false
+      - name: page
+        in: query
+        required: false
+        description: Курсор Anthropic SDK из `next_page`
+        schema:
+          type: string
+        explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/AnthropicFileList'
+                - $ref: '#/components/schemas/OpenAIFileList'
+        '400':
+          description: 400 — неверный запрос, неподдерживаемый тип файла или параметр, превышен лимит аккаунта
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '401':
+          description: 401 — неверный или отключённый ключ
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+      tags:
+      - Files
+      security:
+      - BearerAuth: []
+  /v1/files/{file_id}:
+    get:
+      operationId: V1Files_retrieve
+      summary: Retrieve File
+      description: Возвращает метаданные файла.
+      parameters:
+      - name: anthropic-version
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/AnthropicFile'
+                - $ref: '#/components/schemas/OpenAIFile'
+        '401':
+          description: 401 — неверный или отключённый ключ
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '404':
+          description: '404 — файла нет у этого аккаунта: чужой, удалённый или неизвестный идентификатор'
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+      tags:
+      - Files
+      security:
+      - BearerAuth: []
+    delete:
+      operationId: V1Files_delete
+      summary: Delete File
+      description: 'Удаляет файл у поставщика и из списка аккаунта. Запросы со ссылкой на удалённый
+
+        файл получают 404.'
+      parameters:
+      - name: anthropic-version
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/AnthropicFileDeleted'
+                - $ref: '#/components/schemas/OpenAIFileDeleted'
+        '401':
+          description: 401 — неверный или отключённый ключ
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '404':
+          description: '404 — файла нет у этого аккаунта: чужой, удалённый или неизвестный идентификатор'
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '502':
+          description: 502 — хранилище файлов недоступно, файл не сохранён либо не удалён
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+      tags:
+      - Files
+      security:
+      - BearerAuth: []
+  /v1/generation:
+    get:
+      operationId: V1Generation_getGeneration
+      summary: Get Generation
+      description: 'Возвращает метаданные конкретной генерации (API-запроса):
+
+        модель, провайдер, токены, стоимость, задержку и статус.'
+      parameters:
+      - name: id
+        in: query
+        required: true
+        description: Идентификатор генерации (usage ID)
+        schema:
+          type: string
+        explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerationResponse'
+      tags:
+      - Generation
+      security:
+      - BearerAuth: []
+  /v1/images:
+    post:
+      operationId: V1Images_createImages
+      summary: Create Image Generation
+      description: Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageGenerationResponse'
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 403 Forbidden — model requires moderation and input was flagged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 Bad Gateway — chosen model/provider is down or returned an invalid response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 503 Service Unavailable — no available provider satisfies routing requirements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Images
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageGenerationRequest'
+      security:
+      - BearerAuth: []
+  /v1/images/generations:
+    post:
+      operationId: V1Images_createImageGenerations
+      summary: Create Image Generation (OpenAI path)
+      description: 'Тот же запрос, что `POST /v1/images`, по пути OpenAI Images API: сюда шлёт
+
+        `client.images.generate()` из OpenAI SDK при `base_url: "https://api.zveno.ai/v1"`.
+
+        Тело, ответы и списание совпадают с `POST /v1/images`.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageGenerationResponse'
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 403 Forbidden — model requires moderation and input was flagged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 Bad Gateway — chosen model/provider is down or returned an invalid response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 503 Service Unavailable — no available provider satisfies routing requirements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Images
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageGenerationRequest'
+      security:
+      - BearerAuth: []
+  /v1/key:
+    get:
+      operationId: V1Key_getKey
+      summary: Get Key
+      description: 'Возвращает лимит, расход текущего API-ключа и баланс аккаунта.
+
+        Все денежные суммы — числа JSON в рублях, currency = RUB.
+
+        Дневные, недельные и месячные окна расхода считаются по Москве (Europe/Moscow).
+
+        Без лимита limit и limit_remaining равны null.
+
+        Доступен при исчерпанном бюджете ключа.
+
+
+        Аутентификация: Authorization: Bearer <api-key>.
+
+        При входе по JWT возвращает 401, error.metadata.reason = api_key_required.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Key
+      security:
+      - BearerAuth: []
+  /v1/messages:
+    post:
+      operationId: V1Messages_createMessage
+      summary: Messages
+      description: 'Создает запрос к LLM-модели через Anthropic Messages API.
+
+        Совместим с Anthropic SDK и Claude Code — можно использовать любой Anthropic SDK,
+
+        указав `base_url: "https://api.zveno.ai"`.
+
+
+        Поддерживает:
+
+        - Обычный и streaming (`stream: true`) режимы
+
+        - Tool use (function calling)
+
+        - Vision (изображения в сообщениях)
+
+        - Extended thinking
+
+        - Prompt caching (`cache_control`)
+
+        - Computer use tools
+
+        - Автоматический failover между провайдерами
+
+
+        Модель указывается в формате `vendor/model` (например, `anthropic/claude-sonnet-4-20250514`).
+
+
+        Аутентификация: `Authorization: Bearer <api-key>` или `x-api-key: <api-key>`.
+
+        Заголовок `x-api-key` автоматически нормализуется для совместимости
+
+        с Claude Code и Anthropic SDK.
+
+
+        Тело запроса проксируется к провайдеру без конвертации формата,
+
+        единственное преобразование — замена поля `model` на provider-specific ID.
+
+        При включённой Маске дополнительно выполняются преобразования,
+
+        описанные в поле maska_enabled ключа API.
+
+
+        Ошибки возвращаются в формате Anthropic:
+
+        `{"type": "error", "error": {"type": "<error_type>", "message": "<message>"}}`.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnthropicMessagesResponse'
+        '400':
+          description: 'Невалидный запрос, в том числе модель генерации видео (`video_generation`): используйте /v1/videos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnthropicErrorEvent'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnthropicErrorEvent'
+        '413':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnthropicErrorEvent'
+        '503':
+          description: Service unavailable.
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: integer
+                format: int32
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnthropicErrorEvent'
+      tags:
+      - Messages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnthropicMessagesRequest'
+      security:
+      - BearerAuth: []
+  /v1/models:
+    get:
+      operationId: V1Models_listModels
+      summary: List Models
+      description: 'Возвращает список доступных LLM-моделей в формате, совместимом с OpenAI Models API.
+
+        Авторизация не требуется.
+
+
+        Поддерживает:
+
+        - Поиск по названию, вендору и описанию (`search`)
+
+        - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation)
+
+        - Фильтрацию по выходным модальностям (`output_modality`: text, image, audio, embeddings, video)
+
+        - Гибкую сортировку (по цене, контексту, рейтингу и др.)
+
+        - Пагинацию
+
+
+        Каждая модель содержит информацию о вендоре, контекстном окне,
+
+        поддерживаемых модальностях, ценах и возможностях (tool use, vision, streaming и др.).'
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Поиск по названию, вендору или описанию
+        schema:
+          type: string
+        explode: false
+      - name: model_type
+        in: query
+        required: false
+        description: 'Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation); другое значение
+          — 400.
+
+          Без фильтра возвращаются только chat и audio_transcription.
+
+          Модели embeddings — в GET /v1/embeddings/models.'
+        schema:
+          type: string
+        explode: false
+      - name: output_modality
+        in: query
+        required: false
+        description: 'Фильтр по выходным модальностям (text, image, audio, embeddings, video), значения через запятую; неизвестное
+          значение — 400.
+
+          Подходит модель, у которой есть хотя бы одна из перечисленных модальностей.
+
+          Модели с неизвестными модальностями фильтр не возвращает.'
+        schema:
+          type: array
+          items:
+            type: string
+        explode: false
+      - name: sort_by
+        in: query
+        required: false
+        description: Поле для сортировки (name, display_name, vendor, context_length, price, avg_price, created_at, input_price,
+          output_price, rank, popularity). popularity — по умолчанию, по убыванию (desc). rank устарел и будет удалён в 4.0.0.
+        schema:
+          type: string
+        explode: false
+      - name: sort_order
+        in: query
+        required: false
+        description: Направление сортировки (asc, desc); для popularity по умолчанию desc.
+        schema:
+          type: string
+        explode: false
+      - name: page
+        in: query
+        required: false
+        description: Номер страницы
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: per_page
+        in: query
+        required: false
+        description: Количество на странице (max 100)
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelsListResponse'
+      tags:
+      - Models
+      security:
+      - BearerAuth: []
+  /v1/models/{vendor}/{model}/providers:
+    get:
+      operationId: V1Models_listModelProviders
+      summary: List Model Providers
+      description: 'Возвращает список провайдеров для конкретной модели с информацией
+
+        о ценах, поддерживаемых возможностях (streaming, tool use) и статусе.
+
+
+        Путь: `/v1/models/{vendor}/{model}/providers`
+
+        (например, `/v1/models/anthropic/claude-sonnet-4-20250514/providers`).'
+      parameters:
+      - name: vendor
+        in: path
+        required: true
+        description: Вендор модели (например, "openai", "anthropic", "google")
+        schema:
+          type: string
+      - name: model
+        in: path
+        required: true
+        description: Название модели (например, "gpt-4o", "claude-sonnet-4-20250514")
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelProvidersResponse'
+      tags:
+      - Models
+      security:
+      - BearerAuth: []
+  /v1/moderations:
+    post:
+      operationId: Moderation_moderate
+      summary: Moderations
+      description: Модерация контента
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationResponse'
+      tags:
+      - Moderation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerationRequest'
+      security:
+      - BearerAuth: []
+  /v1/rerank:
+    post:
+      operationId: V1Rerank_createRerank
+      summary: Create Rerank
+      description: 'Ранжирует документы по релевантности поисковому запросу.
+
+        Принимает строки или объекты с текстом и/или изображением.
+
+        Результаты отсортированы по убыванию релевантности.
+
+        usage.cost — фактически списанная сумма в рублях.
+
+
+        Ошибки 400: error.metadata.reason = empty_documents при пустом списке;
+
+        top_n_out_of_range, если top_n меньше 1 или больше количества документов.
+
+
+        Аутентификация: Authorization: Bearer <api-key>.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RerankResponse'
+        '400':
+          description: 400 Bad Request — invalid or missing params, malformed input, CORS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: '402 Payment Required — insufficient account credits or exhausted API key
+
+            budget; error.metadata несёт PaymentRequiredErrorMetadata с машиночитаемым
+
+            reason и моментом сброса окна. Вариант api_key_budget_exceeded возможен
+
+            только при аутентификации API-ключом; на JWT-маршрутах /frontend/v1 —
+
+            account_insufficient_funds или negative_balance.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: 429 Too Many Requests — request was rate limited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 Bad Gateway — chosen model/provider is down or returned an invalid response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 503 Service Unavailable — no available provider satisfies routing requirements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Rerank
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RerankRequest'
+      security:
+      - BearerAuth: []
+  /v1/responses:
+    post:
+      operationId: V1Responses_createResponse
+      summary: Responses
+      description: 'Создает response запрос к LLM-модели через OpenAI Responses API.
+
+        Совместим с OpenAI Responses API — можно использовать любой OpenAI SDK,
+
+        указав `base_url: "https://api.zveno.ai/v1"`.
+
+
+        Поддерживает:
+
+        - Текстовый, массивный и multi-turn input
+
+        - Обычный и streaming (`stream: true`) режимы
+
+        - Function calling / tool use
+
+        - Structured output (JSON schema)
+
+        - Reasoning (extended thinking)
+
+        - Multi-turn conversations (`previous_response_id`)
+
+        - Мульти-модельный fallback (`models: [...]`)
+
+        - Настройки выбора провайдера (`provider`)
+
+
+        Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
+
+
+        Аутентификация: `Authorization: Bearer <api-key>`.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponsesResponse'
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/ResponsesStreamEvent'
+        '400':
+          description: '400 Bad Request — invalid or missing params, malformed input, CORS.
+
+            Невалидный запрос, в том числе модель генерации видео (`video_generation`): используйте /v1/videos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: '402 Payment Required — insufficient account credits or exhausted API key
+
+            budget; error.metadata несёт PaymentRequiredErrorMetadata с машиночитаемым
+
+            reason и моментом сброса окна. Вариант api_key_budget_exceeded возможен
+
+            только при аутентификации API-ключом; на JWT-маршрутах /frontend/v1 —
+
+            account_insufficient_funds или negative_balance.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 403 Forbidden — model requires moderation and input was flagged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '408':
+          description: 408 Request Timeout — request timed out before completion.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: 429 Too Many Requests — request was rate limited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 Bad Gateway — chosen model/provider is down or returned an invalid response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 503 Service Unavailable — no available provider satisfies routing requirements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Responses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResponsesRequest'
+      security:
+      - BearerAuth: []
+  /v1/videos:
+    post:
+      operationId: V1Videos_createVideo
+      summary: Submit Video Generation
+      description: 'Отправляет асинхронный запрос на генерацию видео. Стоимость удерживается
+
+        на балансе при создании задачи; нехватка средств — 402.'
+      parameters:
+      - $ref: '#/components/parameters/VideoIdempotencyKey'
+      responses:
+        '202':
+          description: The request has been accepted for processing, but processing has not yet completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoJobResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 403 Forbidden — model requires moderation and input was flagged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Videos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVideoRequest'
+      security:
+      - BearerAuth: []
+  /v1/videos/models:
+    get:
+      operationId: V1Videos_listVideoModels
+      summary: List Video Models
+      description: 'Каталог доступных видеомоделей. Публичный (auth не требуется), как и /v1/models. Модели упорядочены по
+        popularity_users_30d desc, затем created_at desc, затем slug asc. Status codes: 200, 500'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoModelsListResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Videos
+      security:
+      - BearerAuth: []
+  /v1/videos/{id}:
+    get:
+      operationId: V1Videos_getVideo
+      summary: Get Video Job Status
+      description: 'Возвращает текущий статус и результат задачи видеогенерации. Status codes for GET /videos/{jobId}: 200,
+        401, 404, 500'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Public ID job'а (формат vj_<uuid>)
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoJobResponse'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Videos
+      security:
+      - BearerAuth: []
+  /v1/videos/{id}/content:
+    get:
+      operationId: V1Videos_getVideoContent
+      summary: Download Video Content
+      description: 'Стримит содержимое своей задачи: 200/206; неготовая, истёкшая или чужая — 404.
+
+        Range поддерживает 206 и 416. error.code числовой и совпадает с HTTP status.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Public ID job'а (формат vj_<uuid>)
+        schema:
+          type: string
+      - name: index
+        in: query
+        required: false
+        description: Индекс видео. По умолчанию 0; сейчас поддерживается только 0, иначе 400.
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: Range
+        in: header
+        required: false
+        description: Range-заголовок для частичной загрузки
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          headers:
+            Content-Length:
+              required: false
+              description: Заголовок отсутствует, если длина неизвестна.
+              schema:
+                type: integer
+                format: int64
+            Accept-Ranges:
+              required: false
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '206':
+          description: Successful
+          headers:
+            Content-Length:
+              required: false
+              schema:
+                type: integer
+                format: int64
+            Accept-Ranges:
+              required: false
+              schema:
+                type: string
+            Content-Range:
+              required: true
+              schema:
+                type: string
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '416':
+          description: Client error
+          headers:
+            Content-Range:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Videos
+      security:
+      - BearerAuth: []
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: API-ключ ZvenoAI
+  parameters:
+    VideoIdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: 'Необязательный ключ повтора, до 255 символов, в пределах пользователя.
+
+        Повтор с тем же ключом и тем же телом возвращает 202 с той же задачей:
+
+        без второй задачи, резерва и списания. С другим телом — 409
+
+        metadata.reason=idempotency_key_reused. Ключ хранится 24 часа.
+
+        Без заголовка каждый запрос создаёт новую задачу.'
+      schema:
+        type: string
+  schemas:
+    ErrorObject:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: HTTP status code (тот же, что у response). 400/401/402/403/408/429/502/503 — стандартные коды ошибок
+            запроса маршрутизатора.
+        message:
+          type: string
+          description: Human-readable error description (англ. или ru). Не предназначено для programmatic-парсинга.
+        metadata:
+          type: object
+          additionalProperties: {}
+          description: Optional structured context. Shape зависит от типа ошибки — см. ModerationErrorMetadata / ProviderErrorMetadata
+            / RequestValidationErrorMetadata / PaymentRequiredErrorMetadata для известных variants.
+      description: 'Error body. code — целое число, совпадающее с HTTP status. message —
+
+        человекочитаемое сообщение. metadata — необязательный context (provider
+
+        raw payload, moderation reasons, retry hints, validation params).'
+    ErrorResponse:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorObject'
+      description: 'Standard error envelope (compatible with the router).
+
+
+        Для request errors HTTP status code равен error.code: client может
+
+        полагаться на любой из двух источников.'
+    StreamErrorObject:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          anyOf:
+          - type: string
+          - type: integer
+            format: int32
+          description: Provider/API error code. The router may emit either a string code or a numeric HTTP-style code.
+        message:
+          type: string
+          description: Human-readable error description.
+      description: Error object used by streaming/generation events after HTTP headers were sent.
+    AnthropicCacheControl:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип кэширования ("ephemeral")
+        ttl:
+          type: string
+          enum:
+          - 5m
+          - 1h
+          description: 'Срок записи: "5m" (по умолчанию) или "1h"'
+      description: 'Пометка кэша промпта. Запись в кэш стоит 1,25 цены входа (2 — при ttl "1h"),
+
+        чтение из кэша — 0,1 цены входа; префикс короче минимума модели не кэшируется.'
+    AnthropicContentBlock:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип блока ("text", "image", "tool_use", "tool_result", "thinking", "redacted_thinking")
+        text:
+          type: string
+          description: Текст (для type="text")
+        source:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicImageSource'
+          description: Источник изображения (для type="image")
+        id:
+          type: string
+          description: ID вызова инструмента (для type="tool_use" и "tool_result")
+        name:
+          type: string
+          description: Имя инструмента (для type="tool_use")
+        input:
+          description: Входные данные (для type="tool_use")
+        tool_use_id:
+          type: string
+          description: ID tool_use к которому относится результат (для type="tool_result")
+        content:
+          description: Содержимое результата — строка или массив блоков (для type="tool_result")
+        is_error:
+          type: boolean
+          description: Успешно ли выполнение инструмента (для type="tool_result")
+        cache_control:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicCacheControl'
+          description: Тип кэширования ("ephemeral")
+        thinking:
+          type: string
+          description: Thinking текст (для type="thinking")
+        data:
+          type: string
+          description: Данные (для type="redacted_thinking")
+      description: Часть содержимого сообщения Anthropic
+    AnthropicErrorDetail:
+      type: object
+      required:
+      - type
+      - message
+      properties:
+        type:
+          type: string
+          description: Тип ошибки ("invalid_request_error", "authentication_error", "api_error", etc.)
+        message:
+          type: string
+          description: Сообщение об ошибке
+        metadata:
+          type: object
+          additionalProperties: {}
+          description: 'Наши причины отказа: reason, param (путь к полю), retry_after_seconds. У ошибок, пришедших от модели
+            без изменений, отсутствует.'
+      description: Детали ошибки Anthropic
+    AnthropicErrorEvent:
+      type: object
+      required:
+      - type
+      - error
+      properties:
+        type:
+          type: string
+          description: Тип события ("error")
+        error:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicErrorDetail'
+          description: Объект ошибки
+      description: SSE событие error
+    AnthropicErrorResponse:
+      type: object
+      required:
+      - type
+      - error
+      properties:
+        type:
+          type: string
+          enum:
+          - error
+          description: Тип объекта
+        error:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicErrorDetail'
+          description: Тип ошибки и сообщение
+      description: Ошибка в формате Anthropic (запрос с заголовком `anthropic-version`)
+    AnthropicFile:
+      type: object
+      required:
+      - id
+      - type
+      - filename
+      - mime_type
+      - size_bytes
+      - created_at
+      - downloadable
+      properties:
+        id:
+          type: string
+          description: Идентификатор файла (`file_…`)
+        type:
+          type: string
+          enum:
+          - file
+          description: Тип объекта
+        filename:
+          type: string
+          description: Имя файла
+        mime_type:
+          type: string
+          description: 'MIME-тип, определённый по содержимому: `application/pdf`, `text/plain`, `image/jpeg`, `image/png`,
+            `image/gif`, `image/webp`'
+        size_bytes:
+          type: integer
+          format: int64
+          description: Размер в байтах
+        created_at:
+          type: string
+          format: date-time
+          description: Время загрузки
+        downloadable:
+          type: boolean
+          description: 'Загруженные файлы скачать нельзя: всегда `false`'
+      description: Файл в формате Anthropic Files API (запрос с заголовком `anthropic-version`)
+    AnthropicFileDeleted:
+      type: object
+      required:
+      - id
+      - type
+      properties:
+        id:
+          type: string
+          description: Идентификатор удалённого файла
+        type:
+          type: string
+          enum:
+          - file_deleted
+          description: Тип объекта
+      description: Результат удаления файла в формате Anthropic Files API
+    AnthropicFileList:
+      type: object
+      required:
+      - data
+      - has_more
+      - first_id
+      - last_id
+      - next_page
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnthropicFile'
+          description: Файлы, от новых к старым
+        has_more:
+          type: boolean
+          description: Есть ли следующая страница
+        first_id:
+          type: string
+          nullable: true
+          description: Идентификатор первого файла страницы
+        last_id:
+          type: string
+          nullable: true
+          description: Идентификатор последнего файла страницы; передаётся в `after_id`
+        next_page:
+          type: string
+          nullable: true
+          description: Курсор следующей страницы для параметра `page`; `null` на последней странице
+      description: Список файлов в формате Anthropic Files API
+    AnthropicImageSource:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип источника ("base64", "url" или "file")
+        media_type:
+          type: string
+          description: Media type (например, "image/jpeg", "image/png")
+        data:
+          type: string
+          description: Base64 данные (для type="base64")
+        url:
+          type: string
+          description: URL изображения (для type="url")
+        file_id:
+          type: string
+          description: Идентификатор файла из `POST /v1/files` (для type="file")
+      description: Источник изображения или документа (base64, URL или загруженный файл)
+    AnthropicMessage:
+      type: object
+      required:
+      - role
+      - content
+      properties:
+        role:
+          type: string
+          description: Роль отправителя ("user" или "assistant")
+        content:
+          description: Содержимое — строка или массив content blocks
+      description: Сообщение Anthropic (user или assistant)
+    AnthropicMessagesRequest:
+      type: object
+      required:
+      - model
+      - messages
+      - max_tokens
+      properties:
+        model:
+          type: string
+          description: ID модели (например, "anthropic/claude-sonnet-4-20250514"). Суффиксы :floor/:nitro задают provider.sort
+            «price»/«throughput»; явный provider.sort в теле запроса имеет приоритет.
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnthropicMessage'
+          description: Список сообщений
+        max_tokens:
+          type: integer
+          format: int32
+          description: Максимальное количество выходных токенов
+        system:
+          description: Системный промпт — строка или массив AnthropicSystemBlock
+        temperature:
+          type: number
+          format: double
+          description: Температура (0-1)
+        top_p:
+          type: number
+          format: double
+          description: Top-p sampling (0-1)
+        top_k:
+          type: integer
+          format: int32
+          description: Top-k sampling
+        stream:
+          type: boolean
+          description: Включить streaming
+        stop_sequences:
+          type: array
+          items:
+            type: string
+          description: Последовательности остановки
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnthropicTool'
+          description: Инструменты
+        tool_choice:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicToolChoice'
+          description: Настройки выбора инструмента
+        metadata:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicRequestMetadata'
+          description: Метаданные запроса
+        thinking:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicThinkingConfig'
+          description: Настройки extended thinking
+      description: Запрос к Anthropic Messages API
+    AnthropicMessagesResponse:
+      type: object
+      required:
+      - id
+      - type
+      - role
+      - content
+      - model
+      - stop_reason
+      - stop_sequence
+      - usage
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор сообщения
+        type:
+          type: string
+          description: Тип объекта ("message")
+        role:
+          type: string
+          description: Роль ("assistant")
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnthropicContentBlock'
+          description: Массив content blocks
+        model:
+          type: string
+          description: ID модели
+        stop_reason:
+          type: string
+          nullable: true
+          description: Причина остановки ("end_turn", "max_tokens", "stop_sequence", "tool_use")
+        stop_sequence:
+          type: string
+          nullable: true
+          description: Последовательность остановки (если stop_reason="stop_sequence")
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicUsage'
+          description: Информация об использовании токенов
+      description: Ответ Anthropic Messages API
+    AnthropicRequestMetadata:
+      type: object
+      properties:
+        user_id:
+          type: string
+          description: ID пользователя (для abuse detection)
+      description: Метаданные запроса Anthropic
+    AnthropicThinkingConfig:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип ("enabled" или "disabled")
+        budget_tokens:
+          type: integer
+          format: int32
+          description: Бюджет thinking токенов
+      description: Настройки thinking (extended thinking)
+    AnthropicTool:
+      type: object
+      required:
+      - name
+      - input_schema
+      properties:
+        name:
+          type: string
+          description: Имя инструмента
+        description:
+          type: string
+          description: Описание инструмента
+        input_schema:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicToolInputSchema'
+          description: JSON Schema входных параметров
+        cache_control:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicCacheControl'
+          description: Настройка кэширования
+        type:
+          type: string
+          description: Тип инструмента (для computer_use, bash, text_editor)
+        display_width_px:
+          type: integer
+          format: int32
+          description: Разрешение экрана (для computer_use tool)
+        display_height_px:
+          type: integer
+          format: int32
+          description: Высота экрана (для computer_use tool)
+      description: Инструмент Anthropic
+    AnthropicToolChoice:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип ("auto", "any", "tool", "none")
+        name:
+          type: string
+          description: Имя конкретного инструмента (для type="tool")
+        disable_parallel_tool_use:
+          type: boolean
+          description: Отключить параллельный вызов инструментов
+      description: Настройки выбора инструмента Anthropic
+    AnthropicToolInputSchema:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип ("object")
+        properties:
+          description: Свойства
+        required:
+          type: array
+          items:
+            type: string
+          description: Обязательные поля
+      description: Описание входных параметров инструмента
+    AnthropicUsage:
+      type: object
+      required:
+      - input_tokens
+      - output_tokens
+      properties:
+        input_tokens:
+          type: integer
+          format: int32
+          description: Количество входных токенов
+        output_tokens:
+          type: integer
+          format: int32
+          description: Количество выходных токенов
+        cache_creation_input_tokens:
+          type: integer
+          format: int32
+          description: Токены создания кэша
+        cache_read_input_tokens:
+          type: integer
+          format: int32
+          description: Токены чтения из кэша
+      description: Информация об использовании токенов Anthropic
+    AudioConfig:
+      type: object
+      properties:
+        voice:
+          type: string
+          description: Голос для генерации; доступные голоса зависят от модели
+        format:
+          allOf:
+          - $ref: '#/components/schemas/AudioOutputFormat'
+          description: Формат аудио (wav, mp3, flac, opus, pcm16, aac)
+      description: Настройки генерации аудио
+    AudioInputTokenDetails:
+      type: object
+      required:
+      - audio_tokens
+      - text_tokens
+      properties:
+        audio_tokens:
+          type: integer
+          format: int32
+          description: Количество токенов, использованных для аудио
+        text_tokens:
+          type: integer
+          format: int32
+          description: Количество токенов, использованных для текста
+      description: Детализация входных токенов аудио
+    AudioOutputFormat:
+      anyOf:
+      - type: string
+      - type: string
+        enum:
+        - wav
+        - mp3
+        - flac
+        - opus
+        - pcm16
+        - aac
+      description: Формат аудиовывода OpenAI; строка допускает дополнительные форматы провайдеров
+    AudioTokenLogProb:
+      type: object
+      required:
+      - logprob
+      - token
+      properties:
+        bytes:
+          type: array
+          items:
+            type: integer
+            format: int32
+          description: Байты, представляющие токен
+        logprob:
+          type: number
+          format: double
+          description: Логарифмическая вероятность токена
+        token:
+          type: string
+          description: Текст токена
+      description: Логарифмическая вероятность токена (audio)
+    AudioTranscriptionResponse:
+      type: object
+      required:
+      - text
+      properties:
+        duration:
+          type: number
+          format: double
+          description: Длительность аудио в секундах
+        language:
+          type: string
+          description: Определенный язык аудио (ISO-639-1)
+        logprobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudioTokenLogProb'
+          description: Логарифмические вероятности токенов
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranscriptionSegment'
+          description: Список сегментов транскрипции
+        task:
+          type: string
+          description: Тип задачи (transcribe, translate)
+        text:
+          type: string
+          description: Транскрибированный текст
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/AudioUsage'
+          description: Информация об использовании токенов
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranscriptionWord'
+          description: Список слов с временными метками
+      description: Ответ транскрипции аудио
+    AudioUsage:
+      type: object
+      required:
+      - type
+      properties:
+        input_token_details:
+          allOf:
+          - $ref: '#/components/schemas/AudioInputTokenDetails'
+          description: Детализация входных токенов
+        input_tokens:
+          type: integer
+          format: int32
+          description: Количество входных токенов
+        output_tokens:
+          type: integer
+          format: int32
+          description: Количество выходных токенов
+        seconds:
+          type: integer
+          format: int32
+          description: Длительность аудио в секундах
+        total_tokens:
+          type: integer
+          format: int32
+          description: Общее количество токенов
+        type:
+          type: string
+          description: Тип использования (audio)
+      description: Информация об использовании токенов (audio)
+    ChatChoice:
+      type: object
+      required:
+      - finish_reason
+      - index
+      - message
+      properties:
+        finish_reason:
+          type: string
+          description: Причина завершения (stop, length, tool_calls, etc.)
+        native_finish_reason:
+          type: string
+          nullable: true
+          description: 'Сырое значение finish reason от апстрим-провайдера (Google, Anthropic и т.д.),
+
+            проброшенное без нормализации. Может отличаться от `finish_reason` и содержать
+
+            специфичные для провайдера значения, например `IMAGE_SAFETY`, `RECITATION`,
+
+            `MAX_TOKENS`. Приходит как null, если провайдер не вернул это поле.'
+        index:
+          type: integer
+          format: int32
+          description: Индекс выбора
+        logprobs:
+          allOf:
+          - $ref: '#/components/schemas/LogProbData'
+          description: Логарифмические вероятности
+        message:
+          allOf:
+          - $ref: '#/components/schemas/ChatMessage'
+          description: Сообщение от модели
+      description: Вариант ответа chat completion
+    ChatCompletionChunkChoice:
+      type: object
+      required:
+      - index
+      - delta
+      properties:
+        index:
+          type: integer
+          format: int32
+          description: Индекс выбора
+        delta:
+          allOf:
+          - $ref: '#/components/schemas/ChatCompletionChunkDelta'
+          description: Streaming delta payload.
+        finish_reason:
+          type: string
+          nullable: true
+          description: Причина завершения; null/absent until the stream terminates.
+        native_finish_reason:
+          type: string
+          nullable: true
+          description: Сырое значение finish reason от апстрим-провайдера.
+        logprobs:
+          allOf:
+          - $ref: '#/components/schemas/LogProbData'
+          description: Логарифмические вероятности
+      description: Choice object for Chat Completions streaming chunks.
+    ChatCompletionChunkDelta:
+      type: object
+      properties:
+        audio:
+          allOf:
+          - $ref: '#/components/schemas/ChatMessageAudio'
+          description: Фрагмент аудио; в каждом чанке может прийти любое подмножество полей
+        content:
+          type: string
+          description: Token/content delta.
+        role:
+          type: string
+          description: Role delta, usually emitted at stream start.
+        tool_calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToolCall'
+          description: Tool call deltas.
+        reasoning:
+          type: string
+          description: Reasoning delta for providers that stream reasoning separately.
+        reasoning_content:
+          type: string
+          description: Alias for reasoning delta (DeepSeek-compatible).
+        annotations:
+          type: array
+          items: {}
+          description: Router file-parser annotations (parsed PDF content), emitted in a single delta.
+      description: Delta payload for Chat Completions streaming chunks.
+    ChatCompletionRequest:
+      type: object
+      properties:
+        audio:
+          allOf:
+          - $ref: '#/components/schemas/AudioConfig'
+          description: 'Настройки аудиовывода при modalities, включающем "audio"; маршрутизатор требует stream: true'
+        frequency_penalty:
+          type: number
+          format: double
+          description: Штраф за частоту токенов (-2.0 до 2.0)
+        image_config:
+          allOf:
+          - $ref: '#/components/schemas/ImageConfig'
+          description: Настройки генерации изображений
+        include_reasoning:
+          type: boolean
+          description: Legacy параметр для включения reasoning в ответ
+        logit_bias:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+          description: Смещение для определенных токенов
+        logprobs:
+          type: boolean
+          description: Включить логарифмические вероятности
+        max_completion_tokens:
+          type: integer
+          format: int32
+          description: Максимальное количество токенов для completion
+        max_tokens:
+          type: integer
+          format: int32
+          description: Максимальное количество токенов для генерации
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+          description: Список сообщений в чате
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+          description: Метаданные для прикрепления к запросу
+        modalities:
+          type: array
+          items:
+            type: string
+          description: 'Модальности вывода ("text", "image", "audio"); для аудиовывода требуется stream: true'
+        n:
+          type: integer
+          format: int32
+          description: Количество вариантов/изображений для генерации
+        input_references:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          description: Reference images for image-to-image generation. Preserved as a bag compatible with the router.
+        model:
+          type: string
+          description: ID модели для использования. Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»; явный
+            provider.sort в теле запроса имеет приоритет.
+        models:
+          type: array
+          items:
+            type: string
+          description: Список моделей для fallback (в порядке приоритета)
+        presence_penalty:
+          type: number
+          format: double
+          description: Штраф за присутствие токенов (-2.0 до 2.0)
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/ProviderPreferences'
+          description: Настройки выбора провайдера
+        reasoning:
+          allOf:
+          - $ref: '#/components/schemas/ReasoningConfig'
+          description: Настройки reasoning режима
+        reasoning_effort:
+          type: string
+          enum:
+          - none
+          - minimal
+          - low
+          - medium
+          - high
+          - xhigh
+          description: Уровень reasoning в формате OpenAI; альтернатива reasoning.effort. Маршрутизатор нормализует оба параметра.
+        response_format:
+          allOf:
+          - $ref: '#/components/schemas/ResponseFormat'
+          description: Формат ответа (JSON schema, grammar)
+        seed:
+          type: integer
+          format: int32
+          description: Seed для детерминированной генерации
+        stop:
+          type: array
+          items:
+            type: string
+          description: Последовательности остановки генерации
+        stream:
+          type: boolean
+          description: 'Включить streaming режим; маршрутизатор поддерживает аудиовывод только при stream: true'
+        stream_options:
+          allOf:
+          - $ref: '#/components/schemas/StreamOptions'
+          description: Опции для streaming режима
+        debug:
+          allOf:
+          - $ref: '#/components/schemas/ChatDebugOptions'
+          description: Router debug options. Only honored for Chat Completions with stream=true.
+        temperature:
+          type: number
+          format: double
+          description: Температура сэмплирования (0-2)
+        tool_choice:
+          description: Настройки выбора инструментов
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatTool'
+          description: Список доступных инструментов (функций)
+        top_logprobs:
+          type: integer
+          format: int32
+          description: Количество топ вероятностей (0-5)
+        top_p:
+          type: number
+          format: double
+          description: Nucleus sampling параметр (0-1)
+        user:
+          type: string
+          description: Уникальный идентификатор пользователя
+        verbosity:
+          type: string
+          description: Уровень детализации ответа (low/medium/high/max)
+        plugins:
+          description: 'Плагины (например, web search: [{"id": "web"}])'
+        session_id:
+          type: string
+          description: Сквозной идентификатор сессии клиента (пробрасывается в маршрутизатор без преобразования)
+        cache_control:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicCacheControl'
+          description: 'Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок
+
+            и сдвигает её по мере роста диалога. Можно сочетать с точками в частях сообщений,
+
+            всего не больше четырёх. У ключа с prompt_cache_enabled ставится сервером,
+
+            если в запросе нет ни одной пометки кэша.'
+      description: Запрос chat completion
+    ChatCompletionResponse:
+      type: object
+      required:
+      - choices
+      - created
+      - id
+      - model
+      - object
+      properties:
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatChoice'
+          description: Список вариантов ответа
+        created:
+          type: integer
+          format: int64
+          description: Время создания (Unix timestamp)
+        id:
+          type: string
+          description: Уникальный идентификатор ответа
+        model:
+          type: string
+          description: ID использованной модели
+        object:
+          type: string
+          description: Тип объекта (chat.completion)
+        system_fingerprint:
+          type: string
+          description: Отпечаток системы
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/ChatUsage'
+          description: Информация об использовании токенов
+      description: Ответ chat completion
+    ChatCompletionStreamChunk:
+      type: object
+      required:
+      - id
+      - object
+      - created
+      - model
+      - choices
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор ответа
+        object:
+          type: string
+          enum:
+          - chat.completion.chunk
+          description: Тип объекта ("chat.completion.chunk")
+        created:
+          type: integer
+          format: int64
+          description: Время создания (Unix timestamp)
+        model:
+          type: string
+          description: ID использованной модели
+        provider:
+          type: string
+          description: Provider that produced this chunk. The router includes it for routed requests/debugging.
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatCompletionChunkChoice'
+          description: Список вариантов streaming ответа
+        system_fingerprint:
+          type: string
+          description: Отпечаток системы
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/ChatUsage'
+          description: Информация об использовании токенов
+        debug:
+          allOf:
+          - $ref: '#/components/schemas/ChatDebugInfo'
+          description: Debug payload; when present it is emitted before token chunks and choices is empty.
+      description: Standard Chat Completions SSE chunk.
+    ChatCompletionStreamErrorChoice:
+      type: object
+      required:
+      - index
+      - delta
+      - finish_reason
+      properties:
+        index:
+          type: integer
+          format: int32
+          description: Индекс выбора
+        delta:
+          allOf:
+          - $ref: '#/components/schemas/ChatCompletionStreamErrorDelta'
+          description: Empty content delta.
+        finish_reason:
+          type: string
+          enum:
+          - error
+          description: Stream termination reason for mid-stream errors.
+        native_finish_reason:
+          type: string
+          description: Сырое значение finish reason от апстрим-провайдера.
+      description: Choice object that terminates a routed stream with finish_reason="error".
+    ChatCompletionStreamErrorChunk:
+      type: object
+      required:
+      - id
+      - object
+      - created
+      - model
+      - provider
+      - error
+      - choices
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор ответа
+        object:
+          type: string
+          enum:
+          - chat.completion.chunk
+          description: Тип объекта ("chat.completion.chunk")
+        created:
+          type: integer
+          format: int64
+          description: Время создания (Unix timestamp)
+        model:
+          type: string
+          description: ID использованной модели
+        provider:
+          type: string
+          description: Provider that encountered the error.
+        error:
+          allOf:
+          - $ref: '#/components/schemas/StreamErrorObject'
+          description: Error details emitted at top level alongside standard chunk fields.
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatCompletionStreamErrorChoice'
+          description: Terminal choice with finish_reason="error".
+      description: Router mid-stream error chunk. HTTP status remains 200 because headers were already sent.
+    ChatCompletionStreamErrorDelta:
+      type: object
+      required:
+      - content
+      properties:
+        content:
+          type: string
+          description: The router sends an empty string for mid-stream errors.
+      description: Delta payload used by Router mid-stream error chunks.
+    ChatCompletionTokensDetails:
+      type: object
+      properties:
+        audio_tokens:
+          type: integer
+          format: int32
+          description: Аудиотокены входят в completion_tokens и total_tokens, а не добавляются к ним
+      description: Детализация токенов completion
+    ChatDebugInfo:
+      type: object
+      properties:
+        echo_upstream_body:
+          description: Transformed request body sent to the upstream provider.
+      description: Debug payload emitted in the first streaming chunk when debug.echo_upstream_body=true.
+    ChatDebugOptions:
+      type: object
+      properties:
+        echo_upstream_body:
+          type: boolean
+          description: Echo transformed upstream provider request body in the first streaming chunk.
+      description: Debug options for routed Chat Completions. Only applies to stream=true.
+    ChatMessage:
+      type: object
+      properties:
+        annotations:
+          type: array
+          items: {}
+          description: Аннотации маршрутизатора file-parser (распарсенное содержимое PDF). Пересылка их в следующем запросе
+            позволяет не парсить документ повторно
+        audio:
+          allOf:
+          - $ref: '#/components/schemas/ChatMessageAudio'
+          description: 'Аудио assistant-сообщения: ссылка по id в истории запроса или сгенерированное аудио в ответе'
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageContentPart'
+          description: Содержимое сообщения (массив частей)
+        name:
+          type: string
+          description: Имя автора сообщения
+        reasoning:
+          type: string
+          description: Reasoning контент (legacy формат)
+        reasoning_content:
+          type: string
+          description: Алиас для reasoning (совместимость с DeepSeek SDK)
+        reasoning_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReasoningDetail'
+          description: Детали reasoning процесса
+        refusal:
+          type: string
+          description: Сообщение об отказе от выполнения
+        role:
+          type: string
+          description: Роль отправителя (system, user, assistant, tool)
+        tool_call_id:
+          type: string
+          description: ID вызова инструмента (для ответов на tool calls)
+        tool_calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToolCall'
+          description: Вызовы инструментов, сделанные моделью
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageURL'
+          description: Сгенерированные изображения
+      description: Сообщение чата
+    ChatMessageAudio:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Идентификатор аудио; в истории assistant-сообщений достаточно передать только id
+        data:
+          type: string
+          description: Аудиоданные в base64; в streaming-режиме — очередной фрагмент
+        transcript:
+          type: string
+          description: Текстовая расшифровка аудио; в streaming-режиме — очередной фрагмент
+        expires_at:
+          type: integer
+          format: int64
+          description: Время истечения срока доступности аудио (Unix timestamp в секундах)
+      description: Аудио сообщения или streaming-чанка; в каждом чанке может прийти любое подмножество полей
+    ChatPromptTokensDetails:
+      type: object
+      properties:
+        audio_tokens:
+          type: integer
+          format: int32
+          description: Аудиотокены входят в prompt_tokens и total_tokens, а не добавляются к ним
+      description: Детализация токенов промпта
+    ChatTokenLogProb:
+      type: object
+      properties:
+        bytes:
+          type: array
+          items:
+            type: integer
+            format: int32
+          description: Байты, представляющие токен
+        logprob:
+          type: number
+          format: double
+          description: Логарифмическая вероятность токена
+        token:
+          type: string
+          description: Текст токена
+      description: Логарифмическая вероятность токена
+    ChatTool:
+      type: object
+      properties:
+        function:
+          allOf:
+          - $ref: '#/components/schemas/ToolFunction'
+          description: Описание функции
+        type:
+          type: string
+          description: Тип инструмента (function)
+        cache_control:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicCacheControl'
+          description: 'Точка кэша промпта (Claude) на инструменте: кэшируются определения инструментов до этого включительно.'
+      description: Инструмент (function calling)
+    ChatUsage:
+      type: object
+      required:
+      - completion_tokens
+      - prompt_tokens
+      - total_tokens
+      properties:
+        completion_tokens:
+          type: integer
+          format: int32
+          description: Количество токенов в completion
+        completion_tokens_details:
+          allOf:
+          - $ref: '#/components/schemas/ChatCompletionTokensDetails'
+          description: Детализация токенов completion
+        prompt_tokens:
+          type: integer
+          format: int32
+          description: Количество токенов в промпте
+        prompt_tokens_details:
+          allOf:
+          - $ref: '#/components/schemas/ChatPromptTokensDetails'
+          description: Детализация токенов промпта
+        total_tokens:
+          type: integer
+          format: int32
+          description: Общее количество токенов
+      description: Информация об использовании токенов (chat)
+    CreateVideoRequest:
+      type: object
+      required:
+      - model
+      - prompt
+      properties:
+        model:
+          type: string
+          description: Slug модели в формате vendor/model (например, google/veo-3.0, openai/sora-2). Обязательное поле
+        prompt:
+          type: string
+          description: Текстовое описание видео. Обязательное поле (VideoGenerationRequest.required = [prompt, model])
+        duration:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Длительность в секундах. Допустимые значения см. в supported_durations модели
+        resolution:
+          type: string
+          description: Разрешение (480p, 720p, 1080p, 1K, 2K, 4K)
+        aspect_ratio:
+          type: string
+          description: Соотношение сторон (16:9, 9:16, 1:1, 4:3, 3:4, 21:9, 9:21)
+        size:
+          type: string
+          description: Точные пиксельные размеры WIDTHxHEIGHT. Допустимые см. в supported_sizes модели
+        frame_images:
+          type: array
+          items:
+            $ref: '#/components/schemas/VideoFrameImage'
+          description: Keyframe-изображения (first_frame/last_frame) для image-to-video interpolation
+        input_references:
+          type: array
+          items:
+            $ref: '#/components/schemas/VideoInputReference'
+          description: Референсы (изображения или видео) для guide общей стилистики, персонажа или движения
+        generate_audio:
+          type: boolean
+          description: 'Генерировать ли аудиодорожку. Default: capability flag generate_audio модели'
+        seed:
+          type: integer
+          format: int32
+          description: Seed для детерминированной генерации (не гарантируется всеми провайдерами)
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/VideoProviderConfig'
+          description: Provider-specific passthrough конфигурация
+      description: Запрос на генерацию видео (POST /v1/videos)
+    EmbeddingObject:
+      type: object
+      required:
+      - object
+      - embedding
+      - index
+      properties:
+        object:
+          type: string
+          description: Тип объекта ("embedding")
+        embedding:
+          type: array
+          items:
+            type: number
+            format: double
+          description: Векторное представление
+        index:
+          type: integer
+          format: int32
+          description: Индекс в массиве входных данных
+      description: Объект embedding
+    EmbeddingsModelResponse:
+      type: object
+      required:
+      - id
+      - slug
+      - base_model
+      - object
+      - created
+      - owned_by
+      - vendor
+      - display_name
+      - model_type
+      - popularity_users_30d
+      - popularity_computed_at
+      properties:
+        id:
+          type: string
+          description: ID модели (vendor/base_model)
+        slug:
+          type: string
+          description: Slug модели
+        base_model:
+          type: string
+          description: Базовое имя модели
+        object:
+          type: string
+          description: Тип объекта ("model")
+        created:
+          type: integer
+          format: int64
+          description: Время создания (Unix timestamp)
+        owned_by:
+          type: string
+          description: Владелец модели
+        vendor:
+          type: string
+          description: Идентификатор вендора
+        display_name:
+          type: string
+          description: Отображаемое имя модели
+        model_type:
+          type: string
+          description: Тип модели ("embeddings")
+        context_length:
+          type: integer
+          format: int32
+          description: Максимальная длина контекста
+        price_in_per_1k:
+          type: string
+          description: Цена за входные токены (per 1k)
+        price_out_per_1k:
+          type: string
+          description: Цена за выходные токены (per 1k)
+        description:
+          type: string
+          description: Описание модели
+        popularity_users_30d:
+          type: integer
+          format: int64
+          description: 'Число уникальных платящих пользователей модели за последние 30 дней.
+
+            Учитываются финализированные запросы с оплатой деньгами или включённым
+
+            кредитом подписки. При отсутствии снимка — 0.'
+        popularity_computed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Момент расчёта снимка популярности; null, если снимка ещё нет.
+
+            Устаревший снимок продолжает отдаваться; его свежесть видна по этой метке.'
+      description: Модель embeddings в формате API
+    EmbeddingsModelsListResponse:
+      type: object
+      required:
+      - object
+      - data
+      properties:
+        object:
+          type: string
+          description: Тип объекта ("list")
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmbeddingsModelResponse'
+          description: Список моделей
+      description: Ответ списка embeddings моделей (GET /v1/embeddings/models)
+    EmbeddingsProviderPreferences:
+      type: object
+      properties:
+        only:
+          type: array
+          items:
+            type: string
+          description: Использовать только указанные провайдеры
+        ignore:
+          type: array
+          items:
+            type: string
+          description: Игнорировать указанные провайдеры
+        quantizations:
+          type: array
+          items:
+            type: string
+          description: Предпочитаемые квантования (fp16, int8, etc.)
+      description: Настройки выбора провайдера для embeddings (упрощённая версия)
+    EmbeddingsRequest:
+      type: object
+      required:
+      - model
+      - input
+      properties:
+        model:
+          type: string
+          description: ID модели (например, openai/text-embedding-3-small)
+        input:
+          description: 'Входные данные: строка, массив строк, массив токенов или массив массивов токенов'
+        encoding_format:
+          type: string
+          description: 'Формат кодирования: float (по умолчанию) или base64'
+        user:
+          type: string
+          description: Уникальный идентификатор пользователя
+        dimensions:
+          type: integer
+          format: int32
+          description: Количество измерений для embeddings
+        input_type:
+          type: string
+          description: Тип входных данных (search_query, search_document, classification, clustering)
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/EmbeddingsProviderPreferences'
+          description: Настройки выбора провайдера
+      description: Запрос на генерацию embeddings (POST /v1/embeddings)
+    EmbeddingsResponse:
+      type: object
+      required:
+      - id
+      - object
+      - data
+      - model
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор запроса
+        object:
+          type: string
+          description: Тип объекта ("list")
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmbeddingObject'
+          description: Список embedding объектов
+        model:
+          type: string
+          description: ID использованной модели
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/EmbeddingsUsage'
+          description: Информация об использовании токенов
+      description: Ответ на генерацию embeddings (POST /v1/embeddings)
+    EmbeddingsUsage:
+      type: object
+      required:
+      - prompt_tokens
+      - total_tokens
+      properties:
+        prompt_tokens:
+          type: integer
+          format: int32
+          description: Количество токенов во входном тексте
+        total_tokens:
+          type: integer
+          format: int32
+          description: Общее количество токенов
+        cost:
+          type: number
+          format: double
+          description: Стоимость запроса
+      description: Информация об использовании токенов (embeddings)
+    FunctionCall:
+      type: object
+      properties:
+        arguments:
+          type: string
+          description: JSON строка с аргументами функции
+        name:
+          type: string
+          description: Имя вызываемой функции
+        thought_signature:
+          type: string
+          description: Подпись для Gemini reasoning при tool-calling
+      description: Детали вызова функции
+    ImageBackground:
+      anyOf:
+      - type: string
+      - type: string
+        enum:
+        - auto
+        - transparent
+        - opaque
+    ImageConfig:
+      type: object
+      properties:
+        aspect_ratio:
+          type: string
+          description: Соотношение сторон (1:1, 16:9, etc.)
+        image_size:
+          allOf:
+          - $ref: '#/components/schemas/ImageSize'
+          description: Поддержка и значение по умолчанию зависят от модели; значения чувствительны к регистру.
+        quality:
+          type: string
+          description: 'Качество рендера (model-dependent: auto, low, medium, high, etc.)'
+        size:
+          type: string
+          description: Размер изображения (например, 1024x1024)
+        background:
+          type: string
+          description: Фон изображения (auto, transparent, opaque, etc.)
+        output_format:
+          type: string
+          description: Формат результата (png, jpeg, webp, svg, etc.)
+        output_compression:
+          type: integer
+          format: int32
+          description: Уровень сжатия для lossy-форматов (0-100)
+        moderation:
+          type: string
+          description: Уровень модерации (auto, low, etc.)
+      additionalProperties: {}
+      description: Настройки генерации изображений
+    ImageGenerationOutput:
+      type: object
+      required:
+      - b64_json
+      properties:
+        b64_json:
+          type: string
+          description: Base64 image payload без data-URL prefix.
+        media_type:
+          type: string
+          description: Media type для non-raster outputs, например image/svg+xml.
+    ImageGenerationRequest:
+      type: object
+      required:
+      - model
+      - prompt
+      properties:
+        model:
+          type: string
+          description: Slug модели в формате vendor/model (например, openai/gpt-image-1).
+        prompt:
+          type: string
+          description: Текстовое описание изображения.
+        n:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 10
+          description: 'Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.'
+        seed:
+          type: integer
+          format: int32
+          description: Seed для детерминированной генерации, если поддерживается моделью.
+        size:
+          type: string
+          description: 'Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+
+            Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение
+            из списка.
+
+            Специальные литералы вроде "auto" допустимы только при наличии в values.
+
+            Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+
+            Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели
+            и транспорта.'
+          example: 1024x640
+        aspect_ratio:
+          type: string
+          description: 'Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio
+            модели.
+
+            Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.'
+        resolution:
+          type: string
+          description: 'Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+
+            Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.'
+        quality:
+          allOf:
+          - $ref: '#/components/schemas/ImageQuality'
+          description: Качество рендера.
+        background:
+          allOf:
+          - $ref: '#/components/schemas/ImageBackground'
+          description: Фон изображения.
+        output_format:
+          allOf:
+          - $ref: '#/components/schemas/ImageOutputFormat'
+          description: Формат результата.
+        output_compression:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 100
+          description: Уровень сжатия для lossy форматов (0-100).
+        moderation:
+          allOf:
+          - $ref: '#/components/schemas/ImageModeration'
+          description: Уровень модерации.
+        input_references:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageInputReference'
+          description: 'Reference images: URL/data URL string или объект {url}.'
+        stream:
+          type: boolean
+          description: true → SSE stream image_generation.* events.
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/ProviderPreferences'
+          description: Provider preferences for routing, including provider.options passthrough.
+      additionalProperties: {}
+      description: Запрос на генерацию изображений (POST /v1/images). Known поля типизированы; дополнительные top-level ключи
+        пробрасываются как provider/native passthrough.
+    ImageGenerationResponse:
+      type: object
+      required:
+      - created
+      - data
+      properties:
+        id:
+          type: string
+          description: Идентификатор генерации (usage ID) — тот же, что в /v1/generation и в журнале запросов
+        created:
+          type: integer
+          format: int64
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageGenerationOutput'
+        usage:
+          $ref: '#/components/schemas/ImageGenerationUsage'
+    ImageGenerationUsage:
+      type: object
+      required:
+      - prompt_tokens
+      - completion_tokens
+      - total_tokens
+      properties:
+        prompt_tokens:
+          type: integer
+          format: int32
+        completion_tokens:
+          type: integer
+          format: int32
+        total_tokens:
+          type: integer
+          format: int32
+        cost:
+          type: number
+          format: double
+          description: Списанная сумма за генерацию в рублях (с учётом скидки подписки) — то же значение, что total_cost в
+            /v1/generation
+    ImageInputReference:
+      anyOf:
+      - type: string
+      - $ref: '#/components/schemas/ImageInputReferenceObject'
+    ImageInputReferenceObject:
+      type: object
+      required:
+      - url
+      properties:
+        url:
+          type: string
+          description: URL или data URL reference-изображения
+    ImageModeration:
+      anyOf:
+      - type: string
+      - type: string
+        enum:
+        - auto
+        - low
+    ImageOutputFormat:
+      anyOf:
+      - type: string
+      - type: string
+        enum:
+        - png
+        - jpeg
+        - webp
+        - svg
+    ImageParameterSpec:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          enum:
+          - enum
+          - range
+          - exact
+          description: 'Тип допустимых значений: enum — перечисление строк, range — целочисленный диапазон,
+
+            exact — клиент передаёт любой размер «ШxВ» в подтверждённых границах. Ширина и высота — положительные целые числа
+            пикселей.'
+        values:
+          type: array
+          items:
+            type: string
+          description: Допустимые значения для типа enum. Для exact — только специальные литералы вроде "auto" (размер выбирает
+            модель), без перечисления размеров «ШxВ».
+        min:
+          type: integer
+          format: int64
+          description: Минимальное допустимое значение для типа range, включительно.
+        max:
+          type: integer
+          format: int64
+          description: Максимальное допустимое значение для типа range, включительно.
+        min_pixels:
+          type: integer
+          format: int64
+          description: Минимальное число пикселей (Ш × В) для exact, включительно.
+        max_pixels:
+          type: integer
+          format: int64
+          description: Максимальное число пикселей (Ш × В) для exact, включительно.
+        max_edge:
+          type: integer
+          format: int32
+          description: Максимальная длина каждой стороны в пикселях для exact, включительно.
+        multiple_of:
+          type: integer
+          format: int32
+          description: Ширина и высота для exact должны быть кратны этому положительному числу пикселей.
+        max_aspect_ratio:
+          type: number
+          format: double
+          description: Максимальное соотношение сторон max(Ш, В) / min(Ш, В) для exact, включительно.
+      description: 'Допустимые значения параметра генерации изображений модели.
+
+        Для exact числовые ограничения положительны, границы включительны.
+
+        Отсутствующее ограничение означает «граница не подтверждена», а не «без ограничений».'
+    ImagePrice:
+      type: object
+      required:
+      - component
+      - unit
+      - basis
+      properties:
+        component:
+          type: string
+          enum:
+          - text_input
+          - image_input
+          - cache_read
+          - text_output
+          - image_output_tokens
+          - image_output
+          - reference_image
+          - web_grounding
+          description: 'Текстовые и графические токены считаются отдельно; image_output —
+
+            одно сгенерированное изображение, reference_image — одно референсное
+
+            изображение, web_grounding — использование веб-источников.'
+        unit:
+          type: string
+          enum:
+          - tokens_1k
+          - image
+          - request
+          - megapixel
+          description: 'Единица цены: 1000 токенов, одно изображение, один запрос или один мегапиксель.'
+        variant:
+          type: string
+          description: Имя варианта тарифа у поставщика, например "high_resolution".
+        resolution:
+          type: string
+          description: Значение параметра resolution запроса, выбирающее вариант, например "2K".
+        quality:
+          type: string
+          description: Значение параметра quality запроса, выбирающее вариант.
+        mode:
+          type: string
+          description: Имя параметра запроса, наличие которого включает вариант, например style_references.
+        price_rub:
+          type: string
+          description: 'Decimal-строка: RUB за единицу по прайсу, до скидок клиента.
+
+            Ставка поставщика для этого же компонента × условия платформы.
+
+            Отсутствует при basis=supplier_bill: опубликованной ставки нет.'
+        basis:
+          type: string
+          enum:
+          - supplier_rate
+          - supplier_bill
+          description: 'supplier_rate — цена по опубликованной ставке поставщика × условия
+
+            платформы; supplier_bill — списание по счёту поставщика × условия
+
+            платформы без опубликованной ставки, price_rub отсутствует.'
+      description: Цена отдельного компонента генерации изображений у этой поставки.
+    ImageQuality:
+      anyOf:
+      - type: string
+      - type: string
+        enum:
+        - auto
+        - low
+        - medium
+        - high
+    ImageSize:
+      type: string
+      enum:
+      - 1K
+      - 2K
+      - 4K
+      description: Регистрозависимые значения image_config.image_size в публичном контракте.
+    ImageURL:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: Уровень детализации (low, high, auto)
+        url:
+          type: string
+          description: URL изображения
+      description: URL изображения для мультимодального контента
+    InputAudio:
+      type: object
+      properties:
+        data:
+          type: string
+          description: Base64 закодированные аудио данные
+        format:
+          type: string
+          description: Формат аудио (mp3, wav, etc.)
+      description: Аудио вход для мультимодального контента
+    JSONSchemaConfig:
+      type: object
+      properties:
+        description:
+          type: string
+          description: Описание схемы
+        name:
+          type: string
+          description: Имя схемы
+        schema:
+          type: object
+          additionalProperties: {}
+          description: JSON схема определения
+        strict:
+          type: boolean
+          description: Строгое соблюдение схемы
+      description: Конфигурация JSON схемы для структурированного вывода
+    LogProbData:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatTokenLogProb'
+          description: Вероятности для контента
+        refusal:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatTokenLogProb'
+          description: Вероятности для отказа
+      description: Данные логарифмических вероятностей
+    MessageContentPart:
+      type: object
+      properties:
+        image_url:
+          allOf:
+          - $ref: '#/components/schemas/ImageURL'
+          description: URL изображения для мультимодального контента
+        input_audio:
+          allOf:
+          - $ref: '#/components/schemas/InputAudio'
+          description: Аудио вход для мультимодального контента
+        text:
+          type: string
+          description: Текстовое содержимое
+        type:
+          type: string
+          description: Тип части (text, image_url, input_audio)
+        cache_control:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicCacheControl'
+          description: 'Точка кэша промпта (Claude): поставщик кэширует префикс запроса до этой части включительно. Не больше
+            четырёх точек на запрос.'
+      description: Часть содержимого сообщения
+    ModelEndpoint:
+      type: object
+      required:
+      - tag
+      - provider_name
+      - pricing
+      properties:
+        tag:
+          type: string
+          description: "Идентификатор маршрута: провайдер, за ним необязательный регион и\n      необязательный класс обслуживания\
+            \ через \"/\" — например\n      \"google-ai-studio\", \"google-ai-studio/priority\",\n      \"google-vertex/global/flex\"\
+            . Именно это значение указывается\n      в provider.only и provider.order."
+        provider_name:
+          type: string
+          description: "Отображаемое имя провайдера. У разных классов обслуживания одного\n      провайдера совпадает — различает\
+            \ только tag."
+        pricing:
+          allOf:
+          - $ref: '#/components/schemas/ProviderPricing'
+          description: "Цены этого маршрута. Ключ отсутствует, если маршрут по нему не\n      тарифицируется; нулём отсутствие\
+            \ цены не обозначается."
+        context_length:
+          type: integer
+          format: int32
+        max_completion_tokens:
+          type: integer
+          format: int32
+        quantization:
+          type: string
+        supported_parameters:
+          type: array
+          items:
+            type: string
+        supports_implicit_caching:
+          type: boolean
+        uptime_last_1d:
+          type: number
+          format: double
+          description: Доля успешных запросов за последние сутки, проценты
+        latency_last_30m_ms:
+          type: number
+          format: double
+          description: Медианное время до первого токена за последние 30 минут, миллисекунды
+        throughput_last_30m_tps:
+          type: number
+          format: double
+          description: Пропускная способность за последние 30 минут, токенов в секунду
+        service_tier:
+          type: string
+          description: "Класс обслуживания маршрута, выделенный из tag: \"flex\", \"priority\",\n      \"standard\", \"batch\"\
+            . Отсутствует у маршрутов, которые классов не\n      различают, — а это большинство. Класс определяет цену наравне\
+            \ с\n      провайдером, поэтому распознаётся по известному набору, а не по\n      положению в tag."
+        variant:
+          type: string
+          description: "Чем ещё маршрут отличается от одноимённых: регион (\"global\",\n      \"swedencentral\"), режим скорости\
+            \ (\"fast\", \"turbo\") или политика\n      хранения (\"zdr\"). Провайдер их между собой не разделяет, поэтому\
+            \ одно\n      за другое здесь не выдаётся. Квантизация сюда не попадает — она\n      приходит отдельным полем."
+      description: "Маршрут, которым обслуживается модель: конкретный провайдер вычислительных\n    мощностей со своей ценой\
+        \ и своими характеристиками. У одной модели их\n    бывает несколько, и цены между ними расходятся в разы."
+    ModelPricing:
+      type: object
+      properties:
+        prompt:
+          type: string
+          description: Входной токен.
+        completion:
+          type: string
+          description: Выходной токен.
+        input_cache_read:
+          type: string
+          description: Входной токен, прочитанный из кэша.
+        input_cache_write:
+          type: string
+          description: Входной токен, записанный в кэш.
+        internal_reasoning:
+          type: string
+          description: Токен рассуждений.
+        image_output:
+          type: string
+          description: Выходной токен изображения.
+        audio:
+          type: string
+          description: Входной аудиотокен.
+        audio_second:
+          type: string
+          description: Одна секунда входного аудио, в рублях.
+        audio_output:
+          type: string
+          description: Выходной аудиотокен.
+        web_search:
+          type: string
+          description: Один веб-поиск. Есть у моделей чата.
+        request:
+          type: string
+          description: Один запрос.
+      description: "Цена модели в рублях. Значения — строки без округления.\n\n    Токенные компоненты — за один токен, web_search\
+        \ — за один поиск, request —\n    за один запрос. Каждый компонент — минимальная цена среди живых маршрутов\n    модели,\
+        \ по которой запрос может быть обслужен; компоненты считаются\n    независимо друг от друга. Цена конкретного запроса\
+        \ зависит от маршрута,\n    которым он обслужен; все маршруты с ценами — в списке поставщиков модели.\n\n    Компонента,\
+        \ которого нет в тарифе модели, нет и в объекте. \"0\" — компонент\n    бесплатен."
+    ModerationRequest:
+      type: object
+      required:
+      - input
+      - model
+      properties:
+        input:
+          description: Входные данные для модерации
+        model:
+          type: string
+          description: ID модели модерации
+      description: Запрос модерации контента
+    ModerationResponse:
+      type: object
+      required:
+      - id
+      - model
+      - results
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор
+        model:
+          type: string
+          description: ID использованной модели
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModerationResult'
+          description: Результаты модерации
+      description: Ответ модерации контента
+    ModerationResult:
+      type: object
+      required:
+      - categories
+      - category_scores
+      - flagged
+      properties:
+        categories:
+          type: object
+          additionalProperties:
+            type: boolean
+          description: Категории модерации (название -> flagged)
+        category_applied_input_types:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: Типы входных данных, для которых применена категория (только omni-moderation)
+        category_scores:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+          description: Скоры категорий модерации (название -> score)
+        flagged:
+          type: boolean
+          description: Контент помечен как нарушающий
+      description: Результат модерации контента
+    OpenAIFile:
+      type: object
+      required:
+      - id
+      - object
+      - bytes
+      - created_at
+      - filename
+      - purpose
+      - status
+      properties:
+        id:
+          type: string
+          description: Идентификатор файла (`file_…`)
+        object:
+          type: string
+          enum:
+          - file
+          description: Тип объекта
+        bytes:
+          type: integer
+          format: int64
+          description: Размер в байтах
+        created_at:
+          type: integer
+          format: int64
+          description: Время загрузки, Unix-секунды
+        filename:
+          type: string
+          description: Имя файла
+        purpose:
+          type: string
+          enum:
+          - user_data
+          description: 'Назначение: всегда `user_data`, значение из запроса не сохраняется'
+        status:
+          type: string
+          enum:
+          - processed
+          description: 'Состояние: файл готов сразу после загрузки'
+      description: Файл в формате OpenAI Files API (запрос без заголовка `anthropic-version`)
+    OpenAIFileDeleted:
+      type: object
+      required:
+      - id
+      - object
+      - deleted
+      properties:
+        id:
+          type: string
+          description: Идентификатор удалённого файла
+        object:
+          type: string
+          enum:
+          - file
+          description: Тип объекта
+        deleted:
+          type: boolean
+          enum:
+          - true
+          description: Признак удаления
+      description: Результат удаления файла в формате OpenAI Files API
+    OpenAIFileList:
+      type: object
+      required:
+      - object
+      - data
+      - has_more
+      - first_id
+      - last_id
+      properties:
+        object:
+          type: string
+          enum:
+          - list
+          description: Тип объекта
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenAIFile'
+          description: Файлы, от новых к старым
+        has_more:
+          type: boolean
+          description: Есть ли следующая страница
+        first_id:
+          type: string
+          nullable: true
+          description: Идентификатор первого файла страницы
+        last_id:
+          type: string
+          nullable: true
+          description: Идентификатор последнего файла страницы; передаётся в `after`
+      description: Список файлов в формате OpenAI Files API
+    PerRequestPricing:
+      type: object
+      properties:
+        image_input_rub:
+          type: string
+          description: 'Плата за одно входное изображение сверх токенов, decimal-строка RUB. Поле есть только если поставщик
+            берёт отдельную плату за изображение (значение > 0). Отсутствие — отдельной платы нет: изображение оплачивается
+            как входные токены по ставке входа. Никогда не означает «бесплатно».'
+        image_output_rub:
+          type: string
+          description: RUB за один сгенерированный image_output. Заменяет PricingDetails.image_output.
+        web_search_rub:
+          type: string
+          description: RUB за один вызов web search (например при tool-call). Заменяет PricingDetails.web_search.
+      description: "Per-request (не-token) тарифы. Канонический блок для модальностей,\n    где единица биллинга — один вызов\
+        \ / одна генерация, а не 1k токенов."
+    PricingDetails:
+      type: object
+      required:
+      - completion_per_1k
+      - prompt_per_1k
+      properties:
+        audio_per_1k:
+          type: string
+          description: Входной аудиотокен, RUB за 1000. Есть, когда тариф считает аудио отдельно от текста.
+        audio_output_per_1k:
+          type: string
+          description: Выходной аудиотокен, RUB за 1000. Есть, когда тариф считает аудио отдельно от текста.
+        audio_cache_read_per_1k:
+          type: string
+          description: Чтение входных аудиотокенов из кэша, decimal-строка RUB за 1000. "0" — бесплатно, отсутствие — нет
+            ставки.
+        cache_read_per_1k:
+          type: string
+        cache_write_per_1k:
+          type: string
+        cache_write_1h_per_1k:
+          type: string
+          description: Запись в кэш на 1 час, decimal-строка RUB за 1000 токенов. "0" — бесплатно, отсутствие — нет ставки.
+        completion_per_1k:
+          type: string
+        image_output:
+          type: string
+        image_output_tokens_per_1k:
+          type: string
+        per_request:
+          type: string
+          description: Цена одного запроса, decimal-строка RUB. Есть у моделей, которые продаются поштучно, например генерация
+            музыки.
+        prompt_per_1k:
+          type: string
+        reasoning_per_1k:
+          type: string
+        web_search:
+          type: string
+      description: Pricing details for a tier
+    ProviderMaxPrice:
+      type: object
+      properties:
+        completion:
+          type: number
+          format: double
+          description: Максимальная цена за 1000 completion-токенов, RUB
+        prompt:
+          type: number
+          format: double
+          description: Максимальная цена за 1000 prompt-токенов, RUB
+      description: "Ограничения максимальной цены. Сравниваются с нашей ценой в рублях, а не\n    с ценой провайдера в долларах."
+    ProviderPreferences:
+      type: object
+      properties:
+        allow_fallbacks:
+          type: boolean
+          description: Разрешить запасные маршруты. При false остаётся только первый подходящий
+        data_collection:
+          type: string
+          description: "Политика хранения данных: allow или deny. При deny выбираются только\n      провайдеры, способные\
+            \ это гарантировать"
+        ignore:
+          type: array
+          items:
+            type: string
+          description: Не использовать перечисленных провайдеров
+        max_price:
+          allOf:
+          - $ref: '#/components/schemas/ProviderMaxPrice'
+          description: Потолок цены. Отсекает провайдеров дороже указанного
+        options:
+          type: object
+          additionalProperties: {}
+          description: Параметры, адресованные конкретному провайдеру; ключ — его имя
+        only:
+          type: array
+          items:
+            type: string
+          description: Использовать только перечисленных провайдеров
+        order:
+          type: array
+          items:
+            type: string
+          description: "Порядок перебора провайдеров. Это предпочтение, а не ограничение:\n      неперечисленные остаются\
+            \ доступны, если разрешены запасные маршруты"
+        quantizations:
+          type: array
+          items:
+            type: string
+          description: Предпочитаемые квантования (fp16, int8, etc.)
+        require_parameters:
+          type: boolean
+          description: "Выбирать только провайдеров, поддерживающих все параметры запроса\n      (стриминг, инструменты, формат\
+            \ ответа)"
+        sort:
+          type: string
+          description: "Критерий сортировки: «price» — сначала самый дешёвый провайдер среди прямых\n      подключений и у\
+            \ агрегатора; «throughput»/«latency» — сначала провайдер\n      с наибольшей скоростью генерации / наименьшей\
+            \ задержкой у агрегатора.\n      Последние два значения не меняют порядок прямых подключений; выбор между\n  \
+            \    прямым подключением и агрегатором определяется приоритетом маршрутизации.\n      Суффиксы модели :floor/:nitro\
+            \ задают «price»/«throughput»; явный provider.sort\n      в теле запроса имеет приоритет"
+        zdr:
+          type: boolean
+          description: "Режим без сохранения данных. Выбираются только провайдеры, способные его\n      обеспечить; при отсутствии\
+            \ таких запрос отклоняется"
+      description: "Настройки выбора провайдера. Списки называют провайдеров вычислительных\n    мощностей, обслуживающих\
+        \ модель; класс обслуживания входит в имя\n    (например, google-ai-studio/priority). Имена и цены доступны в карточке\n\
+        \    модели. Невыполнимое ограничение отклоняет запрос с 400, а не подбирает\n    замену молча."
+    ProviderPricing:
+      type: object
+      required:
+      - base
+      properties:
+        base:
+          $ref: '#/components/schemas/PricingDetails'
+        variable_pricings:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariablePricingAPI'
+        per_request:
+          allOf:
+          - $ref: '#/components/schemas/PerRequestPricing'
+          description: "Per-request тарифы (image, web search). Альтернатива устаревшим\n      одноимённым полям внутри PricingDetails."
+        video:
+          allOf:
+          - $ref: '#/components/schemas/VideoPricing'
+          description: Видео-pricing rules. Заполняется только для видео-моделей.
+        image_prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImagePrice'
+          description: 'Вектор цен компонентов этой поставки — источник цен для моделей
+
+            изображений; существующие скалярные поля цены — его проекции.
+
+            Каждый компонент использует собственную ставку поставщика × условия
+
+            платформы, до скидок клиента.'
+      description: Provider pricing (base + variable tiers + per-request + video)
+    ReasoningConfig:
+      type: object
+      properties:
+        effort:
+          type: string
+          description: OpenAI-style effort (xhigh/high/medium/low/minimal/none)
+        enabled:
+          type: boolean
+          description: Включить reasoning с параметрами по умолчанию
+        exclude:
+          type: boolean
+          description: Исключить reasoning из ответа, но оставить внутреннее использование
+        max_tokens:
+          type: integer
+          format: int32
+          description: Anthropic/Gemini-style бюджет reasoning токенов
+        summary:
+          type: string
+          description: Уровень детализации summary (brief, detailed)
+      description: Настройки reasoning режима
+    ReasoningDetail:
+      type: object
+      properties:
+        data:
+          type: string
+          description: Зашифрованные данные (для reasoning.encrypted)
+        format:
+          type: string
+          description: Формат данных (openai-responses-v1, anthropic-claude-v1, etc.)
+        id:
+          type: string
+          description: Уникальный идентификатор
+        index:
+          type: integer
+          format: int32
+          description: Последовательный индекс
+        signature:
+          type: string
+          description: Опциональная подпись для reasoning.text
+        summary:
+          type: string
+          description: Краткое описание (для reasoning.summary)
+        text:
+          type: string
+          description: Текстовый reasoning (для reasoning.text)
+        type:
+          type: string
+          description: Тип reasoning детали (reasoning.summary, reasoning.encrypted, reasoning.text)
+      description: Деталь reasoning процесса
+    RerankDocument:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Текст документа.
+        image:
+          type: string
+          description: 'Изображение: URL (http/https) или data URL с base64.'
+      description: Документ для ранжирования; требуется хотя бы одно из полей text и image.
+    RerankRequest:
+      type: object
+      required:
+      - model
+      - query
+      - documents
+      properties:
+        model:
+          type: string
+          description: ID модели в формате vendor/model.
+        query:
+          type: string
+          description: Поисковый запрос.
+        documents:
+          type: array
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/components/schemas/RerankDocument'
+          minItems: 1
+          description: Непустой список строк или документов с текстом и/или изображением.
+        top_n:
+          type: integer
+          format: int32
+          minimum: 1
+          description: 'Число результатов: от 1 до количества входных документов включительно.'
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/ProviderPreferences'
+          description: Настройки выбора провайдера.
+      description: Запрос на ранжирование документов по релевантности поисковому запросу.
+    RerankResponse:
+      type: object
+      required:
+      - id
+      - object
+      - model
+      - results
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор запроса.
+        object:
+          type: string
+          enum:
+          - rerank
+          description: Тип объекта.
+        model:
+          type: string
+          description: ID использованной модели.
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RerankResult'
+          description: Результаты по убыванию релевантности.
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/RerankUsage'
+          description: Использование ресурсов и стоимость запроса.
+      description: Ответ POST /v1/rerank.
+    RerankResult:
+      type: object
+      required:
+      - index
+      - relevance_score
+      properties:
+        index:
+          type: integer
+          format: int32
+          description: Индекс документа во входном списке, начиная с 0.
+        relevance_score:
+          type: number
+          format: double
+          description: Оценка релевантности документа поисковому запросу.
+        document:
+          allOf:
+          - $ref: '#/components/schemas/RerankDocument'
+          description: Исходный документ в структурированном виде.
+      description: Один результат ранжирования.
+    RerankUsage:
+      type: object
+      properties:
+        search_units:
+          type: integer
+          format: int32
+          description: Число поисковых единиц по правилам выбранной модели.
+        total_tokens:
+          type: integer
+          format: int32
+          description: Общее количество использованных токенов.
+        cost:
+          type: number
+          format: double
+          description: Фактически списанная сумма в рублях с учётом скидки подписки.
+      description: Использование ресурсов при ранжировании.
+    ResponseFormat:
+      type: object
+      properties:
+        grammar:
+          type: string
+          description: Grammar для структурированного вывода
+        json_schema:
+          allOf:
+          - $ref: '#/components/schemas/JSONSchemaConfig'
+          description: JSON схема для структурированного вывода
+        type:
+          type: string
+          description: Тип формата (text, json_object)
+      description: Формат ответа
+    ResponsesContentPart:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип части ("output_text", "refusal", "reasoning_text")
+        text:
+          type: string
+          description: Текст
+        annotations:
+          type: array
+          items: {}
+          description: Аннотации
+      description: Часть контента в output item
+    ResponsesError:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          description: Код ошибки (например, "server_error", "rate_limit_exceeded", "invalid_api_key")
+        message:
+          type: string
+          description: Сообщение об ошибке
+      description: Ошибка в ответе Responses API
+    ResponsesFailedResponse:
+      type: object
+      required:
+      - id
+      - status
+      - error
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор ответа
+        status:
+          type: string
+          enum:
+          - failed
+          description: Failed status
+        error:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesError'
+          description: Error details
+      description: Failed response payload used by OpenAI-compatible streaming error events.
+    ResponsesIncompleteDetails:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          description: Причина ("max_output_tokens", "content_filter")
+      description: Причина неполного ответа
+    ResponsesInputTokensDetails:
+      type: object
+      required:
+      - cached_tokens
+      properties:
+        cached_tokens:
+          type: integer
+          format: int32
+          description: Количество закешированных токенов
+      description: Детализация input токенов
+    ResponsesOutputItem:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип ("message", "reasoning", "function_call", "function_call_output", "image_generation_call")
+        id:
+          type: string
+          description: ID элемента
+        status:
+          type: string
+          description: Статус ("completed", "in_progress")
+        role:
+          type: string
+          description: Роль ("assistant" для message)
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponsesContentPart'
+          description: Массив content parts
+        call_id:
+          type: string
+          description: ID вызова функции (для function_call)
+        name:
+          type: string
+          description: Имя функции (для function_call)
+        arguments:
+          type: string
+          description: JSON аргументы (для function_call)
+        summary:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponsesContentPart'
+          description: Summary (для reasoning)
+        result:
+          type: string
+          description: Результат (для image_generation_call, base64 data URL)
+      description: Элемент output в ответе
+    ResponsesOutputTokensDetails:
+      type: object
+      required:
+      - reasoning_tokens
+      properties:
+        reasoning_tokens:
+          type: integer
+          format: int32
+          description: Количество reasoning токенов
+      description: Детализация output токенов
+    ResponsesReasoningConfig:
+      type: object
+      properties:
+        effort:
+          type: string
+          description: OpenAI-style effort (high/medium/low)
+        max_tokens:
+          type: integer
+          format: int32
+          description: Anthropic/Gemini-style бюджет reasoning токенов
+        summary:
+          type: string
+          description: Включить reasoning summary
+      description: Настройки reasoning для Responses API
+    ResponsesRequest:
+      type: object
+      properties:
+        model:
+          type: string
+          description: ID модели (например, "openai/gpt-4o"). Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»;
+            явный provider.sort в теле запроса имеет приоритет.
+        input:
+          description: Строка, массив input items или null
+        instructions:
+          type: string
+          description: Системные инструкции
+        stream:
+          type: boolean
+          description: Включить streaming режим
+        max_output_tokens:
+          type: integer
+          format: int32
+          description: Лимит выходных токенов
+        temperature:
+          type: number
+          format: double
+          description: Температура (0-2)
+        top_p:
+          type: number
+          format: double
+          description: Nucleus sampling (0-1)
+        tools:
+          description: Инструменты (tools)
+        tool_choice:
+          description: Выбор инструмента ("auto", "required", "none" или объект)
+        text:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesTextConfig'
+          description: Конфигурация текстового ответа (structured output)
+        reasoning:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesReasoningConfig'
+          description: Настройки reasoning
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+          description: Метаданные запроса
+        store:
+          type: boolean
+          description: Сохранить ответ для последующего извлечения
+        include:
+          type: array
+          items:
+            type: string
+          description: Дополнительные поля ответа (usage, reasoning.encrypted_content, etc.)
+        previous_response_id:
+          type: string
+          description: ID предыдущего ответа для multi-turn conversations
+        truncation:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesTruncationConfig'
+          description: Стратегия усечения для длинных контекстов
+        user:
+          type: string
+          description: Идентификатор пользователя
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/ProviderPreferences'
+          description: Настройки выбора провайдера
+        models:
+          type: array
+          items:
+            type: string
+          description: Модели для fallback (в порядке приоритета)
+        verbosity:
+          type: string
+          description: Уровень детализации ответа
+        plugins:
+          description: 'Плагины (например, web search: [{"id": "web"}])'
+        cache_control:
+          allOf:
+          - $ref: '#/components/schemas/AnthropicCacheControl'
+          description: 'Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
+
+            Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
+
+            У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.'
+      description: Запрос Responses API (OpenAI Responses API совместимый)
+    ResponsesResponse:
+      type: object
+      required:
+      - id
+      - object
+      - created_at
+      - status
+      - model
+      - output
+      - output_text
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор ответа
+        object:
+          type: string
+          description: Тип объекта ("response")
+        created_at:
+          type: integer
+          format: int64
+          description: Время создания (Unix timestamp)
+        status:
+          type: string
+          description: Статус ("completed", "incomplete", "failed", "in_progress")
+        model:
+          type: string
+          description: ID модели
+        output:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponsesOutputItem'
+          description: Массив output items
+        output_text:
+          type: string
+          description: Объединенный текст из output
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesUsage'
+          description: Информация об использовании токенов
+        error:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesError'
+          description: Ошибка (если status="failed")
+        incomplete_details:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesIncompleteDetails'
+          description: Детали неполного ответа (если status="incomplete")
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+          description: Пользовательские метаданные
+        temperature:
+          type: number
+          format: double
+          description: Температура из запроса
+        top_p:
+          type: number
+          format: double
+          description: Top-p из запроса
+        max_output_tokens:
+          type: integer
+          format: int32
+          description: Лимит выходных токенов из запроса
+      description: Ответ Responses API
+    ResponsesStreamEvent:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип события (response.created, response.output_text.delta, response.completed, etc.)
+        sequence_number:
+          type: integer
+          format: int32
+          description: Монотонно растущий номер последовательности. Error events may omit it.
+        response:
+          anyOf:
+          - $ref: '#/components/schemas/ResponsesResponse'
+          - $ref: '#/components/schemas/ResponsesFailedResponse'
+          description: Полный объект response (для normal events) или failed response payload (для response.failed).
+        error:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesError'
+          description: Top-level error details (для response.error/error)
+        output_index:
+          type: integer
+          format: int32
+          description: Индекс output item
+        content_index:
+          type: integer
+          format: int32
+          description: Индекс content part
+        item:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesOutputItem'
+          description: Output item (для output_item.added/done)
+        part:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesContentPart'
+          description: Content part (для content_part.added/done)
+        delta:
+          type: string
+          description: Текстовый delta (для output_text.delta, reasoning_text.delta)
+        logprobs:
+          description: Logprobs
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesUsage'
+          description: Usage (для response.completed)
+      description: 'SSE событие Responses API.
+
+
+        Router error events use:
+
+        - response.failed with response.status="failed" and response.error
+
+        - response.error with top-level error
+
+        - error with top-level error
+
+
+        Limit-based provider errors such as context_length_exceeded,
+
+        max_tokens_exceeded, token_limit_exceeded and string_too_long may be
+
+        transformed into successful completions with finish_reason="length".'
+    ResponsesTextConfig:
+      type: object
+      properties:
+        format:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesTextFormat'
+          description: Формат текстового ответа
+      description: Конфигурация текстового ответа
+    ResponsesTextFormat:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип формата ("text", "json_object", "json_schema")
+        name:
+          type: string
+          description: Имя схемы (для json_schema)
+        description:
+          type: string
+          description: Описание схемы (для json_schema)
+        schema:
+          type: object
+          additionalProperties: {}
+          description: JSON Schema определения (для json_schema)
+        strict:
+          type: boolean
+          description: Строгое соблюдение схемы (для json_schema)
+      description: Конфигурация текстового формата ответа
+    ResponsesTruncationConfig:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: Тип усечения ("auto", "disabled")
+      description: Конфигурация усечения контекста
+    ResponsesUsage:
+      type: object
+      required:
+      - input_tokens
+      - output_tokens
+      - total_tokens
+      properties:
+        input_tokens:
+          type: integer
+          format: int32
+          description: Количество входных токенов
+        output_tokens:
+          type: integer
+          format: int32
+          description: Количество выходных токенов
+        total_tokens:
+          type: integer
+          format: int32
+          description: Общее количество токенов
+        input_tokens_details:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesInputTokensDetails'
+          description: Детализация input токенов
+        output_tokens_details:
+          allOf:
+          - $ref: '#/components/schemas/ResponsesOutputTokensDetails'
+          description: Детализация output токенов
+      description: Информация об использовании токенов Responses API
+    StreamOptions:
+      type: object
+      properties:
+        include_usage:
+          type: boolean
+          description: Включить информацию об использовании в стрим
+      description: Опции для streaming режима
+    ToolCall:
+      type: object
+      properties:
+        function:
+          allOf:
+          - $ref: '#/components/schemas/FunctionCall'
+          description: Детали вызова функции
+        id:
+          type: string
+          description: Уникальный идентификатор вызова инструмента
+        index:
+          type: integer
+          format: int32
+          description: Индекс tool call для streaming
+        type:
+          type: string
+          description: Тип вызова (function)
+      description: Вызов инструмента
+    ToolFunction:
+      type: object
+      properties:
+        description:
+          type: string
+          description: Описание функции
+        name:
+          type: string
+          description: Имя функции
+        parameters:
+          description: JSON схема параметров функции
+        strict:
+          type: boolean
+          description: Строгое соблюдение параметров
+      description: Определение функции инструмента
+    TranscriptionSegment:
+      type: object
+      required:
+      - end
+      - id
+      - start
+      - text
+      properties:
+        avg_logprob:
+          type: number
+          format: double
+          description: Средняя логарифмическая вероятность
+        compression_ratio:
+          type: number
+          format: double
+          description: Коэффициент сжатия
+        end:
+          type: number
+          format: double
+          description: Время окончания сегмента в секундах
+        id:
+          type: string
+          description: Уникальный идентификатор сегмента
+        no_speech_prob:
+          type: number
+          format: double
+          description: Вероятность отсутствия речи
+        seek:
+          type: integer
+          format: int32
+          description: Смещение в байтах для поиска
+        speaker:
+          type: string
+          description: Идентификатор говорящего (для диаризации)
+        start:
+          type: number
+          format: double
+          description: Время начала сегмента в секундах
+        temperature:
+          type: number
+          format: double
+          description: Температура, использованная для генерации
+        text:
+          type: string
+          description: Текст сегмента
+        tokens:
+          type: array
+          items:
+            type: integer
+            format: int32
+          description: Список токенов сегмента
+        type:
+          type: string
+          description: Тип сегмента
+      description: Сегмент транскрипции
+    TranscriptionWord:
+      type: object
+      required:
+      - end
+      - start
+      - word
+      properties:
+        end:
+          type: number
+          format: double
+          description: Время окончания слова в секундах
+        start:
+          type: number
+          format: double
+          description: Время начала слова в секундах
+        word:
+          type: string
+          description: Текст слова
+      description: Слово транскрипции с временными метками
+    V1ActivityItem:
+      type: object
+      required:
+      - date
+      - model
+      - cost
+      - requests
+      - prompt_tokens
+      - completion_tokens
+      - reasoning_tokens
+      properties:
+        date:
+          type: string
+          description: Дата активности (YYYY-MM-DD)
+        model:
+          type: string
+          description: Slug модели (vendor/model, например "openai/gpt-4o")
+        cost:
+          type: string
+          description: Стоимость в валюте аккаунта (decimal строка, например "15.50")
+        requests:
+          type: integer
+          format: int64
+          description: Количество запросов
+        prompt_tokens:
+          type: integer
+          format: int64
+          description: Токены промпта (суммарно)
+        completion_tokens:
+          type: integer
+          format: int64
+          description: Токены ответа (суммарно)
+        reasoning_tokens:
+          type: integer
+          format: int64
+          description: Токены reasoning (суммарно)
+      description: Элемент активности, сгруппированный по дате + модели
+    V1ActivityResponse:
+      type: object
+      required:
+      - data
+      - currency
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/V1ActivityItem'
+          description: Список элементов активности
+        currency:
+          type: string
+          description: Валюта стоимости
+      description: Ответ GET /v1/activity
+    CreditsData:
+      type: object
+      required:
+      - total_credits
+      - total_usage
+      - balance
+      - currency
+      properties:
+        total_credits:
+          type: string
+          description: Всего зачислено на аккаунт (decimal строка)
+        total_usage:
+          type: string
+          description: Всего потрачено (decimal строка)
+        balance:
+          type: string
+          description: Текущий баланс (decimal строка)
+        currency:
+          type: string
+          description: Валюта
+      description: Данные о кредитах пользователя
+    CreditsResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          $ref: '#/components/schemas/CreditsData'
+      description: Ответ GET /v1/credits
+    GenerationData:
+      type: object
+      required:
+      - id
+      - model
+      - provider
+      - total_cost
+      - currency
+      - created_at
+      - status
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор генерации
+        model:
+          type: string
+          description: Slug модели (vendor/model)
+        provider:
+          type: string
+          description: Провайдер, обработавший запрос
+        total_cost:
+          type: string
+          description: Стоимость генерации (decimal строка, в валюте аккаунта)
+        currency:
+          type: string
+          description: Валюта
+        applied_discount:
+          type: string
+          description: 'Скидка подписки, фактически применённая к этой генерации: доля от 0 до 1
+
+            в виде decimal-строки ("0.45" означает 45%), в той же единице, что
+
+            usage_discount плана. Присутствует, только если весь запрос оплачен по
+
+            цене со скидкой и процент объясняет его стоимость. Отсутствует, если
+
+            запрос шёл без подписки, целиком или частично покрыт включённым кредитом
+
+            или целиком или частично оплачен по обычной цене сверх потолка трат;
+
+            отсутствие — не нулевая скидка.'
+        created_at:
+          type: string
+          description: Время создания (ISO 8601)
+        status:
+          allOf:
+          - $ref: '#/components/schemas/GenerationStatus'
+          description: Статус генерации
+        streamed:
+          type: boolean
+          description: Был ли ответ стриминговым
+        finish_reason:
+          type: string
+          description: Причина завершения генерации (stop, length, tool_calls, content_filter)
+        latency_ms:
+          type: integer
+          format: int32
+          description: Общая задержка в миллисекундах
+        generation_time_ms:
+          type: integer
+          format: int32
+          description: Время генерации ответа (TTLT) в миллисекундах
+        tokens_prompt:
+          type: integer
+          format: int32
+          description: Количество токенов промпта
+        tokens_completion:
+          type: integer
+          format: int32
+          description: Количество токенов ответа
+        tokens_reasoning:
+          type: integer
+          format: int32
+          description: Количество reasoning-токенов
+        tokens_cached:
+          type: integer
+          format: int32
+          description: Количество кэшированных токенов
+      description: Данные о генерации (одном API-запросе)
+    GenerationResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          $ref: '#/components/schemas/GenerationData'
+      description: Ответ GET /v1/generation
+    GenerationStatus:
+      type: string
+      enum:
+      - success
+      - error
+      description: Статус генерации
+    KeyData:
+      type: object
+      required:
+      - label
+      - limit
+      - limit_reset
+      - limit_remaining
+      - include_byok_in_limit
+      - usage
+      - usage_daily
+      - usage_weekly
+      - usage_monthly
+      - byok_usage
+      - byok_usage_daily
+      - byok_usage_weekly
+      - byok_usage_monthly
+      - is_free_tier
+      - is_management_key
+      - is_provisioning_key
+      - expires_at
+      - rate_limit
+      - currency
+      - balance
+      properties:
+        label:
+          type: string
+          description: Имя ключа; если имя пустое — маска ключа с его суффиксом.
+        limit:
+          type: number
+          format: double
+          nullable: true
+          description: Лимит расхода в рублях; null — лимита нет.
+        limit_reset:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+          nullable: true
+          description: Период сброса лимита; null — без периодического сброса.
+        limit_remaining:
+          type: number
+          format: double
+          nullable: true
+          description: Остаток лимита в рублях, не меньше нуля; null — лимита нет. Не баланс аккаунта.
+        include_byok_in_limit:
+          type: boolean
+          description: Собственные ключи провайдеров не поддерживаются; всегда false.
+        usage:
+          type: number
+          format: double
+          description: Расход ключа за всё время в рублях, включая потребление за счёт кредита подписки.
+        usage_daily:
+          type: number
+          format: double
+          description: Расход ключа в рублях с начала текущего дня по Москве (Europe/Moscow).
+        usage_weekly:
+          type: number
+          format: double
+          description: Расход ключа в рублях с понедельника текущей недели по Москве (Europe/Moscow).
+        usage_monthly:
+          type: number
+          format: double
+          description: Расход ключа в рублях с 1-го числа текущего месяца по Москве (Europe/Moscow).
+        byok_usage:
+          type: number
+          format: double
+          description: Расход по собственным ключам провайдеров в рублях; всегда 0.
+        byok_usage_daily:
+          type: number
+          format: double
+          description: Дневной расход по собственным ключам провайдеров в рублях; всегда 0.
+        byok_usage_weekly:
+          type: number
+          format: double
+          description: Недельный расход по собственным ключам провайдеров в рублях; всегда 0.
+        byok_usage_monthly:
+          type: number
+          format: double
+          description: Месячный расход по собственным ключам провайдеров в рублях; всегда 0.
+        is_free_tier:
+          type: boolean
+          description: true, если у пользователя ещё не было платных пополнений.
+        is_management_key:
+          type: boolean
+          description: Всегда false.
+        is_provisioning_key:
+          type: boolean
+          description: Всегда false.
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Срок действия не ограничен; всегда null.
+        rate_limit:
+          allOf:
+          - $ref: '#/components/schemas/KeyRateLimit'
+          description: Устаревшие сведения; не описывают действующие ограничения частоты запросов.
+        currency:
+          type: string
+          enum:
+          - RUB
+          description: Валюта всех денежных полей.
+        balance:
+          type: number
+          format: double
+          description: Текущий баланс аккаунта в рублях, отдельно от остатка лимита ключа.
+      description: Лимит и расход текущего API-ключа. Все денежные суммы — числа JSON в рублях.
+    KeyRateLimit:
+      type: object
+      required:
+      - requests
+      - interval
+      - note
+      properties:
+        requests:
+          type: integer
+          format: int32
+          description: Всегда -1; поле не задаёт действующий лимит.
+        interval:
+          type: string
+          description: Интервал, всегда «10s».
+        note:
+          type: string
+          description: Всегда «deprecated».
+      description: Устаревшая информация об ограничении частоты запросов.
+    KeyResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          $ref: '#/components/schemas/KeyData'
+      description: Ответ GET /v1/key.
+    ModelProviderResponse:
+      type: object
+      required:
+      - id
+      - provider
+      - provider_model_id
+      - updated_at
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор провайдера
+        provider:
+          type: string
+          description: Имя провайдера
+        provider_model_id:
+          type: string
+          description: ID модели у провайдера
+        price_in_per_1k:
+          type: string
+          description: Цена за входные токены (per 1k)
+        price_out_per_1k:
+          type: string
+          description: Цена за выходные токены (per 1k)
+        pricing:
+          allOf:
+          - $ref: '#/components/schemas/ProviderPricing'
+          description: Детализированное ценообразование (base + variable tiers)
+        median_latency_ms:
+          type: integer
+          format: int64
+          description: Медианная задержка (мс)
+        supports_streaming:
+          type: boolean
+          description: Поддержка streaming
+        supports_tools:
+          type: boolean
+          description: Поддержка tools (function calling)
+        supports_response_format:
+          type: boolean
+          description: Поддержка structured output
+        quantization:
+          type: string
+          description: Тип квантования
+        data_retention_policy:
+          type: string
+          description: Политика хранения данных
+        supported_parameters:
+          type: array
+          items:
+            type: string
+          description: Поддерживаемые параметры провайдера
+        updated_at:
+          type: string
+          description: Дата последнего обновления
+        endpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelEndpoint'
+          description: "Маршруты транспорта: регионы и классы обслуживания со своими ценами.\n      Отсутствует у транспортов,\
+            \ маршруты которых не различаются"
+      description: Провайдер модели в V1 API
+    ModelProvidersResponse:
+      type: object
+      required:
+      - model_id
+      - model_slug
+      - model_name
+      - providers
+      properties:
+        model_id:
+          type: string
+          description: ID модели
+        model_slug:
+          type: string
+          description: Slug модели
+        model_name:
+          type: string
+          description: Отображаемое имя модели
+        providers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelProviderResponse'
+          description: Список провайдеров
+      description: Ответ со списком провайдеров модели (GET /v1/models/{vendor}/{model}/providers)
+    ModelResponse:
+      type: object
+      required:
+      - id
+      - base_model
+      - object
+      - created
+      - owned_by
+      - vendor
+      - name
+      - model_type
+      - popularity_users_30d
+      - popularity_computed_at
+      properties:
+        id:
+          type: string
+          description: Slug модели (vendor/base_model)
+        base_model:
+          type: string
+          description: Базовое имя модели
+        object:
+          type: string
+          description: Тип объекта ("model")
+        created:
+          type: integer
+          format: int64
+          description: Время создания (Unix timestamp)
+        owned_by:
+          type: string
+          description: Владелец модели (вендор)
+        vendor:
+          type: string
+          description: Идентификатор вендора
+        name:
+          type: string
+          description: Отображаемое имя модели
+        model_type:
+          type: string
+          description: Тип модели (chat, audio_transcription, video_generation, image_generation)
+        context_length:
+          type: integer
+          format: int32
+          description: Максимальная длина контекста
+        pricing:
+          allOf:
+          - $ref: '#/components/schemas/ModelPricing'
+          description: Цена модели. Отсутствует у моделей без цены (видео, модерация).
+        price_in_per_1k:
+          type: string
+          description: 'Цена за 1000 входных токенов, ₽: то же, что pricing.prompt × 1000.'
+          deprecated: true
+        price_out_per_1k:
+          type: string
+          description: 'Цена за 1000 выходных токенов, ₽: то же, что pricing.completion × 1000.'
+          deprecated: true
+        description:
+          type: string
+          description: Описание модели
+        supported_parameters:
+          type: array
+          items:
+            type: string
+          description: Поддерживаемые параметры модели/активных провайдеров
+        image_parameters:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ImageParameterSpec'
+          description: 'Параметры генерации изображений, которые принимает модель: имя → допустимые значения. Параметр вне
+            списка даёт 400.
+
+            Набор определяется активными транспортами модели. Присутствует у моделей с model_type = image_generation
+
+            и у чат-моделей с выводом изображений, которые принимает POST /v1/images. Наличие поля означает,
+
+            что POST /v1/images принимает модель; отсутствие поля не означает отказа.'
+        input_modalities:
+          type: array
+          items:
+            type: string
+          description: Входные модальности модели (text, image, file, audio, video). Отсутствует, если модальности неизвестны.
+        output_modalities:
+          type: array
+          items:
+            type: string
+          description: Выходные модальности модели (text, image, audio, embeddings, video). Отсутствует, если модальности
+            неизвестны.
+        popularity_users_30d:
+          type: integer
+          format: int64
+          description: 'Число уникальных платящих пользователей модели за последние 30 дней.
+
+            Учитываются финализированные запросы с оплатой деньгами или включённым
+
+            кредитом подписки. При отсутствии снимка — 0.'
+        popularity_computed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Момент расчёта снимка популярности; null, если снимка ещё нет.
+
+            Устаревший снимок продолжает отдаваться; его свежесть видна по этой метке.'
+      description: Модель в формате OpenAI API (GET /v1/models)
+    ModelsListResponse:
+      type: object
+      required:
+      - object
+      - data
+      properties:
+        object:
+          type: string
+          description: Тип объекта ("list")
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelResponse'
+          description: Список моделей
+      description: Ответ списка моделей (GET /v1/models)
+    VariablePricingAPI:
+      type: object
+      required:
+      - pricing
+      - threshold
+      - type
+      properties:
+        pricing:
+          $ref: '#/components/schemas/PricingDetails'
+        per_request:
+          allOf:
+          - $ref: '#/components/schemas/PerRequestPricing'
+          description: Per-request тарифы этой ступени, как в ProviderPricing.per_request.
+        threshold:
+          type: integer
+          format: int64
+        type:
+          $ref: '#/components/schemas/VariablePricingType'
+      description: Variable pricing entry
+    VariablePricingType:
+      type: string
+      enum:
+      - prompt-threshold
+      description: Variable pricing type
+    VideoFrameImage:
+      type: object
+      required:
+      - type
+      - image_url
+      - frame_type
+      properties:
+        type:
+          type: string
+          enum:
+          - image_url
+          description: Тип входной ссылки. Всегда "image_url" (required по ContentPartImage schema)
+        image_url:
+          allOf:
+          - $ref: '#/components/schemas/VideoImageURL'
+          description: Ссылка на изображение
+        frame_type:
+          allOf:
+          - $ref: '#/components/schemas/VideoFrameType'
+          description: 'Позиция кадра на таймлайне: first_frame или last_frame'
+      description: 'Keyframe-изображение: задаёт первый либо последний кадр (FrameImage маршрутизатора, наследует ContentPartImage.required=[type,
+        image_url])'
+    VideoFrameType:
+      anyOf:
+      - type: string
+      - type: string
+        enum:
+        - first_frame
+        - last_frame
+      description: 'Тип keyframe: стартовый или финальный кадр'
+    VideoImageURL:
+      type: object
+      required:
+      - url
+      properties:
+        url:
+          type: string
+          description: URL изображения или base64 data URI
+      description: Ссылка на изображение (OpenAI-style)
+    VideoInputReference:
+      type: object
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          enum:
+          - image_url
+          - video_url
+          description: 'Тип референса: image_url или video_url'
+        image_url:
+          allOf:
+          - $ref: '#/components/schemas/VideoImageURL'
+          description: Ссылка на изображение, при type=image_url
+        video_url:
+          allOf:
+          - $ref: '#/components/schemas/VideoReferenceURL'
+          description: Ссылка на видео, при type=video_url
+      description: 'Референс для guide генерации. type=image_url требует image_url, type=video_url требует video_url.
+
+        Видео на входе принимают не все модели; длительность входного ролика оплачивается вместе с генерацией.'
+    VideoJobResponse:
+      type: object
+      required:
+      - id
+      - polling_url
+      - status
+      properties:
+        id:
+          type: string
+          description: Public job ID в формате vj_<uuid>
+        polling_url:
+          type: string
+          description: 'URL для poll''а статуса: /frontend/v1/videos/{id} для сессии, /v1/videos/{id} для API; требуется авторизация'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/VideoJobStatus'
+          description: Текущий статус (pending/in_progress/completed/failed/cancelled/expired)
+        generation_id:
+          type: string
+          description: Generation ID для billing lookup. Доступен после обработки job'а (может отсутствовать в submit-response)
+        unsigned_urls:
+          type: array
+          items:
+            type: string
+          description: URL'ы шлюза для скачивания видео. Заполнен при status == completed. Для сессии — /frontend/v1/videos/{id}/content,
+            для API — /v1/videos/{id}/content; это авторизованные URL, не публичные гостевые ассеты
+        usage:
+          allOf:
+          - $ref: '#/components/schemas/VideoUsage'
+          description: Usage/биллинг. Заполнен при status == completed
+        error:
+          type: string
+          description: Сообщение об ошибке. Заполнено при status == failed
+      description: Единый response type для submit (POST /v1/videos) и poll (GET /v1/videos/{id}).
+    VideoJobStatus:
+      anyOf:
+      - type: string
+      - type: string
+        enum:
+        - pending
+        - in_progress
+        - completed
+        - failed
+        - cancelled
+        - expired
+      description: Статус job'а (6 значений)
+    VideoModelResponse:
+      type: object
+      required:
+      - id
+      - canonical_slug
+      - name
+      - created
+      - supported_resolutions
+      - supported_aspect_ratios
+      - supported_sizes
+      - supported_durations
+      - supported_frame_images
+      - generate_audio
+      - seed
+      - allowed_passthrough_parameters
+      - popularity_users_30d
+      - popularity_computed_at
+      properties:
+        id:
+          type: string
+          description: Slug модели (используется в поле model при create)
+        canonical_slug:
+          type: string
+          description: Каноничный постоянный идентификатор модели
+        name:
+          type: string
+          description: Человекочитаемое название модели
+        created:
+          type: integer
+          format: int64
+          description: Unix timestamp добавления модели в каталог
+        description:
+          type: string
+          description: Описание модели
+        hugging_face_id:
+          type: string
+          description: Hugging Face model identifier, если применимо
+        supported_resolutions:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: Поддерживаемые разрешения (nullable у маршрутизатора — null означает не ограничено/неизвестно)
+        supported_aspect_ratios:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: Поддерживаемые соотношения сторон; null — неизвестно или не ограничено
+        supported_sizes:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: Поддерживаемые пиксельные размеры WIDTHxHEIGHT; null — неизвестно или не ограничено
+        supported_durations:
+          type: array
+          items:
+            type: integer
+            format: int32
+          nullable: true
+          description: Поддерживаемые длительности в секундах; null — неизвестно или не ограничено
+        supported_frame_images:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: Поддерживаемые frame_type для keyframes (nullable; null = keyframes не поддерживаются)
+        generate_audio:
+          type: boolean
+          nullable: true
+          description: Поддерживает ли модель audio output; null — неизвестно, false — заведомо не поддерживается
+        seed:
+          type: boolean
+          nullable: true
+          description: Поддерживает ли модель seed parameter; null — неизвестно, false — заведомо не поддерживается
+        pricing_skus:
+          type: object
+          additionalProperties:
+            type: string
+          nullable: true
+          description: Ценовая информация per-SKU. Строки для точности. Nullable
+        allowed_passthrough_parameters:
+          type: array
+          items:
+            type: string
+          description: Допустимые ключи provider.options.<slug>.parameters
+        popularity_users_30d:
+          type: integer
+          format: int64
+          description: 'Число уникальных платящих пользователей модели за последние 30 дней.
+
+            Учитываются финализированные запросы с оплатой деньгами или включённым
+
+            кредитом подписки. При отсутствии снимка — 0.'
+        popularity_computed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Момент расчёта снимка популярности; null, если снимка ещё нет.
+
+            Устаревший снимок продолжает отдаваться; его свежесть видна по этой метке.'
+      description: Описание видеомодели. Поля required помечены отсутствием ?
+    VideoModelsListResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/VideoModelResponse'
+          description: Список моделей
+      description: Ответ списка видеомоделей (GET /v1/videos/models)
+    VideoPricing:
+      type: object
+      required:
+      - rules
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/VideoPricingRulePublic'
+      description: "Видео-генерация: набор правил per (resolution, with_audio) variant.\n    Применимо к моделям с output_modalities\
+        \ включающим \"video\"."
+    VideoPricingRulePublic:
+      type: object
+      required:
+      - resolution
+      - with_audio
+      - price_per_second_rub
+      properties:
+        resolution:
+          type: string
+          nullable: true
+          description: Wildcard если null — правило применяется к любому разрешению.
+        with_audio:
+          type: boolean
+          nullable: true
+          description: Wildcard если null — правило применяется к любому значению generate_audio.
+        price_per_second_rub:
+          type: string
+          description: "RUB за секунду генерации (после markup × FX), для отображения и\n      pre-flight оценки. Конечная\
+            \ стоимость = price × seconds (для duration-billing\n      моделей) или фиксирована провайдером."
+      description: "Pricing rule для одной (resolution, with_audio) комбинации видео-генерации.\n    NULL в resolution / with_audio\
+        \ = wildcard (применяется к любому значению)."
+    VideoProviderConfig:
+      type: object
+      properties:
+        options:
+          type: object
+          additionalProperties: {}
+          description: 'Map: provider_slug → options. Применяются только к совпавшему провайдеру'
+        preferences:
+          allOf:
+          - $ref: '#/components/schemas/VideoProviderPreferences'
+          description: Routing preferences — совместимы с блоком `provider` маршрутизатора.
+      description: Контейнер provider-specific опций + routing preferences.
+    VideoProviderMaxPrice:
+      type: object
+      properties:
+        video:
+          type: number
+          format: double
+          description: RUB per video
+      description: Максимальные цены (HARD filter). Сейчас только per-video cap в RUB.
+    VideoProviderPreferences:
+      type: object
+      properties:
+        order:
+          type: array
+          items:
+            type: string
+          description: Строгий приоритет провайдеров. Остальные eligible идут в конец (если allow_fallbacks).
+        allow_fallbacks:
+          type: boolean
+          description: 'true → пытаться провайдеров вне order/only. Default: true.'
+        only:
+          type: array
+          items:
+            type: string
+          description: Whitelist. Если задан — остальные исключены полностью.
+        ignore:
+          type: array
+          items:
+            type: string
+          description: Blacklist.
+        sort:
+          type: string
+          description: Критерий сортировки. Сейчас поддерживается "price" (ASC по video_output RUB).
+        max_price:
+          allOf:
+          - $ref: '#/components/schemas/VideoProviderMaxPrice'
+          description: 'HARD filter: максимальная цена за одно видео. 503 если нет провайдера ≤ cap.'
+      description: 'Routing knobs для multi-provider видеогенерации (compatible with the router).
+
+        Без preferences default selection = weighted random по inverse-square-of-price,
+
+        исключая провайдеров с outage <30s.'
+    VideoReferenceURL:
+      type: object
+      required:
+      - url
+      properties:
+        url:
+          type: string
+          description: URL видео (https)
+      description: Ссылка на видео-референс
+    VideoUsage:
+      type: object
+      required:
+      - cost
+      - is_byok
+      properties:
+        cost:
+          type: number
+          format: double
+          description: 'Стоимость, списанная с пользователя. ZvenoAI: RUB'
+        is_byok:
+          type: boolean
+          description: BYOK — использован ли собственный ключ пользователя. Всегда false в Phase 1
+      description: Cost of the video generation in RUB (the platform billing currency).
+    RoutesAudioTranscriptionMultipart:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: 'Аудио файл (max 25MB, форматы: mp3, mp4, mpeg, mpga, m4a, wav, webm)'
+        model:
+          type: string
+          description: Модель для транскрипции (например, openai/gpt-4o-transcribe)
+        language:
+          type: string
+          description: Язык аудио (ISO 639-1)
+        prompt:
+          type: string
+          description: Подсказка для направления транскрипции
+        response_format:
+          type: string
+          description: 'Формат ответа. Набор допустимых значений зависит от модели:
+
+            - `openai/whisper-1` — `json`, `text`, `srt`, `verbose_json`, `vtt`
+
+            - `openai/gpt-4o-transcribe`, `openai/gpt-4o-mini-transcribe` — `json`, `text`
+
+            - `openai/gpt-4o-transcribe-diarize` — `json`, `text`, `diarized_json`'
+        temperature:
+          type: string
+          description: Температура сэмплирования (0-1)
+        timestamp_granularities:
+          type: string
+          description: Гранулярность временных меток (segment, word)
+        include:
+          type: string
+          description: Дополнительные данные в ответе (например, logprobs)
+        known_speaker_names:
+          type: string
+          description: Известные имена говорящих (для диаризации)
+        known_speaker_references:
+          type: string
+          description: 'Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
+
+            Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.'
+        chunking_strategy:
+          type: string
+          description: Стратегия разбиения на части (auto или JSON объект)
+      required:
+      - file
+      - model
+    RoutesFileUploadMultipart:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: 'Файл до 32 МБ: PDF, текст в UTF-8 или изображение JPEG, PNG, GIF, WebP. Тип определяется по содержимому'
+        purpose:
+          type: string
+          description: Параметр OpenAI SDK. Принимается с любым значением и не сохраняется
+      required:
+      - file
