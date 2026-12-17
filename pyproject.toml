@@ -9,7 +9,7 @@ description = "Official Python SDK for ZvenoAI: hundreds of AI models behind one
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "ZvenoAI", email = "support@zveno.ai" }]
 keywords = ["zvenoai", "llm", "ai", "api", "sdk", "openai-compatible"]
 classifiers = [

@@ -12,7 +12,7 @@ SDK генерируется из OpenAPI-спецификации ZvenoAI, по
 pip install zvenoai
 ```
 
-Нужен Python 3.9+. Ключ создаётся в [кабинете](https://zveno.ai/api-keys):
+Нужен Python 3.10+. Ключ создаётся в [кабинете](https://zveno.ai/api-keys):
 
 ```bash
 export ZVENOAI_API_KEY="sk-..."

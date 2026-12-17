@@ -12,7 +12,7 @@ The SDK is generated from the ZvenoAI OpenAPI specification, so request and resp
 pip install zvenoai
 ```
 
-Python 3.9+. Create a key in your [dashboard](https://zveno.ai/api-keys):
+Python 3.10+. Create a key in your [dashboard](https://zveno.ai/api-keys):
 
 ```bash
 export ZVENOAI_API_KEY="sk-..."
