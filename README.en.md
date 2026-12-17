@@ -2,7 +2,7 @@
 
 [Русский](https://github.com/zvenoai/python-sdk/blob/main/README.md) · [API reference](https://github.com/zvenoai/python-sdk/blob/main/REFERENCE.md)
 
-The official SDK for [ZvenoAI](https://zveno.ai): hundreds of models (Claude, GPT, Gemini, DeepSeek, Qwen and more) behind one API key, billed in rubles. A typed client for every public API method: chat, Responses, Anthropic Messages, embeddings, rerank, images, video, speech recognition, files, moderation, the model catalogue with ruble prices, balance, key spend and the cost of each generation.
+The official SDK for [ZvenoAI](https://zveno.ai): hundreds of models (Claude, GPT, Gemini, DeepSeek, Qwen and more) behind one API key, billed in rubles. A typed client for every public API method: chat, Responses, Anthropic Messages, embeddings, images, video, speech recognition, files, moderation, the model catalogue with ruble prices, balance, key spend and the cost of each generation.
 
 The SDK is generated from the ZvenoAI OpenAPI specification, so request and response types match the API.
 
@@ -134,7 +134,7 @@ for m in models.data:
 | `client.responses.send()` | Responses API |
 | `client.messages.send()` | Anthropic Messages API |
 | `client.embeddings.generate()` | Embeddings |
-| `client.rerank.rerank()` | Rerank documents against a query |
+| `client.rerank.rerank()` | Rerank documents against a query. Not available yet: the API answers 501 |
 | `client.images.generate()` | Image generation |
 | `client.videos.create()`, `get()`, `get_content()` | Video generation |
 | `client.audio.transcribe()` | Speech recognition |
@@ -173,6 +173,7 @@ Every method accepts `request_options={"timeout_in_seconds": 30, "max_retries": 
 
 ## Known limitations in 0.1
 
+- `rerank` is not available yet: the API answers 501. The method stays in the SDK and will work without an upgrade once it is enabled.
 - `audio.transcribe` parses JSON responses only: use `response_format="json"` or `"verbose_json"`. `text`, `srt` and `vtt` will come in a later release.
 - `messages.send` (Anthropic Messages compatibility) has no streaming yet. Use `chat.send_stream` or `responses.send_stream` for streams.
 
