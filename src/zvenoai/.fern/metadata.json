@@ -1,0 +1,12 @@
+{
+  "cliVersion": "5.252.2",
+  "generatorName": "fernapi/fern-python-sdk",
+  "generatorVersion": "5.43.3",
+  "generatorConfig": {
+    "client_class_name": "ZvenoAI",
+    "package_name": "zvenoai"
+  },
+  "originGitCommit": "5d3e9946ec2fe67bd409cc276ca500a7d93605f6",
+  "originGitCommitIsDirty": true,
+  "invokedBy": "manual"
+}

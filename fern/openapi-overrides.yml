@@ -1,0 +1,90 @@
+components:
+  schemas:
+    ModelResponse:
+      properties:
+        price_in_per_1k: {x-fern-property-name: price_in_per_1k}
+        price_out_per_1k: {x-fern-property-name: price_out_per_1k}
+    ChatMessage:
+      properties:
+        content:
+          nullable: true
+          type: null
+          items: null
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                $ref: '#/components/schemas/MessageContentPart'
+          description: Содержимое сообщения — строка или массив частей (текст, изображения, файлы, аудио)
+  securitySchemes:
+    BearerAuth:
+      x-fern-bearer:
+        name: apiKey
+        env: ZVENOAI_API_KEY
+paths:
+  /v1/chat/completions:
+    post:
+      x-fern-sdk-group-name: chat
+      x-fern-sdk-method-name: send
+      x-fern-streaming:
+        stream-condition: $request.stream
+        format: sse
+        terminator: '[DONE]'
+        response:
+          $ref: '#/components/schemas/ChatCompletionResponse'
+        response-stream:
+          $ref: '#/components/schemas/ChatCompletionStreamChunk'
+  /v1/responses:
+    post:
+      x-fern-sdk-group-name: responses
+      x-fern-sdk-method-name: send
+      x-fern-streaming:
+        stream-condition: $request.stream
+        format: sse
+        terminator: '[DONE]'
+        response:
+          $ref: '#/components/schemas/ResponsesResponse'
+        response-stream:
+          $ref: '#/components/schemas/ResponsesStreamEvent'
+  /v1/messages:
+    post: {x-fern-sdk-group-name: messages, x-fern-sdk-method-name: send}
+  /v1/embeddings:
+    post: {x-fern-sdk-group-name: embeddings, x-fern-sdk-method-name: generate}
+  /v1/embeddings/models:
+    get: {x-fern-sdk-group-name: embeddings, x-fern-sdk-method-name: list_models}
+  /v1/models:
+    get: {x-fern-sdk-group-name: models, x-fern-sdk-method-name: list}
+  /v1/models/{vendor}/{model}/providers:
+    get: {x-fern-sdk-group-name: models, x-fern-sdk-method-name: list_providers}
+  /v1/generation:
+    get: {x-fern-sdk-group-name: generations, x-fern-sdk-method-name: get}
+  /v1/key:
+    get: {x-fern-sdk-group-name: key, x-fern-sdk-method-name: get}
+  /v1/credits:
+    get: {x-fern-sdk-group-name: credits, x-fern-sdk-method-name: get}
+  /v1/activity:
+    get: {x-fern-sdk-group-name: activity, x-fern-sdk-method-name: get}
+  /v1/rerank:
+    post: {x-fern-sdk-group-name: rerank, x-fern-sdk-method-name: rerank}
+  /v1/files:
+    post: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: upload}
+    get: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: list}
+  /v1/files/{file_id}:
+    get: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: get}
+    delete: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: delete}
+  /v1/images:
+    post: {x-fern-sdk-group-name: images, x-fern-sdk-method-name: generate}
+  /v1/images/generations:
+    post: {x-fern-sdk-group-name: images, x-fern-sdk-method-name: create_generation}
+  /v1/audio/transcriptions:
+    post: {x-fern-sdk-group-name: audio, x-fern-sdk-method-name: transcribe}
+  /v1/moderations:
+    post: {x-fern-sdk-group-name: moderations, x-fern-sdk-method-name: create}
+  /v1/videos:
+    post: {x-fern-sdk-group-name: videos, x-fern-sdk-method-name: create}
+  /v1/videos/models:
+    get: {x-fern-sdk-group-name: videos, x-fern-sdk-method-name: list_models}
+  /v1/videos/{id}:
+    get: {x-fern-sdk-group-name: videos, x-fern-sdk-method-name: get}
+  /v1/videos/{id}/content:
+    get: {x-fern-sdk-group-name: videos, x-fern-sdk-method-name: get_content}
