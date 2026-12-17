@@ -171,6 +171,11 @@ client = ZvenoAI(
 
 Every method accepts `request_options={"timeout_in_seconds": 30, "max_retries": 5, "additional_headers": {...}}`. Pass your own `httpx.Client` as `httpx_client`. For the raw response with headers use `client.chat.with_raw_response.send(...)`.
 
+## Known limitations in 0.1
+
+- `audio.transcribe` parses JSON responses only: use `response_format="json"` or `"verbose_json"`. `text`, `srt` and `vtt` will come in a later release.
+- `messages.send` (Anthropic Messages compatibility) has no streaming yet. Use `chat.send_stream` or `responses.send_stream` for streams.
+
 ## Versioning
 
 The SDK follows [semver](https://semver.org/). While on `0.x`, a minor release may change the public surface; changes are listed in the [CHANGELOG](https://github.com/zvenoai/python-sdk/blob/main/CHANGELOG.md).

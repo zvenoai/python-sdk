@@ -85,6 +85,23 @@ def test_chat_send_stream_yields_chunks(server):
     assert server.last["json"]["stream"] is True
 
 
+def test_responses_send_stream_parses_events_until_done(server):
+    created = {"type": "response.created", "sequence_number": 0}
+    deltas = [
+        {"type": "response.output_text.delta", "sequence_number": i + 1, "output_index": 0, "content_index": 0, "delta": d}
+        for i, d in enumerate(["при", "вет"])
+    ]
+    failed = {"type": "error", "error": {"code": "rate_limit_exceeded", "message": "slow down"}}
+    server.on("POST", "/v1/responses", SSE([created, *deltas, failed]))
+    client = ZvenoAI(api_key="k", base_url=server.url)
+    events = list(client.responses.send_stream(model="m/x", input="hi"))
+    assert [e.type for e in events] == ["response.created", "response.output_text.delta", "response.output_text.delta", "error"]
+    assert "".join(e.delta or "" for e in events if e.type == "response.output_text.delta") == "привет"
+    assert events[-1].error is not None
+    assert server.last["json"]["stream"] is True
+    assert server.last["json"]["input"] == "hi"
+
+
 def test_key_and_generation_are_typed(server):
     server.on("GET", "/v1/key", KEY)
     server.on(
