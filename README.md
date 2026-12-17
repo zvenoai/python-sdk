@@ -188,4 +188,4 @@ SDK следует [semver](https://semver.org/lang/ru/). Пока версия 
 
 ## Лицензия
 
-MIT
+Apache-2.0

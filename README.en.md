@@ -188,4 +188,4 @@ The SDK follows [semver](https://semver.org/). While on `0.x`, a minor release m
 
 ## License
 
-MIT
+Apache-2.0
