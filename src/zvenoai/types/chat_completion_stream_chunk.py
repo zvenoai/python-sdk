@@ -8,6 +8,7 @@ from .chat_completion_chunk_choice import ChatCompletionChunkChoice
 from .chat_completion_stream_chunk_object import ChatCompletionStreamChunkObject
 from .chat_debug_info import ChatDebugInfo
 from .chat_usage import ChatUsage
+from .stream_error_object import StreamErrorObject
 
 
 class ChatCompletionStreamChunk(UniversalBaseModel):
@@ -58,6 +59,11 @@ class ChatCompletionStreamChunk(UniversalBaseModel):
     debug: typing.Optional[ChatDebugInfo] = pydantic.Field(default=None)
     """
     Debug payload; when present it is emitted before token chunks and choices is empty.
+    """
+
+    error: typing.Optional[StreamErrorObject] = pydantic.Field(default=None)
+    """
+    Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason "error"; HTTP-статус уже 200
     """
 
     if IS_PYDANTIC_V2:

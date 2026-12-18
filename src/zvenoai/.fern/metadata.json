@@ -6,7 +6,7 @@
     "client_class_name": "ZvenoAI",
     "package_name": "zvenoai"
   },
-  "originGitCommit": "172d58f7553571bf45e2ab563b0c0d98c8b97366",
+  "originGitCommit": "2a54747c985cf5f8df510769055091e8eedd505b",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.2.0"

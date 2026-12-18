@@ -85,6 +85,28 @@ def test_chat_send_stream_yields_chunks(server):
     assert server.last["json"]["stream"] is True
 
 
+def test_chat_stream_exposes_mid_stream_error(server):
+    chunk = {
+        "id": "gen-1",
+        "object": "chat.completion.chunk",
+        "created": 1,
+        "model": "m/x",
+        "choices": [{"index": 0, "delta": {"content": "при"}, "finish_reason": None}],
+    }
+    failed = {
+        **chunk,
+        "choices": [{"index": 0, "delta": {"content": ""}, "finish_reason": "error"}],
+        "error": {"code": 502, "message": "upstream connection reset"},
+    }
+    server.on("POST", "/v1/chat/completions", SSE([chunk, failed]))
+    client = ZvenoAI(api_key="k", base_url=server.url)
+    chunks = list(client.chat.send_stream(model="m/x", messages=MSG))
+    assert chunks[0].error is None
+    assert chunks[-1].choices[0].finish_reason == "error"
+    assert chunks[-1].error.code == 502
+    assert chunks[-1].error.message == "upstream connection reset"
+
+
 def test_responses_send_stream_parses_events_until_done(server):
     created = {"type": "response.created", "sequence_number": 0}
     deltas = [
