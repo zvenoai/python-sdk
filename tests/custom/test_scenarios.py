@@ -102,6 +102,31 @@ def test_responses_send_stream_parses_events_until_done(server):
     assert server.last["json"]["input"] == "hi"
 
 
+def test_messages_send_stream_parses_anthropic_events(server):
+    events = [
+        {"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": "anthropic/claude-sonnet-4.5", "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 5, "output_tokens": 0}}},
+        {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+        {"type": "ping"},
+        {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "при"}},
+        {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "вет"}},
+        {"type": "content_block_stop", "index": 0},
+        {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None}, "usage": {"output_tokens": 2}},
+        {"type": "message_stop"},
+    ]
+    server.on("POST", "/v1/messages", SSE(events, named=True))
+    client = ZvenoAI(api_key="k", base_url=server.url)
+    got = list(
+        client.messages.send_stream(
+            model="anthropic/claude-sonnet-4.5", max_tokens=64, messages=[{"role": "user", "content": "hi"}]
+        )
+    )
+    assert [e.type for e in got] == [e["type"] for e in events]
+    assert got[0].message.id == "msg_1" and got[0].message.stop_reason is None
+    assert "".join(e.delta.text or "" for e in got if e.type == "content_block_delta") == "привет"
+    assert got[-2].delta.stop_reason == "end_turn" and got[-2].usage.output_tokens == 2
+    assert server.last["json"]["stream"] is True
+
+
 def test_key_and_generation_are_typed(server):
     server.on("GET", "/v1/key", KEY)
     server.on(

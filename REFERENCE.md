@@ -1958,6 +1958,202 @@ client.key.get()
 </details>
 
 ## Messages
+<details><summary><code>client.messages.<a href="src/zvenoai/messages/client.py">send_stream</a>(...) -> typing.Iterator[bytes]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Создает запрос к LLM-модели через Anthropic Messages API.
+Совместим с Anthropic SDK и Claude Code — можно использовать любой Anthropic SDK,
+указав `base_url: "https://api.zveno.ai"`.
+
+Поддерживает:
+- Обычный и streaming (`stream: true`) режимы
+- Tool use (function calling)
+- Vision (изображения в сообщениях)
+- Extended thinking
+- Prompt caching (`cache_control`)
+- Computer use tools
+- Автоматический failover между провайдерами
+
+Модель указывается в формате `vendor/model` (например, `anthropic/claude-sonnet-4-20250514`).
+
+Аутентификация: `Authorization: Bearer <api-key>` или `x-api-key: <api-key>`.
+Заголовок `x-api-key` автоматически нормализуется для совместимости
+с Claude Code и Anthropic SDK.
+
+Тело запроса проксируется к провайдеру без конвертации формата,
+единственное преобразование — замена поля `model` на provider-specific ID.
+При включённой Маске дополнительно выполняются преобразования,
+описанные в поле maska_enabled ключа API.
+
+Ошибки возвращаются в формате Anthropic:
+`{"type": "error", "error": {"type": "<error_type>", "message": "<message>"}}`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.messages.send_stream(
+    model="model",
+    messages=[],
+    max_tokens=1,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**model:** `str` — ID модели (например, "anthropic/claude-sonnet-4-20250514"). Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»; явный provider.sort в теле запроса имеет приоритет.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**messages:** `typing.List[AnthropicMessage]` — Список сообщений
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**max_tokens:** `int` — Максимальное количество выходных токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream:** `typing.Literal` — Включить streaming
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**system:** `typing.Optional[typing.Any]` — Системный промпт — строка или массив AnthropicSystemBlock
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**temperature:** `typing.Optional[float]` — Температура (0-1)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**top_p:** `typing.Optional[float]` — Top-p sampling (0-1)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**top_k:** `typing.Optional[int]` — Top-k sampling
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stop_sequences:** `typing.Optional[typing.List[str]]` — Последовательности остановки
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tools:** `typing.Optional[typing.List[AnthropicTool]]` — Инструменты
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tool_choice:** `typing.Optional[AnthropicToolChoice]` — Настройки выбора инструмента
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**metadata:** `typing.Optional[AnthropicRequestMetadata]` — Метаданные запроса
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**thinking:** `typing.Optional[AnthropicThinkingConfig]` — Настройки extended thinking
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.messages.<a href="src/zvenoai/messages/client.py">send</a>(...) -> AnthropicMessagesResponse</code></summary>
 <dl>
 <dd>
@@ -2018,7 +2214,7 @@ client = ZvenoAI(
     environment=ZvenoAIEnvironment.PRODUCTION,
 )
 
-client.messages.send(
+client.messages.send_stream(
     model="model",
     messages=[],
     max_tokens=1,
@@ -2062,6 +2258,14 @@ client.messages.send(
 <dl>
 <dd>
 
+**stream:** `typing.Literal` — Включить streaming
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **system:** `typing.Optional[typing.Any]` — Системный промпт — строка или массив AnthropicSystemBlock
     
 </dd>
@@ -2087,14 +2291,6 @@ client.messages.send(
 <dd>
 
 **top_k:** `typing.Optional[int]` — Top-k sampling
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**stream:** `typing.Optional[bool]` — Включить streaming
     
 </dd>
 </dl>

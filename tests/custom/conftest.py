@@ -13,8 +13,15 @@ import pytest
 class SSE:
     """Ответ сервера в виде потока событий."""
 
-    def __init__(self, events: List[Any]) -> None:
+    def __init__(self, events: List[Any], named: bool = False) -> None:
+        # named=True — формат Anthropic Messages: строка event: с типом события и без [DONE] в конце.
         self.events = events
+        self.named = named
+
+    def encode(self) -> bytes:
+        if self.named:
+            return "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in self.events).encode()
+        return "".join(f"data: {json.dumps(e)}\n\n" for e in self.events).encode() + b"data: [DONE]\n\n"
 
 
 class MockServer:
@@ -42,7 +49,7 @@ class MockServer:
                 )
                 status, body = server.routes.get((method, path), (404, {"error": {"code": 404, "message": "not found"}}))
                 if isinstance(body, SSE):
-                    payload = "".join(f"data: {json.dumps(e)}\n\n" for e in body.events).encode() + b"data: [DONE]\n\n"
+                    payload = body.encode()
                     content_type = "text/event-stream"
                 else:
                     payload = json.dumps(body).encode()
