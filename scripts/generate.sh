@@ -7,7 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ $# -ge 1 ]; then python3 -I scripts/extract_spec.py "$1" fern/openapi.yml; fi
 rm -rf build/python
-fern generate --local --group python --force
+version=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+fern generate --local --group python --force --version "$version"
 rm -rf src/zvenoai.new && mv build/python src/zvenoai.new
 mv src/zvenoai.new/reference.md REFERENCE.md
 rm -rf tests/generated && mv src/zvenoai.new/tests tests/generated

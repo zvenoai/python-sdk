@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "zvenoai"
-version = "0.1.0"
+version = "0.2.0"
 description = "Official Python SDK for ZvenoAI: hundreds of AI models behind one API key, billed in rubles"
 readme = "README.md"
 license = "Apache-2.0"

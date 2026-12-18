@@ -20,7 +20,12 @@ if typing.TYPE_CHECKING:
     from .anthropic_file_type import AnthropicFileType
     from .anthropic_image_source import AnthropicImageSource
     from .anthropic_message import AnthropicMessage
+    from .anthropic_messages_request import AnthropicMessagesRequest
     from .anthropic_messages_response import AnthropicMessagesResponse
+    from .anthropic_messages_stream_delta import AnthropicMessagesStreamDelta
+    from .anthropic_messages_stream_event import AnthropicMessagesStreamEvent
+    from .anthropic_messages_stream_message import AnthropicMessagesStreamMessage
+    from .anthropic_messages_stream_usage import AnthropicMessagesStreamUsage
     from .anthropic_request_metadata import AnthropicRequestMetadata
     from .anthropic_thinking_config import AnthropicThinkingConfig
     from .anthropic_tool import AnthropicTool
@@ -202,7 +207,12 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AnthropicFileType": ".anthropic_file_type",
     "AnthropicImageSource": ".anthropic_image_source",
     "AnthropicMessage": ".anthropic_message",
+    "AnthropicMessagesRequest": ".anthropic_messages_request",
     "AnthropicMessagesResponse": ".anthropic_messages_response",
+    "AnthropicMessagesStreamDelta": ".anthropic_messages_stream_delta",
+    "AnthropicMessagesStreamEvent": ".anthropic_messages_stream_event",
+    "AnthropicMessagesStreamMessage": ".anthropic_messages_stream_message",
+    "AnthropicMessagesStreamUsage": ".anthropic_messages_stream_usage",
     "AnthropicRequestMetadata": ".anthropic_request_metadata",
     "AnthropicThinkingConfig": ".anthropic_thinking_config",
     "AnthropicTool": ".anthropic_tool",
@@ -408,7 +418,12 @@ __all__ = [
     "AnthropicFileType",
     "AnthropicImageSource",
     "AnthropicMessage",
+    "AnthropicMessagesRequest",
     "AnthropicMessagesResponse",
+    "AnthropicMessagesStreamDelta",
+    "AnthropicMessagesStreamEvent",
+    "AnthropicMessagesStreamMessage",
+    "AnthropicMessagesStreamUsage",
     "AnthropicRequestMetadata",
     "AnthropicThinkingConfig",
     "AnthropicTool",

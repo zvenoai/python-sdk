@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- `messages.send_stream`: streaming for the Anthropic Messages API, typed events (`message_start`, `content_block_delta`, `message_delta`, `message_stop` and others).
+- README: `rerank` is marked unavailable until the API supports it (it answers 501).
+- License changed to Apache-2.0.
+
 ## 0.1.0
 
 - First release. Client generated from the ZvenoAI OpenAPI specification (API contract 3.98.0): chat, Responses, Anthropic Messages, embeddings, rerank, images, video, speech recognition, files, moderation, models and providers, generations, key, credits, activity.

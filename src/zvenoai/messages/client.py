@@ -6,6 +6,7 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.anthropic_message import AnthropicMessage
 from ..types.anthropic_messages_response import AnthropicMessagesResponse
+from ..types.anthropic_messages_stream_event import AnthropicMessagesStreamEvent
 from ..types.anthropic_request_metadata import AnthropicRequestMetadata
 from ..types.anthropic_thinking_config import AnthropicThinkingConfig
 from ..types.anthropic_tool import AnthropicTool
@@ -31,6 +32,129 @@ class MessagesClient:
         """
         return self._raw_client
 
+    def send_stream(
+        self,
+        *,
+        model: str,
+        messages: typing.Sequence[AnthropicMessage],
+        max_tokens: int,
+        system: typing.Optional[typing.Any] = OMIT,
+        temperature: typing.Optional[float] = OMIT,
+        top_p: typing.Optional[float] = OMIT,
+        top_k: typing.Optional[int] = OMIT,
+        stop_sequences: typing.Optional[typing.Sequence[str]] = OMIT,
+        tools: typing.Optional[typing.Sequence[AnthropicTool]] = OMIT,
+        tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
+        metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
+        thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.Iterator[AnthropicMessagesStreamEvent]:
+        """
+        Создает запрос к LLM-модели через Anthropic Messages API.
+        Совместим с Anthropic SDK и Claude Code — можно использовать любой Anthropic SDK,
+        указав `base_url: "https://api.zveno.ai"`.
+
+        Поддерживает:
+        - Обычный и streaming (`stream: true`) режимы
+        - Tool use (function calling)
+        - Vision (изображения в сообщениях)
+        - Extended thinking
+        - Prompt caching (`cache_control`)
+        - Computer use tools
+        - Автоматический failover между провайдерами
+
+        Модель указывается в формате `vendor/model` (например, `anthropic/claude-sonnet-4-20250514`).
+
+        Аутентификация: `Authorization: Bearer <api-key>` или `x-api-key: <api-key>`.
+        Заголовок `x-api-key` автоматически нормализуется для совместимости
+        с Claude Code и Anthropic SDK.
+
+        Тело запроса проксируется к провайдеру без конвертации формата,
+        единственное преобразование — замена поля `model` на provider-specific ID.
+        При включённой Маске дополнительно выполняются преобразования,
+        описанные в поле maska_enabled ключа API.
+
+        Ошибки возвращаются в формате Anthropic:
+        `{"type": "error", "error": {"type": "<error_type>", "message": "<message>"}}`.
+
+        Parameters
+        ----------
+        model : str
+            ID модели (например, "anthropic/claude-sonnet-4-20250514"). Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»; явный provider.sort в теле запроса имеет приоритет.
+
+        messages : typing.Sequence[AnthropicMessage]
+            Список сообщений
+
+        max_tokens : int
+            Максимальное количество выходных токенов
+
+        system : typing.Optional[typing.Any]
+            Системный промпт — строка или массив AnthropicSystemBlock
+
+        temperature : typing.Optional[float]
+            Температура (0-1)
+
+        top_p : typing.Optional[float]
+            Top-p sampling (0-1)
+
+        top_k : typing.Optional[int]
+            Top-k sampling
+
+        stop_sequences : typing.Optional[typing.Sequence[str]]
+            Последовательности остановки
+
+        tools : typing.Optional[typing.Sequence[AnthropicTool]]
+            Инструменты
+
+        tool_choice : typing.Optional[AnthropicToolChoice]
+            Настройки выбора инструмента
+
+        metadata : typing.Optional[AnthropicRequestMetadata]
+            Метаданные запроса
+
+        thinking : typing.Optional[AnthropicThinkingConfig]
+            Настройки extended thinking
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Yields
+        ------
+        typing.Iterator[AnthropicMessagesStreamEvent]
+
+
+        Examples
+        --------
+        from zvenoai import ZvenoAI
+
+        client = ZvenoAI(
+            api_key="YOUR_API_KEY",
+        )
+        response = client.messages.send_stream(
+            model="model",
+            messages=[],
+            max_tokens=1,
+        )
+        for chunk in response:
+            print(chunk)
+        """
+        with self._raw_client.send_stream(
+            model=model,
+            messages=messages,
+            max_tokens=max_tokens,
+            system=system,
+            temperature=temperature,
+            top_p=top_p,
+            top_k=top_k,
+            stop_sequences=stop_sequences,
+            tools=tools,
+            tool_choice=tool_choice,
+            metadata=metadata,
+            thinking=thinking,
+            request_options=request_options,
+        ) as r:
+            yield from r.data
+
     def send(
         self,
         *,
@@ -41,7 +165,6 @@ class MessagesClient:
         temperature: typing.Optional[float] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         top_k: typing.Optional[int] = OMIT,
-        stream: typing.Optional[bool] = OMIT,
         stop_sequences: typing.Optional[typing.Sequence[str]] = OMIT,
         tools: typing.Optional[typing.Sequence[AnthropicTool]] = OMIT,
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
@@ -100,9 +223,6 @@ class MessagesClient:
         top_k : typing.Optional[int]
             Top-k sampling
 
-        stream : typing.Optional[bool]
-            Включить streaming
-
         stop_sequences : typing.Optional[typing.Sequence[str]]
             Последовательности остановки
 
@@ -124,7 +244,7 @@ class MessagesClient:
         Returns
         -------
         AnthropicMessagesResponse
-            The request has succeeded.
+
 
         Examples
         --------
@@ -147,7 +267,6 @@ class MessagesClient:
             temperature=temperature,
             top_p=top_p,
             top_k=top_k,
-            stream=stream,
             stop_sequences=stop_sequences,
             tools=tools,
             tool_choice=tool_choice,
@@ -173,6 +292,138 @@ class AsyncMessagesClient:
         """
         return self._raw_client
 
+    async def send_stream(
+        self,
+        *,
+        model: str,
+        messages: typing.Sequence[AnthropicMessage],
+        max_tokens: int,
+        system: typing.Optional[typing.Any] = OMIT,
+        temperature: typing.Optional[float] = OMIT,
+        top_p: typing.Optional[float] = OMIT,
+        top_k: typing.Optional[int] = OMIT,
+        stop_sequences: typing.Optional[typing.Sequence[str]] = OMIT,
+        tools: typing.Optional[typing.Sequence[AnthropicTool]] = OMIT,
+        tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
+        metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
+        thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.AsyncIterator[AnthropicMessagesStreamEvent]:
+        """
+        Создает запрос к LLM-модели через Anthropic Messages API.
+        Совместим с Anthropic SDK и Claude Code — можно использовать любой Anthropic SDK,
+        указав `base_url: "https://api.zveno.ai"`.
+
+        Поддерживает:
+        - Обычный и streaming (`stream: true`) режимы
+        - Tool use (function calling)
+        - Vision (изображения в сообщениях)
+        - Extended thinking
+        - Prompt caching (`cache_control`)
+        - Computer use tools
+        - Автоматический failover между провайдерами
+
+        Модель указывается в формате `vendor/model` (например, `anthropic/claude-sonnet-4-20250514`).
+
+        Аутентификация: `Authorization: Bearer <api-key>` или `x-api-key: <api-key>`.
+        Заголовок `x-api-key` автоматически нормализуется для совместимости
+        с Claude Code и Anthropic SDK.
+
+        Тело запроса проксируется к провайдеру без конвертации формата,
+        единственное преобразование — замена поля `model` на provider-specific ID.
+        При включённой Маске дополнительно выполняются преобразования,
+        описанные в поле maska_enabled ключа API.
+
+        Ошибки возвращаются в формате Anthropic:
+        `{"type": "error", "error": {"type": "<error_type>", "message": "<message>"}}`.
+
+        Parameters
+        ----------
+        model : str
+            ID модели (например, "anthropic/claude-sonnet-4-20250514"). Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»; явный provider.sort в теле запроса имеет приоритет.
+
+        messages : typing.Sequence[AnthropicMessage]
+            Список сообщений
+
+        max_tokens : int
+            Максимальное количество выходных токенов
+
+        system : typing.Optional[typing.Any]
+            Системный промпт — строка или массив AnthropicSystemBlock
+
+        temperature : typing.Optional[float]
+            Температура (0-1)
+
+        top_p : typing.Optional[float]
+            Top-p sampling (0-1)
+
+        top_k : typing.Optional[int]
+            Top-k sampling
+
+        stop_sequences : typing.Optional[typing.Sequence[str]]
+            Последовательности остановки
+
+        tools : typing.Optional[typing.Sequence[AnthropicTool]]
+            Инструменты
+
+        tool_choice : typing.Optional[AnthropicToolChoice]
+            Настройки выбора инструмента
+
+        metadata : typing.Optional[AnthropicRequestMetadata]
+            Метаданные запроса
+
+        thinking : typing.Optional[AnthropicThinkingConfig]
+            Настройки extended thinking
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Yields
+        ------
+        typing.AsyncIterator[AnthropicMessagesStreamEvent]
+
+
+        Examples
+        --------
+        import asyncio
+
+        from zvenoai import AsyncZvenoAI
+
+        client = AsyncZvenoAI(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            response = client.messages.send_stream(
+                model="model",
+                messages=[],
+                max_tokens=1,
+            )
+            async for chunk in response:
+                print(chunk)
+
+
+        asyncio.run(main())
+        """
+        async with self._raw_client.send_stream(
+            model=model,
+            messages=messages,
+            max_tokens=max_tokens,
+            system=system,
+            temperature=temperature,
+            top_p=top_p,
+            top_k=top_k,
+            stop_sequences=stop_sequences,
+            tools=tools,
+            tool_choice=tool_choice,
+            metadata=metadata,
+            thinking=thinking,
+            request_options=request_options,
+        ) as r:
+            async for _chunk in r.data:
+                yield _chunk
+
     async def send(
         self,
         *,
@@ -183,7 +434,6 @@ class AsyncMessagesClient:
         temperature: typing.Optional[float] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         top_k: typing.Optional[int] = OMIT,
-        stream: typing.Optional[bool] = OMIT,
         stop_sequences: typing.Optional[typing.Sequence[str]] = OMIT,
         tools: typing.Optional[typing.Sequence[AnthropicTool]] = OMIT,
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
@@ -242,9 +492,6 @@ class AsyncMessagesClient:
         top_k : typing.Optional[int]
             Top-k sampling
 
-        stream : typing.Optional[bool]
-            Включить streaming
-
         stop_sequences : typing.Optional[typing.Sequence[str]]
             Последовательности остановки
 
@@ -266,7 +513,7 @@ class AsyncMessagesClient:
         Returns
         -------
         AnthropicMessagesResponse
-            The request has succeeded.
+
 
         Examples
         --------
@@ -297,7 +544,6 @@ class AsyncMessagesClient:
             temperature=temperature,
             top_p=top_p,
             top_k=top_k,
-            stream=stream,
             stop_sequences=stop_sequences,
             tools=tools,
             tool_choice=tool_choice,
