@@ -16,6 +16,11 @@ components:
               items:
                 $ref: '#/components/schemas/MessageContentPart'
           description: Содержимое сообщения — строка или массив частей (текст, изображения, файлы, аудио)
+    ChatCompletionStreamChunk:
+      properties:
+        error:
+          $ref: '#/components/schemas/StreamErrorObject'
+          description: Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason "error"; HTTP-статус уже 200
     AnthropicMessagesStreamEvent:
       type: object
       description: Событие потока Anthropic Messages (message_start, content_block_start, content_block_delta, content_block_stop, message_delta, message_stop, ping, error)

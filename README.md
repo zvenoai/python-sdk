@@ -41,9 +41,13 @@ for chunk in client.chat.send_stream(
     model="deepseek/deepseek-v4.1-flash",
     messages=[{"role": "user", "content": "Напиши хайку про Москву"}],
 ):
+    if chunk.error:
+        raise RuntimeError(f"stream failed: {chunk.error.message}")
     if chunk.choices:
         print(chunk.choices[0].delta.content or "", end="", flush=True)
 ```
+
+Если ошибка случится посреди потока, HTTP-статус уже 200: она придёт последним чанком с `finish_reason="error"` и полем `chunk.error`. Проверяйте его, иначе оборванный ответ выглядит как успешный.
 
 Так же работают `client.responses.send()` и `client.responses.send_stream()`.
 
