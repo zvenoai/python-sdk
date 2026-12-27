@@ -3,11 +3,11 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.parse_error import ParsingError
 from ..core.request_options import RequestOptions
+from ..core.status_error import error_for_status
 from ..core.unchecked_base_model import construct_type
 from ..types.v1activity_response import V1ActivityResponse
 from pydantic import ValidationError
@@ -59,12 +59,12 @@ class RawActivityClient:
                 return HttpResponse(response=_response, data=_data)
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
 
 class AsyncRawActivityClient:
@@ -113,9 +113,9 @@ class AsyncRawActivityClient:
                 return AsyncHttpResponse(response=_response, data=_data)
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)

@@ -5,13 +5,13 @@ import typing
 from json.decoder import JSONDecodeError
 
 from .. import core
-from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.idempotency import generate_idempotency_key
 from ..core.jsonable_encoder import encode_path_param
 from ..core.parse_error import ParsingError
 from ..core.request_options import RequestOptions
+from ..core.status_error import error_for_status
 from ..core.unchecked_base_model import construct_type
 from ..errors.bad_gateway_error import BadGatewayError
 from ..errors.bad_request_error import BadRequestError
@@ -126,12 +126,12 @@ class RawFilesClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     def upload(
         self,
@@ -279,12 +279,12 @@ class RawFilesClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     def get(
         self,
@@ -352,12 +352,12 @@ class RawFilesClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     def delete(
         self,
@@ -437,12 +437,12 @@ class RawFilesClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     @contextlib.contextmanager
     def get_content(
@@ -533,9 +533,7 @@ class RawFilesClient:
                         )
                     _response_json = _response.json()
                 except JSONDecodeError:
-                    raise ApiError(
-                        status_code=_response.status_code, headers=dict(_response.headers), body=_response.text
-                    )
+                    raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
                 except ValidationError as e:
                     raise ParsingError(
                         status_code=_response.status_code,
@@ -543,7 +541,7 @@ class RawFilesClient:
                         body=_response.json(),
                         cause=e,
                     )
-                raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+                raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
             yield _stream()
 
@@ -642,12 +640,12 @@ class AsyncRawFilesClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     async def upload(
         self,
@@ -795,12 +793,12 @@ class AsyncRawFilesClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     async def get(
         self,
@@ -868,12 +866,12 @@ class AsyncRawFilesClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     async def delete(
         self,
@@ -953,12 +951,12 @@ class AsyncRawFilesClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     @contextlib.asynccontextmanager
     async def get_content(
@@ -1050,9 +1048,7 @@ class AsyncRawFilesClient:
                         )
                     _response_json = _response.json()
                 except JSONDecodeError:
-                    raise ApiError(
-                        status_code=_response.status_code, headers=dict(_response.headers), body=_response.text
-                    )
+                    raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
                 except ValidationError as e:
                     raise ParsingError(
                         status_code=_response.status_code,
@@ -1060,6 +1056,6 @@ class AsyncRawFilesClient:
                         body=_response.json(),
                         cause=e,
                     )
-                raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+                raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
             yield await _stream()
