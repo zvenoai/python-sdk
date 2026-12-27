@@ -15,6 +15,7 @@ if typing.TYPE_CHECKING:
     from .activity.client import ActivityClient, AsyncActivityClient
     from .audio.client import AsyncAudioClient, AudioClient
     from .chat.client import AsyncChatClient, ChatClient
+    from .containers.client import AsyncContainersClient, ContainersClient
     from .credits.client import AsyncCreditsClient, CreditsClient
     from .embeddings.client import AsyncEmbeddingsClient, EmbeddingsClient
     from .files.client import AsyncFilesClient, FilesClient
@@ -121,6 +122,7 @@ class ZvenoAI:
         self._activity: typing.Optional[ActivityClient] = None
         self._audio: typing.Optional[AudioClient] = None
         self._chat: typing.Optional[ChatClient] = None
+        self._containers: typing.Optional[ContainersClient] = None
         self._credits: typing.Optional[CreditsClient] = None
         self._embeddings: typing.Optional[EmbeddingsClient] = None
         self._files: typing.Optional[FilesClient] = None
@@ -157,6 +159,14 @@ class ZvenoAI:
 
             self._chat = ChatClient(client_wrapper=self._client_wrapper)
         return self._chat
+
+    @property
+    def containers(self):
+        if self._containers is None:
+            from .containers.client import ContainersClient  # noqa: E402
+
+            self._containers = ContainersClient(client_wrapper=self._client_wrapper)
+        return self._containers
 
     @property
     def credits(self):
@@ -368,6 +378,7 @@ class AsyncZvenoAI:
         self._activity: typing.Optional[AsyncActivityClient] = None
         self._audio: typing.Optional[AsyncAudioClient] = None
         self._chat: typing.Optional[AsyncChatClient] = None
+        self._containers: typing.Optional[AsyncContainersClient] = None
         self._credits: typing.Optional[AsyncCreditsClient] = None
         self._embeddings: typing.Optional[AsyncEmbeddingsClient] = None
         self._files: typing.Optional[AsyncFilesClient] = None
@@ -404,6 +415,14 @@ class AsyncZvenoAI:
 
             self._chat = AsyncChatClient(client_wrapper=self._client_wrapper)
         return self._chat
+
+    @property
+    def containers(self):
+        if self._containers is None:
+            from .containers.client import AsyncContainersClient  # noqa: E402
+
+            self._containers = AsyncContainersClient(client_wrapper=self._client_wrapper)
+        return self._containers
 
     @property
     def credits(self):

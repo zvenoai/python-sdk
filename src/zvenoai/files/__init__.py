@@ -6,11 +6,18 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
-    from .types import DeleteFilesResponse, GetFilesResponse, ListFilesResponse, UploadFilesResponse
+    from .types import (
+        DeleteFilesResponse,
+        GetFilesResponse,
+        ListFilesResponse,
+        UploadFilesRequestExpiresAfterAnchor,
+        UploadFilesResponse,
+    )
 _dynamic_imports: typing.Dict[str, str] = {
     "DeleteFilesResponse": ".types",
     "GetFilesResponse": ".types",
     "ListFilesResponse": ".types",
+    "UploadFilesRequestExpiresAfterAnchor": ".types",
     "UploadFilesResponse": ".types",
 }
 
@@ -36,4 +43,10 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["DeleteFilesResponse", "GetFilesResponse", "ListFilesResponse", "UploadFilesResponse"]
+__all__ = [
+    "DeleteFilesResponse",
+    "GetFilesResponse",
+    "ListFilesResponse",
+    "UploadFilesRequestExpiresAfterAnchor",
+    "UploadFilesResponse",
+]

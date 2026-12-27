@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- API contract 3.102.0. Tool containers: `client.containers` creates, lists, reads and deletes containers; `client.containers.files` lists, uploads, downloads, deletes and promotes container files.
+- File download: `files.get_content()`.
+- File upload accepts an expiry (`expires_after_anchor`, `expires_after_seconds`).
+- `stop` in Responses requests accepts a string or an array of strings; the model catalogue can be filtered by `embeddings`.
+
 ## 0.2.0
 
 - Chat streaming: typed `chunk.error` for an error in the middle of a stream (last chunk, `finish_reason="error"`).

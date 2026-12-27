@@ -34,9 +34,19 @@ class MockServer:
             def log_message(self, *args: Any) -> None:
                 pass
 
+            def _read_body(self) -> bytes:
+                if self.headers.get("Transfer-Encoding") != "chunked":
+                    return self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                # httpx шлёт файл без известного размера частями
+                body = b""
+                while size := int(self.rfile.readline(), 16):
+                    body += self.rfile.read(size)
+                    self.rfile.readline()
+                self.rfile.readline()
+                return body
+
             def _handle(self, method: str) -> None:
-                length = int(self.headers.get("Content-Length") or 0)
-                raw = self.rfile.read(length) if length else b""
+                raw = self._read_body()
                 path, _, query = self.path.partition("?")
                 server.requests.append(
                     {
@@ -44,13 +54,16 @@ class MockServer:
                         "path": path,
                         "query": query,
                         "headers": {k.lower(): v for k, v in self.headers.items()},
-                        "json": json.loads(raw) if raw else None,
+                        "json": json.loads(raw) if raw and "json" in (self.headers.get("Content-Type") or "") else None,
+                        "raw": raw,
                     }
                 )
                 status, body = server.routes.get((method, path), (404, {"error": {"code": 404, "message": "not found"}}))
                 if isinstance(body, SSE):
                     payload = body.encode()
                     content_type = "text/event-stream"
+                elif isinstance(body, bytes):
+                    payload, content_type = body, "application/octet-stream"
                 else:
                     payload = json.dumps(body).encode()
                     content_type = "application/json"
@@ -62,6 +75,9 @@ class MockServer:
 
             def do_GET(self) -> None:
                 self._handle("GET")
+
+            def do_DELETE(self) -> None:
+                self._handle("DELETE")
 
             def do_POST(self) -> None:
                 self._handle("POST")

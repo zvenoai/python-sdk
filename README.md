@@ -129,7 +129,7 @@ for m in models.data:
     print(m.id, m.context_length, m.price_in_per1k, m.price_out_per1k)  # ₽ за 1000 токенов
 ```
 
-`model_type`: `chat`, `audio_transcription`, `image_generation`, `video_generation`; без него возвращаются чат и распознавание речи.
+`model_type`: `chat`, `audio_transcription`, `image_generation`, `video_generation`, `embeddings`; без него возвращаются чат и распознавание речи.
 
 ## Другие методы
 
@@ -142,7 +142,8 @@ for m in models.data:
 | `client.images.generate()` | Генерация изображений |
 | `client.videos.create()`, `get()`, `get_content()` | Генерация видео |
 | `client.audio.transcribe()` | Распознавание речи |
-| `client.files.upload()`, `list()`, `get()`, `delete()` | Файлы |
+| `client.files.upload()`, `list()`, `get()`, `get_content()`, `delete()` | Файлы |
+| `client.containers.create()`, `list()`, `get()`, `delete()`, `client.containers.files.*` | Контейнеры для инструментов: создание, файлы, перенос результата в Files API |
 | `client.moderations.create()` | Модерация |
 
 Все параметры и типы — в [справочнике](https://github.com/zvenoai/python-sdk/blob/main/REFERENCE.md).

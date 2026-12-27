@@ -64,6 +64,21 @@ if typing.TYPE_CHECKING:
     from .chat_token_log_prob import ChatTokenLogProb
     from .chat_tool import ChatTool
     from .chat_usage import ChatUsage
+    from .container import Container
+    from .container_deleted import ContainerDeleted
+    from .container_deleted_object import ContainerDeletedObject
+    from .container_expires_after import ContainerExpiresAfter
+    from .container_expires_after_anchor import ContainerExpiresAfterAnchor
+    from .container_file import ContainerFile
+    from .container_file_deleted import ContainerFileDeleted
+    from .container_file_deleted_object import ContainerFileDeletedObject
+    from .container_file_list import ContainerFileList
+    from .container_file_list_object import ContainerFileListObject
+    from .container_file_object import ContainerFileObject
+    from .container_list import ContainerList
+    from .container_list_object import ContainerListObject
+    from .container_object import ContainerObject
+    from .container_status import ContainerStatus
     from .content_too_large_error_body import ContentTooLargeErrorBody
     from .credits_data import CreditsData
     from .credits_response import CreditsResponse
@@ -152,6 +167,7 @@ if typing.TYPE_CHECKING:
     from .responses_output_tokens_details import ResponsesOutputTokensDetails
     from .responses_reasoning_config import ResponsesReasoningConfig
     from .responses_request import ResponsesRequest
+    from .responses_request_stop import ResponsesRequestStop
     from .responses_response import ResponsesResponse
     from .responses_stream_event import ResponsesStreamEvent
     from .responses_stream_event_response import ResponsesStreamEventResponse
@@ -251,6 +267,21 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ChatTokenLogProb": ".chat_token_log_prob",
     "ChatTool": ".chat_tool",
     "ChatUsage": ".chat_usage",
+    "Container": ".container",
+    "ContainerDeleted": ".container_deleted",
+    "ContainerDeletedObject": ".container_deleted_object",
+    "ContainerExpiresAfter": ".container_expires_after",
+    "ContainerExpiresAfterAnchor": ".container_expires_after_anchor",
+    "ContainerFile": ".container_file",
+    "ContainerFileDeleted": ".container_file_deleted",
+    "ContainerFileDeletedObject": ".container_file_deleted_object",
+    "ContainerFileList": ".container_file_list",
+    "ContainerFileListObject": ".container_file_list_object",
+    "ContainerFileObject": ".container_file_object",
+    "ContainerList": ".container_list",
+    "ContainerListObject": ".container_list_object",
+    "ContainerObject": ".container_object",
+    "ContainerStatus": ".container_status",
     "ContentTooLargeErrorBody": ".content_too_large_error_body",
     "CreditsData": ".credits_data",
     "CreditsResponse": ".credits_response",
@@ -339,6 +370,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ResponsesOutputTokensDetails": ".responses_output_tokens_details",
     "ResponsesReasoningConfig": ".responses_reasoning_config",
     "ResponsesRequest": ".responses_request",
+    "ResponsesRequestStop": ".responses_request_stop",
     "ResponsesResponse": ".responses_response",
     "ResponsesStreamEvent": ".responses_stream_event",
     "ResponsesStreamEventResponse": ".responses_stream_event_response",
@@ -462,6 +494,21 @@ __all__ = [
     "ChatTokenLogProb",
     "ChatTool",
     "ChatUsage",
+    "Container",
+    "ContainerDeleted",
+    "ContainerDeletedObject",
+    "ContainerExpiresAfter",
+    "ContainerExpiresAfterAnchor",
+    "ContainerFile",
+    "ContainerFileDeleted",
+    "ContainerFileDeletedObject",
+    "ContainerFileList",
+    "ContainerFileListObject",
+    "ContainerFileObject",
+    "ContainerList",
+    "ContainerListObject",
+    "ContainerObject",
+    "ContainerStatus",
     "ContentTooLargeErrorBody",
     "CreditsData",
     "CreditsResponse",
@@ -550,6 +597,7 @@ __all__ = [
     "ResponsesOutputTokensDetails",
     "ResponsesReasoningConfig",
     "ResponsesRequest",
+    "ResponsesRequestStop",
     "ResponsesResponse",
     "ResponsesStreamEvent",
     "ResponsesStreamEventResponse",

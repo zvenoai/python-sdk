@@ -129,7 +129,7 @@ for m in models.data:
     print(m.id, m.context_length, m.price_in_per1k, m.price_out_per1k)  # RUB per 1,000 tokens
 ```
 
-`model_type`: `chat`, `audio_transcription`, `image_generation`, `video_generation`; without it you get chat and speech recognition.
+`model_type`: `chat`, `audio_transcription`, `image_generation`, `video_generation`, `embeddings`; without it you get chat and speech recognition.
 
 ## Other methods
 
@@ -142,7 +142,8 @@ for m in models.data:
 | `client.images.generate()` | Image generation |
 | `client.videos.create()`, `get()`, `get_content()` | Video generation |
 | `client.audio.transcribe()` | Speech recognition |
-| `client.files.upload()`, `list()`, `get()`, `delete()` | Files |
+| `client.files.upload()`, `list()`, `get()`, `get_content()`, `delete()` | Files |
+| `client.containers.create()`, `list()`, `get()`, `delete()`, `client.containers.files.*` | Tool containers: lifecycle, files, promoting a result to the Files API |
 | `client.moderations.create()` | Moderation |
 
 All parameters and types are in the [reference](https://github.com/zvenoai/python-sdk/blob/main/REFERENCE.md).

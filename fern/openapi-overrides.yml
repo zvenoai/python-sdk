@@ -126,11 +126,36 @@ paths:
   /v1/rerank:
     post: {x-fern-sdk-group-name: rerank, x-fern-sdk-method-name: rerank}
   /v1/files:
-    post: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: upload}
+    post:
+      x-fern-sdk-group-name: files
+      x-fern-sdk-method-name: upload
+      requestBody:
+        content:
+          multipart/form-data:
+            # С contentType у поля генератор Python шлёт число частью-файлом и падает на нём
+            encoding: null
     get: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: list}
   /v1/files/{file_id}:
     get: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: get}
     delete: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: delete}
+  /v1/files/{file_id}/content:
+    get: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: get_content}
+  /v1/containers:
+    post: {x-fern-sdk-group-name: containers, x-fern-sdk-method-name: create}
+    get: {x-fern-sdk-group-name: containers, x-fern-sdk-method-name: list}
+  /v1/containers/{container_id}:
+    get: {x-fern-sdk-group-name: containers, x-fern-sdk-method-name: get}
+    delete: {x-fern-sdk-group-name: containers, x-fern-sdk-method-name: delete}
+  /v1/containers/{container_id}/files:
+    post: {x-fern-sdk-group-name: [containers, files], x-fern-sdk-method-name: upload}
+    get: {x-fern-sdk-group-name: [containers, files], x-fern-sdk-method-name: list}
+  /v1/containers/{container_id}/files/{file_id}:
+    get: {x-fern-sdk-group-name: [containers, files], x-fern-sdk-method-name: get}
+    delete: {x-fern-sdk-group-name: [containers, files], x-fern-sdk-method-name: delete}
+  /v1/containers/{container_id}/files/{file_id}/content:
+    get: {x-fern-sdk-group-name: [containers, files], x-fern-sdk-method-name: get_content}
+  /v1/containers/{container_id}/files/{file_id}/promote:
+    post: {x-fern-sdk-group-name: [containers, files], x-fern-sdk-method-name: promote}
   /v1/images:
     post: {x-fern-sdk-group-name: images, x-fern-sdk-method-name: generate}
   /v1/images/generations:

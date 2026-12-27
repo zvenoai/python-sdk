@@ -12,6 +12,8 @@ from ..types.responses_stream_event import ResponsesStreamEvent
 from ..types.responses_text_config import ResponsesTextConfig
 from ..types.responses_truncation_config import ResponsesTruncationConfig
 from .raw_client import AsyncRawResponsesClient, RawResponsesClient
+from .types.send_responses_request_stop import SendResponsesRequestStop
+from .types.send_responses_stream_request_stop import SendResponsesStreamRequestStop
 
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
@@ -56,6 +58,25 @@ class ResponsesClient:
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        parallel_tool_calls: typing.Optional[bool] = OMIT,
+        prompt_cache_key: typing.Optional[str] = OMIT,
+        session_id: typing.Optional[str] = OMIT,
+        prompt_cache_options: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        safety_identifier: typing.Optional[str] = OMIT,
+        max_tool_calls: typing.Optional[int] = OMIT,
+        stop_server_tools_when: typing.Optional[typing.Any] = OMIT,
+        top_logprobs: typing.Optional[int] = OMIT,
+        context_management: typing.Optional[typing.Any] = OMIT,
+        modalities: typing.Optional[typing.Sequence[str]] = OMIT,
+        image_config: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        top_k: typing.Optional[int] = OMIT,
+        frequency_penalty: typing.Optional[float] = OMIT,
+        presence_penalty: typing.Optional[float] = OMIT,
+        stop: typing.Optional[SendResponsesStreamRequestStop] = OMIT,
+        background: typing.Optional[bool] = OMIT,
+        conversation: typing.Optional[typing.Any] = OMIT,
+        stream_options: typing.Optional[typing.Any] = OMIT,
+        prompt: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[ResponsesStreamEvent]:
         """
@@ -69,9 +90,16 @@ class ResponsesClient:
         - Function calling / tool use
         - Structured output (JSON schema)
         - Reasoning (extended thinking)
-        - Multi-turn conversations (`previous_response_id`)
         - Мульти-модельный fallback (`models: [...]`)
         - Настройки выбора провайдера (`provider`)
+
+        Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+        400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+        `background: true`, `conversation`, `stream_options`, `prompt`.
+
+        Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+        Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+        В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
         Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -113,16 +141,16 @@ class ResponsesClient:
             Метаданные запроса
 
         store : typing.Optional[bool]
-            Сохранить ответ для последующего извлечения
+            Ответы не хранятся: допустимо только false, true даёт 400
 
         include : typing.Optional[typing.Sequence[str]]
             Дополнительные поля ответа (usage, reasoning.encrypted_content, etc.)
 
         previous_response_id : typing.Optional[str]
-            ID предыдущего ответа для multi-turn conversations
+            Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
         truncation : typing.Optional[ResponsesTruncationConfig]
-            Стратегия усечения для длинных контекстов
+            Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
 
         user : typing.Optional[str]
             Идентификатор пользователя
@@ -143,6 +171,65 @@ class ResponsesClient:
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+
+        parallel_tool_calls : typing.Optional[bool]
+            Разрешить модели несколько вызовов функций за ход
+
+        prompt_cache_key : typing.Optional[str]
+            Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+            Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+
+        session_id : typing.Optional[str]
+            Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+            Заголовок x-session-id равносилен полю; поле важнее заголовка
+
+        prompt_cache_options : typing.Optional[typing.Dict[str, typing.Any]]
+            Настройки кэша промпта поставщика, передаются как есть
+
+        safety_identifier : typing.Optional[str]
+            Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+
+        max_tool_calls : typing.Optional[int]
+            Предел шагов встроенных инструментов за ответ
+
+        stop_server_tools_when : typing.Optional[typing.Any]
+            Условие остановки встроенных инструментов, передаётся как есть
+
+        top_logprobs : typing.Optional[int]
+            Сколько альтернатив токена вернуть в logprobs (0–20)
+
+        context_management : typing.Optional[typing.Any]
+            Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+
+        modalities : typing.Optional[typing.Sequence[str]]
+            Модальности ответа, например ["text", "image"]
+
+        image_config : typing.Optional[typing.Dict[str, typing.Any]]
+            Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+
+        top_k : typing.Optional[int]
+            Top-k sampling
+
+        frequency_penalty : typing.Optional[float]
+            Штраф за частоту токенов
+
+        presence_penalty : typing.Optional[float]
+            Штраф за присутствие токенов
+
+        stop : typing.Optional[SendResponsesStreamRequestStop]
+            Стоп-последовательности: строка или массив строк
+
+        background : typing.Optional[bool]
+            Не поддерживается: фонового режима нет. true даёт 400
+
+        conversation : typing.Optional[typing.Any]
+            Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+
+        stream_options : typing.Optional[typing.Any]
+            Не поддерживается: любое значение, кроме null, даёт 400
+
+        prompt : typing.Optional[typing.Any]
+            Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -185,6 +272,25 @@ class ResponsesClient:
             verbosity=verbosity,
             plugins=plugins,
             cache_control=cache_control,
+            parallel_tool_calls=parallel_tool_calls,
+            prompt_cache_key=prompt_cache_key,
+            session_id=session_id,
+            prompt_cache_options=prompt_cache_options,
+            safety_identifier=safety_identifier,
+            max_tool_calls=max_tool_calls,
+            stop_server_tools_when=stop_server_tools_when,
+            top_logprobs=top_logprobs,
+            context_management=context_management,
+            modalities=modalities,
+            image_config=image_config,
+            top_k=top_k,
+            frequency_penalty=frequency_penalty,
+            presence_penalty=presence_penalty,
+            stop=stop,
+            background=background,
+            conversation=conversation,
+            stream_options=stream_options,
+            prompt=prompt,
             request_options=request_options,
         ) as r:
             yield from r.data
@@ -213,6 +319,25 @@ class ResponsesClient:
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        parallel_tool_calls: typing.Optional[bool] = OMIT,
+        prompt_cache_key: typing.Optional[str] = OMIT,
+        session_id: typing.Optional[str] = OMIT,
+        prompt_cache_options: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        safety_identifier: typing.Optional[str] = OMIT,
+        max_tool_calls: typing.Optional[int] = OMIT,
+        stop_server_tools_when: typing.Optional[typing.Any] = OMIT,
+        top_logprobs: typing.Optional[int] = OMIT,
+        context_management: typing.Optional[typing.Any] = OMIT,
+        modalities: typing.Optional[typing.Sequence[str]] = OMIT,
+        image_config: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        top_k: typing.Optional[int] = OMIT,
+        frequency_penalty: typing.Optional[float] = OMIT,
+        presence_penalty: typing.Optional[float] = OMIT,
+        stop: typing.Optional[SendResponsesRequestStop] = OMIT,
+        background: typing.Optional[bool] = OMIT,
+        conversation: typing.Optional[typing.Any] = OMIT,
+        stream_options: typing.Optional[typing.Any] = OMIT,
+        prompt: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ResponsesResponse:
         """
@@ -226,9 +351,16 @@ class ResponsesClient:
         - Function calling / tool use
         - Structured output (JSON schema)
         - Reasoning (extended thinking)
-        - Multi-turn conversations (`previous_response_id`)
         - Мульти-модельный fallback (`models: [...]`)
         - Настройки выбора провайдера (`provider`)
+
+        Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+        400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+        `background: true`, `conversation`, `stream_options`, `prompt`.
+
+        Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+        Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+        В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
         Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -270,16 +402,16 @@ class ResponsesClient:
             Метаданные запроса
 
         store : typing.Optional[bool]
-            Сохранить ответ для последующего извлечения
+            Ответы не хранятся: допустимо только false, true даёт 400
 
         include : typing.Optional[typing.Sequence[str]]
             Дополнительные поля ответа (usage, reasoning.encrypted_content, etc.)
 
         previous_response_id : typing.Optional[str]
-            ID предыдущего ответа для multi-turn conversations
+            Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
         truncation : typing.Optional[ResponsesTruncationConfig]
-            Стратегия усечения для длинных контекстов
+            Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
 
         user : typing.Optional[str]
             Идентификатор пользователя
@@ -300,6 +432,65 @@ class ResponsesClient:
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+
+        parallel_tool_calls : typing.Optional[bool]
+            Разрешить модели несколько вызовов функций за ход
+
+        prompt_cache_key : typing.Optional[str]
+            Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+            Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+
+        session_id : typing.Optional[str]
+            Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+            Заголовок x-session-id равносилен полю; поле важнее заголовка
+
+        prompt_cache_options : typing.Optional[typing.Dict[str, typing.Any]]
+            Настройки кэша промпта поставщика, передаются как есть
+
+        safety_identifier : typing.Optional[str]
+            Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+
+        max_tool_calls : typing.Optional[int]
+            Предел шагов встроенных инструментов за ответ
+
+        stop_server_tools_when : typing.Optional[typing.Any]
+            Условие остановки встроенных инструментов, передаётся как есть
+
+        top_logprobs : typing.Optional[int]
+            Сколько альтернатив токена вернуть в logprobs (0–20)
+
+        context_management : typing.Optional[typing.Any]
+            Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+
+        modalities : typing.Optional[typing.Sequence[str]]
+            Модальности ответа, например ["text", "image"]
+
+        image_config : typing.Optional[typing.Dict[str, typing.Any]]
+            Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+
+        top_k : typing.Optional[int]
+            Top-k sampling
+
+        frequency_penalty : typing.Optional[float]
+            Штраф за частоту токенов
+
+        presence_penalty : typing.Optional[float]
+            Штраф за присутствие токенов
+
+        stop : typing.Optional[SendResponsesRequestStop]
+            Стоп-последовательности: строка или массив строк
+
+        background : typing.Optional[bool]
+            Не поддерживается: фонового режима нет. true даёт 400
+
+        conversation : typing.Optional[typing.Any]
+            Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+
+        stream_options : typing.Optional[typing.Any]
+            Не поддерживается: любое значение, кроме null, даёт 400
+
+        prompt : typing.Optional[typing.Any]
+            Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -340,6 +531,25 @@ class ResponsesClient:
             verbosity=verbosity,
             plugins=plugins,
             cache_control=cache_control,
+            parallel_tool_calls=parallel_tool_calls,
+            prompt_cache_key=prompt_cache_key,
+            session_id=session_id,
+            prompt_cache_options=prompt_cache_options,
+            safety_identifier=safety_identifier,
+            max_tool_calls=max_tool_calls,
+            stop_server_tools_when=stop_server_tools_when,
+            top_logprobs=top_logprobs,
+            context_management=context_management,
+            modalities=modalities,
+            image_config=image_config,
+            top_k=top_k,
+            frequency_penalty=frequency_penalty,
+            presence_penalty=presence_penalty,
+            stop=stop,
+            background=background,
+            conversation=conversation,
+            stream_options=stream_options,
+            prompt=prompt,
             request_options=request_options,
         )
         return _response.data
@@ -384,6 +594,25 @@ class AsyncResponsesClient:
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        parallel_tool_calls: typing.Optional[bool] = OMIT,
+        prompt_cache_key: typing.Optional[str] = OMIT,
+        session_id: typing.Optional[str] = OMIT,
+        prompt_cache_options: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        safety_identifier: typing.Optional[str] = OMIT,
+        max_tool_calls: typing.Optional[int] = OMIT,
+        stop_server_tools_when: typing.Optional[typing.Any] = OMIT,
+        top_logprobs: typing.Optional[int] = OMIT,
+        context_management: typing.Optional[typing.Any] = OMIT,
+        modalities: typing.Optional[typing.Sequence[str]] = OMIT,
+        image_config: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        top_k: typing.Optional[int] = OMIT,
+        frequency_penalty: typing.Optional[float] = OMIT,
+        presence_penalty: typing.Optional[float] = OMIT,
+        stop: typing.Optional[SendResponsesStreamRequestStop] = OMIT,
+        background: typing.Optional[bool] = OMIT,
+        conversation: typing.Optional[typing.Any] = OMIT,
+        stream_options: typing.Optional[typing.Any] = OMIT,
+        prompt: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[ResponsesStreamEvent]:
         """
@@ -397,9 +626,16 @@ class AsyncResponsesClient:
         - Function calling / tool use
         - Structured output (JSON schema)
         - Reasoning (extended thinking)
-        - Multi-turn conversations (`previous_response_id`)
         - Мульти-модельный fallback (`models: [...]`)
         - Настройки выбора провайдера (`provider`)
+
+        Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+        400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+        `background: true`, `conversation`, `stream_options`, `prompt`.
+
+        Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+        Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+        В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
         Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -441,16 +677,16 @@ class AsyncResponsesClient:
             Метаданные запроса
 
         store : typing.Optional[bool]
-            Сохранить ответ для последующего извлечения
+            Ответы не хранятся: допустимо только false, true даёт 400
 
         include : typing.Optional[typing.Sequence[str]]
             Дополнительные поля ответа (usage, reasoning.encrypted_content, etc.)
 
         previous_response_id : typing.Optional[str]
-            ID предыдущего ответа для multi-turn conversations
+            Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
         truncation : typing.Optional[ResponsesTruncationConfig]
-            Стратегия усечения для длинных контекстов
+            Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
 
         user : typing.Optional[str]
             Идентификатор пользователя
@@ -471,6 +707,65 @@ class AsyncResponsesClient:
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+
+        parallel_tool_calls : typing.Optional[bool]
+            Разрешить модели несколько вызовов функций за ход
+
+        prompt_cache_key : typing.Optional[str]
+            Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+            Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+
+        session_id : typing.Optional[str]
+            Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+            Заголовок x-session-id равносилен полю; поле важнее заголовка
+
+        prompt_cache_options : typing.Optional[typing.Dict[str, typing.Any]]
+            Настройки кэша промпта поставщика, передаются как есть
+
+        safety_identifier : typing.Optional[str]
+            Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+
+        max_tool_calls : typing.Optional[int]
+            Предел шагов встроенных инструментов за ответ
+
+        stop_server_tools_when : typing.Optional[typing.Any]
+            Условие остановки встроенных инструментов, передаётся как есть
+
+        top_logprobs : typing.Optional[int]
+            Сколько альтернатив токена вернуть в logprobs (0–20)
+
+        context_management : typing.Optional[typing.Any]
+            Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+
+        modalities : typing.Optional[typing.Sequence[str]]
+            Модальности ответа, например ["text", "image"]
+
+        image_config : typing.Optional[typing.Dict[str, typing.Any]]
+            Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+
+        top_k : typing.Optional[int]
+            Top-k sampling
+
+        frequency_penalty : typing.Optional[float]
+            Штраф за частоту токенов
+
+        presence_penalty : typing.Optional[float]
+            Штраф за присутствие токенов
+
+        stop : typing.Optional[SendResponsesStreamRequestStop]
+            Стоп-последовательности: строка или массив строк
+
+        background : typing.Optional[bool]
+            Не поддерживается: фонового режима нет. true даёт 400
+
+        conversation : typing.Optional[typing.Any]
+            Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+
+        stream_options : typing.Optional[typing.Any]
+            Не поддерживается: любое значение, кроме null, даёт 400
+
+        prompt : typing.Optional[typing.Any]
+            Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -521,6 +816,25 @@ class AsyncResponsesClient:
             verbosity=verbosity,
             plugins=plugins,
             cache_control=cache_control,
+            parallel_tool_calls=parallel_tool_calls,
+            prompt_cache_key=prompt_cache_key,
+            session_id=session_id,
+            prompt_cache_options=prompt_cache_options,
+            safety_identifier=safety_identifier,
+            max_tool_calls=max_tool_calls,
+            stop_server_tools_when=stop_server_tools_when,
+            top_logprobs=top_logprobs,
+            context_management=context_management,
+            modalities=modalities,
+            image_config=image_config,
+            top_k=top_k,
+            frequency_penalty=frequency_penalty,
+            presence_penalty=presence_penalty,
+            stop=stop,
+            background=background,
+            conversation=conversation,
+            stream_options=stream_options,
+            prompt=prompt,
             request_options=request_options,
         ) as r:
             async for _chunk in r.data:
@@ -550,6 +864,25 @@ class AsyncResponsesClient:
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        parallel_tool_calls: typing.Optional[bool] = OMIT,
+        prompt_cache_key: typing.Optional[str] = OMIT,
+        session_id: typing.Optional[str] = OMIT,
+        prompt_cache_options: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        safety_identifier: typing.Optional[str] = OMIT,
+        max_tool_calls: typing.Optional[int] = OMIT,
+        stop_server_tools_when: typing.Optional[typing.Any] = OMIT,
+        top_logprobs: typing.Optional[int] = OMIT,
+        context_management: typing.Optional[typing.Any] = OMIT,
+        modalities: typing.Optional[typing.Sequence[str]] = OMIT,
+        image_config: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        top_k: typing.Optional[int] = OMIT,
+        frequency_penalty: typing.Optional[float] = OMIT,
+        presence_penalty: typing.Optional[float] = OMIT,
+        stop: typing.Optional[SendResponsesRequestStop] = OMIT,
+        background: typing.Optional[bool] = OMIT,
+        conversation: typing.Optional[typing.Any] = OMIT,
+        stream_options: typing.Optional[typing.Any] = OMIT,
+        prompt: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ResponsesResponse:
         """
@@ -563,9 +896,16 @@ class AsyncResponsesClient:
         - Function calling / tool use
         - Structured output (JSON schema)
         - Reasoning (extended thinking)
-        - Multi-turn conversations (`previous_response_id`)
         - Мульти-модельный fallback (`models: [...]`)
         - Настройки выбора провайдера (`provider`)
+
+        Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+        400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+        `background: true`, `conversation`, `stream_options`, `prompt`.
+
+        Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+        Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+        В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
         Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -607,16 +947,16 @@ class AsyncResponsesClient:
             Метаданные запроса
 
         store : typing.Optional[bool]
-            Сохранить ответ для последующего извлечения
+            Ответы не хранятся: допустимо только false, true даёт 400
 
         include : typing.Optional[typing.Sequence[str]]
             Дополнительные поля ответа (usage, reasoning.encrypted_content, etc.)
 
         previous_response_id : typing.Optional[str]
-            ID предыдущего ответа для multi-turn conversations
+            Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
         truncation : typing.Optional[ResponsesTruncationConfig]
-            Стратегия усечения для длинных контекстов
+            Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
 
         user : typing.Optional[str]
             Идентификатор пользователя
@@ -637,6 +977,65 @@ class AsyncResponsesClient:
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+
+        parallel_tool_calls : typing.Optional[bool]
+            Разрешить модели несколько вызовов функций за ход
+
+        prompt_cache_key : typing.Optional[str]
+            Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+            Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+
+        session_id : typing.Optional[str]
+            Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+            Заголовок x-session-id равносилен полю; поле важнее заголовка
+
+        prompt_cache_options : typing.Optional[typing.Dict[str, typing.Any]]
+            Настройки кэша промпта поставщика, передаются как есть
+
+        safety_identifier : typing.Optional[str]
+            Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+
+        max_tool_calls : typing.Optional[int]
+            Предел шагов встроенных инструментов за ответ
+
+        stop_server_tools_when : typing.Optional[typing.Any]
+            Условие остановки встроенных инструментов, передаётся как есть
+
+        top_logprobs : typing.Optional[int]
+            Сколько альтернатив токена вернуть в logprobs (0–20)
+
+        context_management : typing.Optional[typing.Any]
+            Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+
+        modalities : typing.Optional[typing.Sequence[str]]
+            Модальности ответа, например ["text", "image"]
+
+        image_config : typing.Optional[typing.Dict[str, typing.Any]]
+            Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+
+        top_k : typing.Optional[int]
+            Top-k sampling
+
+        frequency_penalty : typing.Optional[float]
+            Штраф за частоту токенов
+
+        presence_penalty : typing.Optional[float]
+            Штраф за присутствие токенов
+
+        stop : typing.Optional[SendResponsesRequestStop]
+            Стоп-последовательности: строка или массив строк
+
+        background : typing.Optional[bool]
+            Не поддерживается: фонового режима нет. true даёт 400
+
+        conversation : typing.Optional[typing.Any]
+            Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+
+        stream_options : typing.Optional[typing.Any]
+            Не поддерживается: любое значение, кроме null, даёт 400
+
+        prompt : typing.Optional[typing.Any]
+            Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -685,6 +1084,25 @@ class AsyncResponsesClient:
             verbosity=verbosity,
             plugins=plugins,
             cache_control=cache_control,
+            parallel_tool_calls=parallel_tool_calls,
+            prompt_cache_key=prompt_cache_key,
+            session_id=session_id,
+            prompt_cache_options=prompt_cache_options,
+            safety_identifier=safety_identifier,
+            max_tool_calls=max_tool_calls,
+            stop_server_tools_when=stop_server_tools_when,
+            top_logprobs=top_logprobs,
+            context_management=context_management,
+            modalities=modalities,
+            image_config=image_config,
+            top_k=top_k,
+            frequency_penalty=frequency_penalty,
+            presence_penalty=presence_penalty,
+            stop=stop,
+            background=background,
+            conversation=conversation,
+            stream_options=stream_options,
+            prompt=prompt,
             request_options=request_options,
         )
         return _response.data
