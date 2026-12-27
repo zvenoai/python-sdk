@@ -4,9 +4,11 @@
   "generatorVersion": "5.43.3",
   "generatorConfig": {
     "client_class_name": "ZvenoAI",
-    "package_name": "zvenoai"
+    "package_name": "zvenoai",
+    "timeout": 600,
+    "auto-generate-idempotency-key": true
   },
-  "originGitCommit": "8468f008be7a39747530434f0758167d4cd94bbb",
+  "originGitCommit": "3e1b6bc4ec14e16193713e666283ffd9652712eb",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.2.0"

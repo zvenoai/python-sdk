@@ -11,6 +11,7 @@ from random import random
 
 import httpx
 from .file import File, convert_file_dict_to_httpx_tuples
+from .error_status import restore_error_status
 from .force_multipart import FORCE_MULTIPART
 from .jsonable_encoder import jsonable_encoder
 from .logging import LogConfig, Logger, create_logger
@@ -585,6 +586,7 @@ class HttpClient:
                 )
             raise
 
+        restore_error_status(response)
         if _should_retry(response=response):
             if retries < max_retries:
                 time.sleep(_retry_timeout(response=response, retries=retries))
@@ -900,6 +902,7 @@ class AsyncHttpClient:
                 )
             raise
 
+        restore_error_status(response)
         if _should_retry(response=response):
             if retries < max_retries:
                 await asyncio.sleep(_retry_timeout(response=response, retries=retries))

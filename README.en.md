@@ -169,12 +169,14 @@ except ApiError as e:
 ```python
 client = ZvenoAI(
     api_key="sk-...",   # defaults to ZVENOAI_API_KEY
-    timeout=60,         # seconds, default 60
+    timeout=600,        # seconds, default 600
     max_retries=2,      # retries on 408, 429 and 5xx
 )
 ```
 
 Every method accepts `request_options={"timeout_in_seconds": 30, "max_retries": 5, "additional_headers": {...}}`. Pass your own `httpx.Client` as `httpx_client`. For the raw response with headers use `client.chat.with_raw_response.send(...)`.
+
+Retries are safe for paid requests: the SDK adds an `Idempotency-Key` header to every POST, so a retried `videos.create` returns the first job instead of creating a second one. You can pass your own key in the request.
 
 ## Known limitations
 

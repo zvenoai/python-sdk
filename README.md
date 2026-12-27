@@ -169,12 +169,14 @@ except ApiError as e:
 ```python
 client = ZvenoAI(
     api_key="sk-...",   # по умолчанию ZVENOAI_API_KEY
-    timeout=60,         # секунды, по умолчанию 60
+    timeout=600,        # секунды, по умолчанию 600
     max_retries=2,      # повторы при 408, 429 и 5xx
 )
 ```
 
 В каждый метод можно передать `request_options={"timeout_in_seconds": 30, "max_retries": 5, "additional_headers": {...}}`. Свой `httpx.Client` — параметр `httpx_client`. Сырой ответ с заголовками — `client.chat.with_raw_response.send(...)`.
+
+Повтор безопасен для платных запросов: SDK добавляет к каждому POST заголовок `Idempotency-Key`, и повторный `videos.create` вернёт первую задачу, а не создаст вторую. Свой ключ можно передать в запросе.
 
 ## Известные ограничения
 
