@@ -73,8 +73,8 @@ def test_upload_accepts_a_path(server, client, tmp_path):
     path = tmp_path / "отчёт.txt"
     path.write_bytes(b"hello")
     client.files.upload(file=path)
-    part = form_parts(server.last)["file"]
-    assert (part.get_filename(), part.get_payload(decode=True)) == ("отчёт.txt", b"hello")
+    assert 'filename="отчёт.txt"'.encode() in server.last["raw"]
+    assert form_parts(server.last)["file"].get_payload(decode=True) == b"hello"
 
 
 async def test_async_upload_sends_file_and_expiry(server):
