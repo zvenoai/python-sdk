@@ -30,6 +30,28 @@ replace(
     1,
 )
 
+# Сгенерированный ключ повтора перекрывал ключ из заголовков клиента.
+replace(
+    "core/idempotency.py",
+    "def generate_idempotency_key() -> str:\n    return str(uuid.uuid4())",
+    "class GeneratedIdempotencyKey(str):\n    pass\n\n\n"
+    "def generate_idempotency_key() -> str:\n    return GeneratedIdempotencyKey(uuid.uuid4())",
+    1,
+)
+replace(
+    "core/http_client.py",
+    "            if existing_key is not None:\n",
+    "            if existing_key is not None and isinstance(value, GeneratedIdempotencyKey):\n                continue\n"
+    "            if existing_key is not None:\n",
+    1,
+)
+replace(
+    "core/http_client.py",
+    "from .force_multipart import FORCE_MULTIPART\n",
+    "from .force_multipart import FORCE_MULTIPART\nfrom .idempotency import GeneratedIdempotencyKey\n",
+    1,
+)
+
 shutil.copy(PATCHES / "error_status.py", SRC / "core/error_status.py")
 replace(
     "core/http_client.py",

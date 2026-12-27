@@ -13,6 +13,7 @@ import httpx
 from .file import File, convert_file_dict_to_httpx_tuples
 from .error_status import restore_error_status
 from .force_multipart import FORCE_MULTIPART
+from .idempotency import GeneratedIdempotencyKey
 from .jsonable_encoder import jsonable_encoder
 from .logging import LogConfig, Logger, create_logger
 from .query_encoder import encode_query
@@ -279,6 +280,8 @@ def _merge_headers(*header_dicts: typing.Optional[typing.Dict[str, typing.Any]])
             continue
         for key, value in header_dict.items():
             existing_key = keys_by_lower.get(key.lower())
+            if existing_key is not None and isinstance(value, GeneratedIdempotencyKey):
+                continue
             if existing_key is not None:
                 del merged[existing_key]
             keys_by_lower[key.lower()] = key

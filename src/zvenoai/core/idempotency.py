@@ -3,5 +3,9 @@
 import uuid
 
 
+class GeneratedIdempotencyKey(str):
+    pass
+
+
 def generate_idempotency_key() -> str:
-    return str(uuid.uuid4())
+    return GeneratedIdempotencyKey(uuid.uuid4())

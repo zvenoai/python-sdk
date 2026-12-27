@@ -8,7 +8,7 @@
     "timeout": 600,
     "auto-generate-idempotency-key": true
   },
-  "originGitCommit": "3e1b6bc4ec14e16193713e666283ffd9652712eb",
+  "originGitCommit": "2429b12a119731af6991b8fa23d58e56fef5eb83",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.2.0"

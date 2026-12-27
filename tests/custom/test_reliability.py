@@ -84,5 +84,13 @@ def test_video_retry_reuses_idempotency_key(server):
     assert own == "order-1"
 
 
+def test_idempotency_key_from_client_headers_is_kept(server):
+    server.on("POST", "/v1/videos", JOB, status=202)
+    client = ZvenoAI(api_key="k", base_url=server.url, headers={"idempotency-key": "order-2"})
+    client.videos.create(model="m/x", prompt="cat")
+    client.videos.create(model="m/x", prompt="cat", idempotency_key="order-3")
+    assert [r["headers"]["idempotency-key"] for r in server.requests] == ["order-2", "order-3"]
+
+
 def test_default_timeout_fits_long_generations(server):
     assert connect(server)._client_wrapper.get_timeout() == 600
