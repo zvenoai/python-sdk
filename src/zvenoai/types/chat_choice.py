@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .chat_message import ChatMessage
 from .log_prob_data import LogProbData
 
 
-class ChatChoice(UniversalBaseModel):
+class ChatChoice(UncheckedBaseModel):
     """
     Вариант ответа chat completion
     """

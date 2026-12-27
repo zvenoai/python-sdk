@@ -99,8 +99,8 @@ if typing.TYPE_CHECKING:
     from .image_background_one import ImageBackgroundOne
     from .image_config import ImageConfig
     from .image_generation_output import ImageGenerationOutput
-    from .image_generation_request import ImageGenerationRequest
     from .image_generation_response import ImageGenerationResponse
+    from .image_generation_stream_event import ImageGenerationStreamEvent
     from .image_generation_usage import ImageGenerationUsage
     from .image_input_reference import ImageInputReference
     from .image_input_reference_object import ImageInputReferenceObject
@@ -302,8 +302,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ImageBackgroundOne": ".image_background_one",
     "ImageConfig": ".image_config",
     "ImageGenerationOutput": ".image_generation_output",
-    "ImageGenerationRequest": ".image_generation_request",
     "ImageGenerationResponse": ".image_generation_response",
+    "ImageGenerationStreamEvent": ".image_generation_stream_event",
     "ImageGenerationUsage": ".image_generation_usage",
     "ImageInputReference": ".image_input_reference",
     "ImageInputReferenceObject": ".image_input_reference_object",
@@ -529,8 +529,8 @@ __all__ = [
     "ImageBackgroundOne",
     "ImageConfig",
     "ImageGenerationOutput",
-    "ImageGenerationRequest",
     "ImageGenerationResponse",
+    "ImageGenerationStreamEvent",
     "ImageGenerationUsage",
     "ImageInputReference",
     "ImageInputReferenceObject",

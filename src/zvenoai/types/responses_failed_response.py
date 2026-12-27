@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .responses_error import ResponsesError
 from .responses_failed_response_status import ResponsesFailedResponseStatus
 
 
-class ResponsesFailedResponse(UniversalBaseModel):
+class ResponsesFailedResponse(UncheckedBaseModel):
     """
     Failed response payload used by OpenAI-compatible streaming error events.
     """

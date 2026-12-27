@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_file_deleted_type import AnthropicFileDeletedType
 
 
-class AnthropicFileDeleted(UniversalBaseModel):
+class AnthropicFileDeleted(UncheckedBaseModel):
     """
     Результат удаления файла в формате Anthropic Files API
     """

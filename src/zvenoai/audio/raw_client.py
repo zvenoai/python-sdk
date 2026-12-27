@@ -8,9 +8,10 @@ from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.idempotency import generate_idempotency_key
+from ..core.jsonable_encoder import jsonable_encoder
 from ..core.parse_error import ParsingError
-from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
+from ..core.unchecked_base_model import construct_type
 from ..errors.bad_request_error import BadRequestError
 from ..types.audio_transcription_response import AudioTranscriptionResponse
 from pydantic import ValidationError
@@ -32,11 +33,11 @@ class RawAudioClient:
         prompt: typing.Optional[str] = OMIT,
         response_format: typing.Optional[str] = OMIT,
         temperature: typing.Optional[str] = OMIT,
-        timestamp_granularities: typing.Optional[str] = OMIT,
-        include: typing.Optional[str] = OMIT,
-        known_speaker_names: typing.Optional[str] = OMIT,
-        known_speaker_references: typing.Optional[str] = OMIT,
         chunking_strategy: typing.Optional[str] = OMIT,
+        timestamp_granularities: typing.Optional[typing.List[str]] = OMIT,
+        include: typing.Optional[typing.List[str]] = OMIT,
+        known_speaker_names: typing.Optional[typing.List[str]] = OMIT,
+        known_speaker_references: typing.Optional[typing.List[str]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[AudioTranscriptionResponse]:
         """
@@ -86,21 +87,20 @@ class RawAudioClient:
         temperature : typing.Optional[str]
             Температура сэмплирования (0-1)
 
-        timestamp_granularities : typing.Optional[str]
-            Гранулярность временных меток (segment, word)
-
-        include : typing.Optional[str]
-            Дополнительные данные в ответе (например, logprobs)
-
-        known_speaker_names : typing.Optional[str]
-            Известные имена говорящих (для диаризации)
-
-        known_speaker_references : typing.Optional[str]
-            Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-            Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.
-
         chunking_strategy : typing.Optional[str]
             Стратегия разбиения на части (auto или JSON объект)
+
+        timestamp_granularities : typing.Optional[typing.List[str]]
+            Гранулярность временных меток: segment, word
+
+        include : typing.Optional[typing.List[str]]
+            Дополнительные данные в ответе, например logprobs
+
+        known_speaker_names : typing.Optional[typing.List[str]]
+            Известные имена говорящих (для диаризации)
+
+        known_speaker_references : typing.Optional[typing.List[str]]
+            Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -119,11 +119,17 @@ class RawAudioClient:
                 "prompt": prompt,
                 "response_format": response_format,
                 "temperature": temperature,
-                "timestamp_granularities": timestamp_granularities,
-                "include": include,
-                "known_speaker_names": known_speaker_names,
-                "known_speaker_references": known_speaker_references,
                 "chunking_strategy": chunking_strategy,
+                "timestamp_granularities[]": jsonable_encoder(timestamp_granularities)
+                if timestamp_granularities is not OMIT
+                else OMIT,
+                "include[]": jsonable_encoder(include) if include is not OMIT else OMIT,
+                "known_speaker_names[]": jsonable_encoder(known_speaker_names)
+                if known_speaker_names is not OMIT
+                else OMIT,
+                "known_speaker_references[]": jsonable_encoder(known_speaker_references)
+                if known_speaker_references is not OMIT
+                else OMIT,
             },
             files={
                 "file": file,
@@ -139,7 +145,7 @@ class RawAudioClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     AudioTranscriptionResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=AudioTranscriptionResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -150,7 +156,7 @@ class RawAudioClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -179,11 +185,11 @@ class AsyncRawAudioClient:
         prompt: typing.Optional[str] = OMIT,
         response_format: typing.Optional[str] = OMIT,
         temperature: typing.Optional[str] = OMIT,
-        timestamp_granularities: typing.Optional[str] = OMIT,
-        include: typing.Optional[str] = OMIT,
-        known_speaker_names: typing.Optional[str] = OMIT,
-        known_speaker_references: typing.Optional[str] = OMIT,
         chunking_strategy: typing.Optional[str] = OMIT,
+        timestamp_granularities: typing.Optional[typing.List[str]] = OMIT,
+        include: typing.Optional[typing.List[str]] = OMIT,
+        known_speaker_names: typing.Optional[typing.List[str]] = OMIT,
+        known_speaker_references: typing.Optional[typing.List[str]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[AudioTranscriptionResponse]:
         """
@@ -233,21 +239,20 @@ class AsyncRawAudioClient:
         temperature : typing.Optional[str]
             Температура сэмплирования (0-1)
 
-        timestamp_granularities : typing.Optional[str]
-            Гранулярность временных меток (segment, word)
-
-        include : typing.Optional[str]
-            Дополнительные данные в ответе (например, logprobs)
-
-        known_speaker_names : typing.Optional[str]
-            Известные имена говорящих (для диаризации)
-
-        known_speaker_references : typing.Optional[str]
-            Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-            Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.
-
         chunking_strategy : typing.Optional[str]
             Стратегия разбиения на части (auto или JSON объект)
+
+        timestamp_granularities : typing.Optional[typing.List[str]]
+            Гранулярность временных меток: segment, word
+
+        include : typing.Optional[typing.List[str]]
+            Дополнительные данные в ответе, например logprobs
+
+        known_speaker_names : typing.Optional[typing.List[str]]
+            Известные имена говорящих (для диаризации)
+
+        known_speaker_references : typing.Optional[typing.List[str]]
+            Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -266,11 +271,17 @@ class AsyncRawAudioClient:
                 "prompt": prompt,
                 "response_format": response_format,
                 "temperature": temperature,
-                "timestamp_granularities": timestamp_granularities,
-                "include": include,
-                "known_speaker_names": known_speaker_names,
-                "known_speaker_references": known_speaker_references,
                 "chunking_strategy": chunking_strategy,
+                "timestamp_granularities[]": jsonable_encoder(timestamp_granularities)
+                if timestamp_granularities is not OMIT
+                else OMIT,
+                "include[]": jsonable_encoder(include) if include is not OMIT else OMIT,
+                "known_speaker_names[]": jsonable_encoder(known_speaker_names)
+                if known_speaker_names is not OMIT
+                else OMIT,
+                "known_speaker_references[]": jsonable_encoder(known_speaker_references)
+                if known_speaker_references is not OMIT
+                else OMIT,
             },
             files={
                 "file": file,
@@ -286,7 +297,7 @@ class AsyncRawAudioClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     AudioTranscriptionResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=AudioTranscriptionResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -297,7 +308,7 @@ class AsyncRawAudioClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),

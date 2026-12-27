@@ -4,12 +4,13 @@ import typing
 
 import pydantic
 import typing_extensions
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.serialization import FieldMetadata
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .provider_pricing import ProviderPricing
 
 
-class ModelEndpoint(UniversalBaseModel):
+class ModelEndpoint(UncheckedBaseModel):
     """
     Маршрут, которым обслуживается модель: конкретный провайдер вычислительных
         мощностей со своей ценой и своими характеристиками. У одной модели их

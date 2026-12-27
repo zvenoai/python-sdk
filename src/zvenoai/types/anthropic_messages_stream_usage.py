@@ -3,10 +3,11 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 
 
-class AnthropicMessagesStreamUsage(UniversalBaseModel):
+class AnthropicMessagesStreamUsage(UncheckedBaseModel):
     """
     Расход токенов; в message_delta приходит только output_tokens
     """

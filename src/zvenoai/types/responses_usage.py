@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .responses_input_tokens_details import ResponsesInputTokensDetails
 from .responses_output_tokens_details import ResponsesOutputTokensDetails
 
 
-class ResponsesUsage(UniversalBaseModel):
+class ResponsesUsage(UncheckedBaseModel):
     """
     Информация об использовании токенов Responses API
     """

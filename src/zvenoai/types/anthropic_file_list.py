@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_file import AnthropicFile
 
 
-class AnthropicFileList(UniversalBaseModel):
+class AnthropicFileList(UncheckedBaseModel):
     """
     Список файлов в формате Anthropic Files API
     """

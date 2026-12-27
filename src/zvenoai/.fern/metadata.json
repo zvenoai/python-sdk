@@ -6,9 +6,12 @@
     "client_class_name": "ZvenoAI",
     "package_name": "zvenoai",
     "timeout": 600,
-    "auto-generate-idempotency-key": true
+    "auto-generate-idempotency-key": true,
+    "pydantic_config": {
+      "skip_validation": true
+    }
   },
-  "originGitCommit": "2429b12a119731af6991b8fa23d58e56fef5eb83",
+  "originGitCommit": "f177fb3a7efcce0b979d839e39cb816a043abf3a",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.2.0"

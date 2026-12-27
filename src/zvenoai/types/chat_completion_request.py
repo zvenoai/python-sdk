@@ -3,7 +3,8 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_cache_control import AnthropicCacheControl
 from .audio_config import AudioConfig
 from .chat_completion_request_reasoning_effort import ChatCompletionRequestReasoningEffort
@@ -17,7 +18,7 @@ from .response_format import ResponseFormat
 from .stream_options import StreamOptions
 
 
-class ChatCompletionRequest(UniversalBaseModel):
+class ChatCompletionRequest(UncheckedBaseModel):
     """
     Запрос chat completion
     """

@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .image_generation_output import ImageGenerationOutput
 from .image_generation_usage import ImageGenerationUsage
 
 
-class ImageGenerationResponse(UniversalBaseModel):
+class ImageGenerationResponse(UncheckedBaseModel):
     id: typing.Optional[str] = pydantic.Field(default=None)
     """
     Идентификатор генерации (usage ID) — тот же, что в /v1/generation и в журнале запросов

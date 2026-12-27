@@ -11,8 +11,8 @@ from ...core.http_response import AsyncHttpResponse, HttpResponse
 from ...core.idempotency import generate_idempotency_key
 from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
-from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
+from ...core.unchecked_base_model import construct_type
 from ...errors.bad_gateway_error import BadGatewayError
 from ...errors.bad_request_error import BadRequestError
 from ...errors.content_too_large_error import ContentTooLargeError
@@ -74,7 +74,7 @@ class RawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ContainerFileList,
-                    parse_obj_as(
+                    construct_type(
                         type_=ContainerFileList,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -85,7 +85,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -96,7 +96,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -107,7 +107,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -118,7 +118,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -186,7 +186,7 @@ class RawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ContainerFile,
-                    parse_obj_as(
+                    construct_type(
                         type_=ContainerFile,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -197,7 +197,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -208,7 +208,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -219,7 +219,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -230,7 +230,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -274,7 +274,7 @@ class RawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ContainerFile,
-                    parse_obj_as(
+                    construct_type(
                         type_=ContainerFile,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -285,7 +285,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -296,7 +296,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -307,7 +307,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -353,7 +353,7 @@ class RawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ContainerFileDeleted,
-                    parse_obj_as(
+                    construct_type(
                         type_=ContainerFileDeleted,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -364,7 +364,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -375,7 +375,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -430,7 +430,7 @@ class RawFilesClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -441,7 +441,7 @@ class RawFilesClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -452,7 +452,7 @@ class RawFilesClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -509,7 +509,7 @@ class RawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     OpenAiFile,
-                    parse_obj_as(
+                    construct_type(
                         type_=OpenAiFile,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -520,7 +520,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -531,7 +531,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -542,7 +542,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -553,7 +553,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -564,7 +564,7 @@ class RawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -626,7 +626,7 @@ class AsyncRawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ContainerFileList,
-                    parse_obj_as(
+                    construct_type(
                         type_=ContainerFileList,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -637,7 +637,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -648,7 +648,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -659,7 +659,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -670,7 +670,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -738,7 +738,7 @@ class AsyncRawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ContainerFile,
-                    parse_obj_as(
+                    construct_type(
                         type_=ContainerFile,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -749,7 +749,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -760,7 +760,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -771,7 +771,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -782,7 +782,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -826,7 +826,7 @@ class AsyncRawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ContainerFile,
-                    parse_obj_as(
+                    construct_type(
                         type_=ContainerFile,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -837,7 +837,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -848,7 +848,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -859,7 +859,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -905,7 +905,7 @@ class AsyncRawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ContainerFileDeleted,
-                    parse_obj_as(
+                    construct_type(
                         type_=ContainerFileDeleted,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -916,7 +916,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -927,7 +927,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -983,7 +983,7 @@ class AsyncRawFilesClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -994,7 +994,7 @@ class AsyncRawFilesClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1005,7 +1005,7 @@ class AsyncRawFilesClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1062,7 +1062,7 @@ class AsyncRawFilesClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     OpenAiFile,
-                    parse_obj_as(
+                    construct_type(
                         type_=OpenAiFile,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -1073,7 +1073,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1084,7 +1084,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1095,7 +1095,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1106,7 +1106,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1117,7 +1117,7 @@ class AsyncRawFilesClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),

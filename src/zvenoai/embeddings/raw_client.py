@@ -8,9 +8,9 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.idempotency import generate_idempotency_key
 from ..core.parse_error import ParsingError
-from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
+from ..core.unchecked_base_model import construct_type
 from ..types.embeddings_models_list_response import EmbeddingsModelsListResponse
 from ..types.embeddings_provider_preferences import EmbeddingsProviderPreferences
 from ..types.embeddings_response import EmbeddingsResponse
@@ -105,7 +105,7 @@ class RawEmbeddingsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     EmbeddingsResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=EmbeddingsResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -182,7 +182,7 @@ class RawEmbeddingsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     EmbeddingsModelsListResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=EmbeddingsModelsListResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -283,7 +283,7 @@ class AsyncRawEmbeddingsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     EmbeddingsResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=EmbeddingsResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -360,7 +360,7 @@ class AsyncRawEmbeddingsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     EmbeddingsModelsListResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=EmbeddingsModelsListResponse,  # type: ignore
                         object_=_response.json(),
                     ),

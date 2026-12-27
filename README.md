@@ -139,7 +139,7 @@ for m in models.data:
 | `client.messages.send()`, `send_stream()` | Anthropic Messages API, обычный ответ и поток событий |
 | `client.embeddings.generate()` | Эмбеддинги |
 | `client.rerank.rerank()` | Переранжирование документов по запросу. Пока недоступно: API отвечает 501 |
-| `client.images.generate()` | Генерация изображений |
+| `client.images.generate()`, `generate_stream()` | Генерация изображений, обычный ответ и поток с промежуточными картинками |
 | `client.videos.create()`, `get()`, `get_content()` | Генерация видео |
 | `client.audio.transcribe()` | Распознавание речи |
 | `client.files.upload()`, `list()`, `get()`, `get_content()`, `delete()` | Файлы |
@@ -176,7 +176,7 @@ client = ZvenoAI(
 
 В каждый метод можно передать `request_options={"timeout_in_seconds": 30, "max_retries": 5, "additional_headers": {...}}`. Свой `httpx.Client` — параметр `httpx_client`. Сырой ответ с заголовками — `client.chat.with_raw_response.send(...)`.
 
-Повтор безопасен для платных запросов: SDK добавляет к каждому POST заголовок `Idempotency-Key`, и повторный `videos.create` вернёт первую задачу, а не создаст вторую. Свой ключ можно передать в запросе.
+Повтор создания видео не приводит ко второй оплате: SDK отправляет `videos.create` с заголовком `Idempotency-Key`, и повтор вернёт первую задачу. Свой ключ можно передать в запросе.
 
 ## Известные ограничения
 

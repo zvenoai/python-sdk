@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .stream_error_object_code import StreamErrorObjectCode
 
 
-class StreamErrorObject(UniversalBaseModel):
+class StreamErrorObject(UncheckedBaseModel):
     """
     Error object used by streaming/generation events after HTTP headers were sent.
     """

@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .chat_completion_stream_error_choice_finish_reason import ChatCompletionStreamErrorChoiceFinishReason
 from .chat_completion_stream_error_delta import ChatCompletionStreamErrorDelta
 
 
-class ChatCompletionStreamErrorChoice(UniversalBaseModel):
+class ChatCompletionStreamErrorChoice(UncheckedBaseModel):
     """
     Choice object that terminates a routed stream with finish_reason="error".
     """

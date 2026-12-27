@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_content_block import AnthropicContentBlock
 from .anthropic_usage import AnthropicUsage
 
 
-class AnthropicMessagesResponse(UniversalBaseModel):
+class AnthropicMessagesResponse(UncheckedBaseModel):
     """
     Ответ Anthropic Messages API
     """

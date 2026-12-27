@@ -7,8 +7,8 @@ from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.parse_error import ParsingError
-from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
+from ..core.unchecked_base_model import construct_type
 from ..errors.unauthorized_error import UnauthorizedError
 from ..types.key_response import KeyResponse
 from pydantic import ValidationError
@@ -48,7 +48,7 @@ class RawKeyClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     KeyResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=KeyResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -59,7 +59,7 @@ class RawKeyClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -109,7 +109,7 @@ class AsyncRawKeyClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     KeyResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=KeyResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -120,7 +120,7 @@ class AsyncRawKeyClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),

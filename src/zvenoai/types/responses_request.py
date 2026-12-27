@@ -3,7 +3,8 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_cache_control import AnthropicCacheControl
 from .provider_preferences import ProviderPreferences
 from .responses_reasoning_config import ResponsesReasoningConfig
@@ -12,7 +13,7 @@ from .responses_text_config import ResponsesTextConfig
 from .responses_truncation_config import ResponsesTruncationConfig
 
 
-class ResponsesRequest(UniversalBaseModel):
+class ResponsesRequest(UncheckedBaseModel):
     """
     Запрос Responses API (OpenAI Responses API совместимый)
     """

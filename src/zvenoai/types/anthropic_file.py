@@ -4,11 +4,12 @@ import datetime as dt
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_file_type import AnthropicFileType
 
 
-class AnthropicFile(UniversalBaseModel):
+class AnthropicFile(UncheckedBaseModel):
     """
     Файл в формате Anthropic Files API (запрос с заголовком `anthropic-version`)
     """

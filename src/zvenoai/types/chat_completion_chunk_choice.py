@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .chat_completion_chunk_delta import ChatCompletionChunkDelta
 from .log_prob_data import LogProbData
 
 
-class ChatCompletionChunkChoice(UniversalBaseModel):
+class ChatCompletionChunkChoice(UncheckedBaseModel):
     """
     Choice object for Chat Completions streaming chunks.
     """

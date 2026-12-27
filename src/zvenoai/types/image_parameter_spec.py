@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .image_parameter_spec_type import ImageParameterSpecType
 
 
-class ImageParameterSpec(UniversalBaseModel):
+class ImageParameterSpec(UncheckedBaseModel):
     """
     Допустимые значения параметра генерации изображений модели.
     Для exact числовые ограничения положительны, границы включительны.

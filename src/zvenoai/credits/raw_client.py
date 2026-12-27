@@ -7,8 +7,8 @@ from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.parse_error import ParsingError
-from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
+from ..core.unchecked_base_model import construct_type
 from ..types.credits_response import CreditsResponse
 from pydantic import ValidationError
 
@@ -41,7 +41,7 @@ class RawCreditsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     CreditsResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=CreditsResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -87,7 +87,7 @@ class AsyncRawCreditsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     CreditsResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=CreditsResponse,  # type: ignore
                         object_=_response.json(),
                     ),

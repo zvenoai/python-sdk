@@ -3,10 +3,11 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 
 
-class PerRequestPricing(UniversalBaseModel):
+class PerRequestPricing(UncheckedBaseModel):
     """
     Per-request (не-token) тарифы. Канонический блок для модальностей,
         где единица биллинга — один вызов / одна генерация, а не 1k токенов.

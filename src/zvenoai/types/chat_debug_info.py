@@ -3,10 +3,11 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 
 
-class ChatDebugInfo(UniversalBaseModel):
+class ChatDebugInfo(UncheckedBaseModel):
     """
     Debug payload emitted in the first streaming chunk when debug.echo_upstream_body=true.
     """

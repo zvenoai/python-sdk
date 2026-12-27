@@ -36,11 +36,11 @@ class AudioClient:
         prompt: typing.Optional[str] = OMIT,
         response_format: typing.Optional[str] = OMIT,
         temperature: typing.Optional[str] = OMIT,
-        timestamp_granularities: typing.Optional[str] = OMIT,
-        include: typing.Optional[str] = OMIT,
-        known_speaker_names: typing.Optional[str] = OMIT,
-        known_speaker_references: typing.Optional[str] = OMIT,
         chunking_strategy: typing.Optional[str] = OMIT,
+        timestamp_granularities: typing.Optional[typing.List[str]] = OMIT,
+        include: typing.Optional[typing.List[str]] = OMIT,
+        known_speaker_names: typing.Optional[typing.List[str]] = OMIT,
+        known_speaker_references: typing.Optional[typing.List[str]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AudioTranscriptionResponse:
         """
@@ -90,21 +90,20 @@ class AudioClient:
         temperature : typing.Optional[str]
             Температура сэмплирования (0-1)
 
-        timestamp_granularities : typing.Optional[str]
-            Гранулярность временных меток (segment, word)
-
-        include : typing.Optional[str]
-            Дополнительные данные в ответе (например, logprobs)
-
-        known_speaker_names : typing.Optional[str]
-            Известные имена говорящих (для диаризации)
-
-        known_speaker_references : typing.Optional[str]
-            Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-            Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.
-
         chunking_strategy : typing.Optional[str]
             Стратегия разбиения на части (auto или JSON объект)
+
+        timestamp_granularities : typing.Optional[typing.List[str]]
+            Гранулярность временных меток: segment, word
+
+        include : typing.Optional[typing.List[str]]
+            Дополнительные данные в ответе, например logprobs
+
+        known_speaker_names : typing.Optional[typing.List[str]]
+            Известные имена говорящих (для диаризации)
+
+        known_speaker_references : typing.Optional[typing.List[str]]
+            Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -132,11 +131,11 @@ class AudioClient:
             prompt=prompt,
             response_format=response_format,
             temperature=temperature,
+            chunking_strategy=chunking_strategy,
             timestamp_granularities=timestamp_granularities,
             include=include,
             known_speaker_names=known_speaker_names,
             known_speaker_references=known_speaker_references,
-            chunking_strategy=chunking_strategy,
             request_options=request_options,
         )
         return _response.data
@@ -166,11 +165,11 @@ class AsyncAudioClient:
         prompt: typing.Optional[str] = OMIT,
         response_format: typing.Optional[str] = OMIT,
         temperature: typing.Optional[str] = OMIT,
-        timestamp_granularities: typing.Optional[str] = OMIT,
-        include: typing.Optional[str] = OMIT,
-        known_speaker_names: typing.Optional[str] = OMIT,
-        known_speaker_references: typing.Optional[str] = OMIT,
         chunking_strategy: typing.Optional[str] = OMIT,
+        timestamp_granularities: typing.Optional[typing.List[str]] = OMIT,
+        include: typing.Optional[typing.List[str]] = OMIT,
+        known_speaker_names: typing.Optional[typing.List[str]] = OMIT,
+        known_speaker_references: typing.Optional[typing.List[str]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AudioTranscriptionResponse:
         """
@@ -220,21 +219,20 @@ class AsyncAudioClient:
         temperature : typing.Optional[str]
             Температура сэмплирования (0-1)
 
-        timestamp_granularities : typing.Optional[str]
-            Гранулярность временных меток (segment, word)
-
-        include : typing.Optional[str]
-            Дополнительные данные в ответе (например, logprobs)
-
-        known_speaker_names : typing.Optional[str]
-            Известные имена говорящих (для диаризации)
-
-        known_speaker_references : typing.Optional[str]
-            Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-            Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.
-
         chunking_strategy : typing.Optional[str]
             Стратегия разбиения на части (auto или JSON объект)
+
+        timestamp_granularities : typing.Optional[typing.List[str]]
+            Гранулярность временных меток: segment, word
+
+        include : typing.Optional[typing.List[str]]
+            Дополнительные данные в ответе, например logprobs
+
+        known_speaker_names : typing.Optional[typing.List[str]]
+            Известные имена говорящих (для диаризации)
+
+        known_speaker_references : typing.Optional[typing.List[str]]
+            Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -270,11 +268,11 @@ class AsyncAudioClient:
             prompt=prompt,
             response_format=response_format,
             temperature=temperature,
+            chunking_strategy=chunking_strategy,
             timestamp_granularities=timestamp_granularities,
             include=include,
             known_speaker_names=known_speaker_names,
             known_speaker_references=known_speaker_references,
-            chunking_strategy=chunking_strategy,
             request_options=request_options,
         )
         return _response.data

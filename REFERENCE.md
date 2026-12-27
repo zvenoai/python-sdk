@@ -203,42 +203,39 @@ client.audio.transcribe(
 <dl>
 <dd>
 
-**timestamp_granularities:** `typing.Optional[str]` — Гранулярность временных меток (segment, word)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**include:** `typing.Optional[str]` — Дополнительные данные в ответе (например, logprobs)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**known_speaker_names:** `typing.Optional[str]` — Известные имена говорящих (для диаризации)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**known_speaker_references:** `typing.Optional[str]` 
-
-Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
 **chunking_strategy:** `typing.Optional[str]` — Стратегия разбиения на части (auto или JSON объект)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**timestamp_granularities_array:** `typing.Optional[typing.List[str]]` — Гранулярность временных меток: segment, word
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_array:** `typing.Optional[typing.List[str]]` — Дополнительные данные в ответе, например logprobs
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**known_speaker_names_array:** `typing.Optional[typing.List[str]]` — Известные имена говорящих (для диаризации)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**known_speaker_references_array:** `typing.Optional[typing.List[str]]` — Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names
     
 </dd>
 </dl>
@@ -2176,6 +2173,204 @@ client.generations.get(
 </details>
 
 ## Images
+<details><summary><code>client.images.<a href="src/zvenoai/images/client.py">generate_stream</a>(...) -> typing.Iterator[bytes]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.images.generate_stream(
+    model="model",
+    prompt="prompt",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**model:** `str` — Slug модели в формате vendor/model (например, openai/gpt-image-1).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `str` — Текстовое описание изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream:** `typing.Literal` — true → SSE stream image_generation.* events.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**n:** `typing.Optional[int]` — Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**seed:** `typing.Optional[int]` — Seed для детерминированной генерации, если поддерживается моделью.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**size:** `typing.Optional[str]` 
+
+Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение из списка.
+Специальные литералы вроде "auto" допустимы только при наличии в values.
+Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели и транспорта.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**aspect_ratio:** `typing.Optional[str]` 
+
+Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**resolution:** `typing.Optional[str]` 
+
+Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**quality:** `typing.Optional[ImageQuality]` — Качество рендера.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `typing.Optional[ImageBackground]` — Фон изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**output_format:** `typing.Optional[ImageOutputFormat]` — Формат результата.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**output_compression:** `typing.Optional[int]` — Уровень сжатия для lossy форматов (0-100).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**moderation:** `typing.Optional[ImageModeration]` — Уровень модерации.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**input_references:** `typing.Optional[typing.List[ImageInputReference]]` — Reference images: URL/data URL string или объект {url}.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `typing.Optional[ProviderPreferences]` — Provider preferences for routing, including provider.options passthrough.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.images.<a href="src/zvenoai/images/client.py">generate</a>(...) -> ImageGenerationResponse</code></summary>
 <dl>
 <dd>
@@ -2211,7 +2406,7 @@ client = ZvenoAI(
     environment=ZvenoAIEnvironment.PRODUCTION,
 )
 
-client.images.generate(
+client.images.generate_stream(
     model="model",
     prompt="prompt",
 )
@@ -2230,7 +2425,131 @@ client.images.generate(
 <dl>
 <dd>
 
-**request:** `ImageGenerationRequest` 
+**model:** `str` — Slug модели в формате vendor/model (например, openai/gpt-image-1).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `str` — Текстовое описание изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream:** `typing.Literal` — true → SSE stream image_generation.* events.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**n:** `typing.Optional[int]` — Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**seed:** `typing.Optional[int]` — Seed для детерминированной генерации, если поддерживается моделью.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**size:** `typing.Optional[str]` 
+
+Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение из списка.
+Специальные литералы вроде "auto" допустимы только при наличии в values.
+Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели и транспорта.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**aspect_ratio:** `typing.Optional[str]` 
+
+Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**resolution:** `typing.Optional[str]` 
+
+Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**quality:** `typing.Optional[ImageQuality]` — Качество рендера.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `typing.Optional[ImageBackground]` — Фон изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**output_format:** `typing.Optional[ImageOutputFormat]` — Формат результата.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**output_compression:** `typing.Optional[int]` — Уровень сжатия для lossy форматов (0-100).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**moderation:** `typing.Optional[ImageModeration]` — Уровень модерации.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**input_references:** `typing.Optional[typing.List[ImageInputReference]]` — Reference images: URL/data URL string или объект {url}.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `typing.Optional[ProviderPreferences]` — Provider preferences for routing, including provider.options passthrough.
     
 </dd>
 </dl>
@@ -2306,7 +2625,131 @@ client.images.create_generation(
 <dl>
 <dd>
 
-**request:** `ImageGenerationRequest` 
+**model:** `str` — Slug модели в формате vendor/model (например, openai/gpt-image-1).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `str` — Текстовое описание изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**n:** `typing.Optional[int]` — Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**seed:** `typing.Optional[int]` — Seed для детерминированной генерации, если поддерживается моделью.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**size:** `typing.Optional[str]` 
+
+Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение из списка.
+Специальные литералы вроде "auto" допустимы только при наличии в values.
+Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели и транспорта.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**aspect_ratio:** `typing.Optional[str]` 
+
+Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**resolution:** `typing.Optional[str]` 
+
+Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**quality:** `typing.Optional[ImageQuality]` — Качество рендера.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `typing.Optional[ImageBackground]` — Фон изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**output_format:** `typing.Optional[ImageOutputFormat]` — Формат результата.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**output_compression:** `typing.Optional[int]` — Уровень сжатия для lossy форматов (0-100).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**moderation:** `typing.Optional[ImageModeration]` — Уровень модерации.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**input_references:** `typing.Optional[typing.List[ImageInputReference]]` — Reference images: URL/data URL string или объект {url}.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream:** `typing.Optional[bool]` — true → SSE stream image_generation.* events.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `typing.Optional[ProviderPreferences]` — Provider preferences for routing, including provider.options passthrough.
     
 </dd>
 </dl>

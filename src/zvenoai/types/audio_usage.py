@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .audio_input_token_details import AudioInputTokenDetails
 
 
-class AudioUsage(UniversalBaseModel):
+class AudioUsage(UncheckedBaseModel):
     """
     Информация об использовании токенов (audio)
     """
@@ -27,7 +28,7 @@ class AudioUsage(UniversalBaseModel):
     Количество выходных токенов
     """
 
-    seconds: typing.Optional[int] = pydantic.Field(default=None)
+    seconds: typing.Optional[float] = pydantic.Field(default=None)
     """
     Длительность аудио в секундах
     """

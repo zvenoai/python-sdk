@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_cache_control_ttl import AnthropicCacheControlTtl
 
 
-class AnthropicCacheControl(UniversalBaseModel):
+class AnthropicCacheControl(UncheckedBaseModel):
     """
     Пометка кэша промпта. Запись в кэш стоит 1,25 цены входа (2 — при ttl "1h"),
     чтение из кэша — 0,1 цены входа; префикс короче минимума модели не кэшируется.

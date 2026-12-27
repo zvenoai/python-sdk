@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .container_file_object import ContainerFileObject
 
 
-class ContainerFile(UniversalBaseModel):
+class ContainerFile(UncheckedBaseModel):
     """
     Файл в контейнере песочницы (формат OpenAI `container.file`)
     """

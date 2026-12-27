@@ -3,13 +3,14 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .video_frame_image_type import VideoFrameImageType
 from .video_frame_type import VideoFrameType
 from .video_image_url import VideoImageUrl
 
 
-class VideoFrameImage(UniversalBaseModel):
+class VideoFrameImage(UncheckedBaseModel):
     """
     Keyframe-изображение: задаёт первый либо последний кадр (FrameImage маршрутизатора, наследует ContentPartImage.required=[type, image_url])
     """

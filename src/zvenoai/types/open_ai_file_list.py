@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .open_ai_file import OpenAiFile
 from .open_ai_file_list_object import OpenAiFileListObject
 
 
-class OpenAiFileList(UniversalBaseModel):
+class OpenAiFileList(UncheckedBaseModel):
     """
     Список файлов в формате OpenAI Files API
     """

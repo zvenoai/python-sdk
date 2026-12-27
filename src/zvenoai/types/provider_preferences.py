@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .provider_max_price import ProviderMaxPrice
 
 
-class ProviderPreferences(UniversalBaseModel):
+class ProviderPreferences(UncheckedBaseModel):
     """
     Настройки выбора провайдера. Списки называют провайдеров вычислительных
         мощностей, обслуживающих модель; класс обслуживания входит в имя
