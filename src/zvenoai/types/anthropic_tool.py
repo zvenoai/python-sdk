@@ -24,7 +24,7 @@ class AnthropicTool(UncheckedBaseModel):
     Описание инструмента
     """
 
-    input_schema: AnthropicToolInputSchema = pydantic.Field()
+    input_schema: typing.Optional[AnthropicToolInputSchema] = pydantic.Field(default=None)
     """
     JSON Schema входных параметров
     """
@@ -47,6 +47,21 @@ class AnthropicTool(UncheckedBaseModel):
     display_height_px: typing.Optional[int] = pydantic.Field(default=None)
     """
     Высота экрана (для computer_use tool)
+    """
+
+    max_uses: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Предел поисков за запрос (для web_search_…)
+    """
+
+    allowed_domains: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    Искать только на этих доменах (для web_search_…)
+    """
+
+    blocked_domains: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    Не искать на этих доменах (для web_search_…)
     """
 
     if IS_PYDANTIC_V2:

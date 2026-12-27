@@ -86,6 +86,36 @@ class ResponsesResponse(UncheckedBaseModel):
     Лимит выходных токенов из запроса
     """
 
+    service_tier: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Класс обслуживания, с которым исполнен запрос
+    """
+
+    reasoning: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Настройки рассуждений, с которыми исполнен запрос
+    """
+
+    text: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Настройки формата текста, с которыми исполнен запрос
+    """
+
+    tool_choice: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Настройка выбора инструмента, с которой исполнен запрос
+    """
+
+    parallel_tool_calls: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Разрешены ли параллельные вызовы инструментов
+    """
+
+    truncation: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Стратегия усечения, с которой исполнен запрос
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:

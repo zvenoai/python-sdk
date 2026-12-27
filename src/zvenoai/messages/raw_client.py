@@ -19,6 +19,8 @@ from ..errors.bad_request_error import BadRequestError
 from ..errors.content_too_large_error import ContentTooLargeError
 from ..errors.forbidden_error import ForbiddenError
 from ..errors.service_unavailable_error import ServiceUnavailableError
+from ..types.anthropic_cache_control import AnthropicCacheControl
+from ..types.anthropic_fallback import AnthropicFallback
 from ..types.anthropic_message import AnthropicMessage
 from ..types.anthropic_messages_response import AnthropicMessagesResponse
 from ..types.anthropic_messages_stream_event import AnthropicMessagesStreamEvent
@@ -26,6 +28,7 @@ from ..types.anthropic_request_metadata import AnthropicRequestMetadata
 from ..types.anthropic_thinking_config import AnthropicThinkingConfig
 from ..types.anthropic_tool import AnthropicTool
 from ..types.anthropic_tool_choice import AnthropicToolChoice
+from ..types.provider_preferences import ProviderPreferences
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -52,6 +55,11 @@ class RawMessagesClient:
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
         metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
         thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        models: typing.Optional[typing.Sequence[str]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[HttpResponse[typing.Iterator[AnthropicMessagesStreamEvent]]]:
         """
@@ -120,6 +128,19 @@ class RawMessagesClient:
         thinking : typing.Optional[AnthropicThinkingConfig]
             Настройки extended thinking
 
+        cache_control : typing.Optional[AnthropicCacheControl]
+
+        provider : typing.Optional[ProviderPreferences]
+
+        models : typing.Optional[typing.Sequence[str]]
+            Запасные модели по порядку. Вместе с fallbacks не больше трёх
+
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+            Запасные модели в формате Anthropic. Вместе с models не больше трёх
+
+        plugins : typing.Optional[typing.Any]
+            Плагины, например веб-поиск
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -154,6 +175,17 @@ class RawMessagesClient:
                 "thinking": convert_and_respect_annotation_metadata(
                     object_=thinking, annotation=AnthropicThinkingConfig, direction="write"
                 ),
+                "cache_control": convert_and_respect_annotation_metadata(
+                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                ),
+                "provider": convert_and_respect_annotation_metadata(
+                    object_=provider, annotation=ProviderPreferences, direction="write"
+                ),
+                "models": models,
+                "fallbacks": convert_and_respect_annotation_metadata(
+                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallback], direction="write"
+                ),
+                "plugins": plugins,
                 "stream": True,
             },
             headers={
@@ -272,6 +304,11 @@ class RawMessagesClient:
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
         metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
         thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        models: typing.Optional[typing.Sequence[str]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[AnthropicMessagesResponse]:
         """
@@ -340,6 +377,19 @@ class RawMessagesClient:
         thinking : typing.Optional[AnthropicThinkingConfig]
             Настройки extended thinking
 
+        cache_control : typing.Optional[AnthropicCacheControl]
+
+        provider : typing.Optional[ProviderPreferences]
+
+        models : typing.Optional[typing.Sequence[str]]
+            Запасные модели по порядку. Вместе с fallbacks не больше трёх
+
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+            Запасные модели в формате Anthropic. Вместе с models не больше трёх
+
+        plugins : typing.Optional[typing.Any]
+            Плагины, например веб-поиск
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -374,6 +424,17 @@ class RawMessagesClient:
                 "thinking": convert_and_respect_annotation_metadata(
                     object_=thinking, annotation=AnthropicThinkingConfig, direction="write"
                 ),
+                "cache_control": convert_and_respect_annotation_metadata(
+                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                ),
+                "provider": convert_and_respect_annotation_metadata(
+                    object_=provider, annotation=ProviderPreferences, direction="write"
+                ),
+                "models": models,
+                "fallbacks": convert_and_respect_annotation_metadata(
+                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallback], direction="write"
+                ),
+                "plugins": plugins,
                 "stream": False,
             },
             headers={
@@ -467,6 +528,11 @@ class AsyncRawMessagesClient:
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
         metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
         thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        models: typing.Optional[typing.Sequence[str]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[AnthropicMessagesStreamEvent]]]:
         """
@@ -535,6 +601,19 @@ class AsyncRawMessagesClient:
         thinking : typing.Optional[AnthropicThinkingConfig]
             Настройки extended thinking
 
+        cache_control : typing.Optional[AnthropicCacheControl]
+
+        provider : typing.Optional[ProviderPreferences]
+
+        models : typing.Optional[typing.Sequence[str]]
+            Запасные модели по порядку. Вместе с fallbacks не больше трёх
+
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+            Запасные модели в формате Anthropic. Вместе с models не больше трёх
+
+        plugins : typing.Optional[typing.Any]
+            Плагины, например веб-поиск
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -569,6 +648,17 @@ class AsyncRawMessagesClient:
                 "thinking": convert_and_respect_annotation_metadata(
                     object_=thinking, annotation=AnthropicThinkingConfig, direction="write"
                 ),
+                "cache_control": convert_and_respect_annotation_metadata(
+                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                ),
+                "provider": convert_and_respect_annotation_metadata(
+                    object_=provider, annotation=ProviderPreferences, direction="write"
+                ),
+                "models": models,
+                "fallbacks": convert_and_respect_annotation_metadata(
+                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallback], direction="write"
+                ),
+                "plugins": plugins,
                 "stream": True,
             },
             headers={
@@ -687,6 +777,11 @@ class AsyncRawMessagesClient:
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
         metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
         thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        models: typing.Optional[typing.Sequence[str]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[AnthropicMessagesResponse]:
         """
@@ -755,6 +850,19 @@ class AsyncRawMessagesClient:
         thinking : typing.Optional[AnthropicThinkingConfig]
             Настройки extended thinking
 
+        cache_control : typing.Optional[AnthropicCacheControl]
+
+        provider : typing.Optional[ProviderPreferences]
+
+        models : typing.Optional[typing.Sequence[str]]
+            Запасные модели по порядку. Вместе с fallbacks не больше трёх
+
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+            Запасные модели в формате Anthropic. Вместе с models не больше трёх
+
+        plugins : typing.Optional[typing.Any]
+            Плагины, например веб-поиск
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -789,6 +897,17 @@ class AsyncRawMessagesClient:
                 "thinking": convert_and_respect_annotation_metadata(
                     object_=thinking, annotation=AnthropicThinkingConfig, direction="write"
                 ),
+                "cache_control": convert_and_respect_annotation_metadata(
+                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                ),
+                "provider": convert_and_respect_annotation_metadata(
+                    object_=provider, annotation=ProviderPreferences, direction="write"
+                ),
+                "models": models,
+                "fallbacks": convert_and_respect_annotation_metadata(
+                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallback], direction="write"
+                ),
+                "plugins": plugins,
                 "stream": False,
             },
             headers={

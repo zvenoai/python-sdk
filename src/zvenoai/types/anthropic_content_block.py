@@ -74,6 +74,21 @@ class AnthropicContentBlock(UncheckedBaseModel):
     Данные (для type="redacted_thinking")
     """
 
+    signature: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Подпись блока thinking. Верните её без изменений, когда продолжаете диалог с инструментами
+    """
+
+    citations: typing.Optional[typing.List[typing.Any]] = pydantic.Field(default=None)
+    """
+    Цитаты (для type="text")
+    """
+
+    title: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Название документа (для type="document")
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:

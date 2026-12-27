@@ -173,13 +173,16 @@ def test_models_list_and_providers(server):
         "popularity_computed_at": None}]})
     server.on("GET", "/v1/models/anthropic/claude-sonnet-4.5/providers", {
         "model_id": "1", "model_slug": "anthropic/claude-sonnet-4.5", "model_name": "Claude Sonnet 4.5",
-        "providers": [{"id": "p1", "provider": "anthropic", "provider_model_id": "c", "updated_at": "x"}]})
+        "providers": [{"id": "p1", "provider": "anthropic", "provider_model_id": "c", "updated_at": "x",
+                       "routes": [{"provider": "DeepInfra", "pricing": {"base": {"prompt_per_1k": "0.3", "completion_per_1k": "1.5"}}}]}]})
     client = ZvenoAI(api_key="k", base_url=server.url)
     models = client.models.list(search="claude", model_type="chat", per_page=10)
     assert parse_qs(server.last["query"]) == {"search": ["claude"], "model_type": ["chat"], "per_page": ["10"]}
     assert models.data[0].price_in_per1k == "0.30"
     providers = client.models.list_providers(vendor="anthropic", model="claude-sonnet-4.5")
     assert providers.providers[0].provider == "anthropic"
+    route = providers.providers[0].routes[0]
+    assert (route.provider, route.pricing.base.prompt_per1k) == ("DeepInfra", "0.3")
 
 
 def test_payment_required_maps_to_error_class(server):

@@ -63,6 +63,11 @@ class ResponsesOutputItem(UncheckedBaseModel):
     Результат (для image_generation_call, base64 data URL)
     """
 
+    encrypted_content: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Зашифрованные рассуждения (для reasoning, при include ["reasoning.encrypted_content"])
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:

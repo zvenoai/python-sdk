@@ -7,7 +7,7 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.serialization import FieldMetadata
 from ..core.unchecked_base_model import UncheckedBaseModel
-from .model_endpoint import ModelEndpoint
+from .model_route import ModelRoute
 from .provider_pricing import ProviderPricing
 
 
@@ -94,10 +94,9 @@ class ModelProviderResponse(UncheckedBaseModel):
     Дата последнего обновления
     """
 
-    endpoints: typing.Optional[typing.List[ModelEndpoint]] = pydantic.Field(default=None)
+    routes: typing.Optional[typing.List[ModelRoute]] = pydantic.Field(default=None)
     """
-    Маршруты транспорта: регионы и классы обслуживания со своими ценами.
-          Отсутствует у транспортов, маршруты которых не различаются
+    Поставщики за этим провайдером, каждый со своими ценами. Имя поставщика можно передать в provider.order. Отсутствует, если провайдер отдаёт модель сам
     """
 
     if IS_PYDANTIC_V2:

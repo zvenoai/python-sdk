@@ -3025,6 +3025,46 @@ client.messages.send_stream(
 <dl>
 <dd>
 
+**cache_control:** `typing.Optional[AnthropicCacheControl]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `typing.Optional[ProviderPreferences]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**models:** `typing.Optional[typing.List[str]]` — Запасные модели по порядку. Вместе с fallbacks не больше трёх
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fallbacks:** `typing.Optional[typing.List[AnthropicFallback]]` — Запасные модели в формате Anthropic. Вместе с models не больше трёх
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**plugins:** `typing.Optional[typing.Any]` — Плагины, например веб-поиск
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -3214,6 +3254,46 @@ client.messages.send_stream(
 <dd>
 
 **thinking:** `typing.Optional[AnthropicThinkingConfig]` — Настройки extended thinking
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cache_control:** `typing.Optional[AnthropicCacheControl]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `typing.Optional[ProviderPreferences]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**models:** `typing.Optional[typing.List[str]]` — Запасные модели по порядку. Вместе с fallbacks не больше трёх
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fallbacks:** `typing.Optional[typing.List[AnthropicFallback]]` — Запасные модели в формате Anthropic. Вместе с models не больше трёх
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**plugins:** `typing.Optional[typing.Any]` — Плагины, например веб-поиск
     
 </dd>
 </dl>
@@ -3854,7 +3934,7 @@ client.responses.send_stream()
 <dl>
 <dd>
 
-**truncation:** `typing.Optional[ResponsesTruncationConfig]` — Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+**truncation:** `typing.Optional[SendResponsesStreamRequestTruncation]` — Обрезка длинного контекста — "auto" или "disabled"
     
 </dd>
 </dl>
@@ -4278,7 +4358,7 @@ client.responses.send_stream()
 <dl>
 <dd>
 
-**truncation:** `typing.Optional[ResponsesTruncationConfig]` — Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+**truncation:** `typing.Optional[SendResponsesRequestTruncation]` — Обрезка длинного контекста — "auto" или "disabled"
     
 </dd>
 </dl>
