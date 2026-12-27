@@ -4,18 +4,28 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..requests.anthropic_cache_control import AnthropicCacheControlParams
 from ..types.anthropic_cache_control import AnthropicCacheControl
+from ..requests.audio_config import AudioConfigParams
 from ..types.audio_config import AudioConfig
+from ..requests.chat_debug_options import ChatDebugOptionsParams
+from ..types.chat_debug_options import ChatDebugOptions
+from ..requests.chat_message import ChatMessageParams
+from ..types.chat_message import ChatMessage
+from ..requests.chat_tool import ChatToolParams
+from ..types.chat_tool import ChatTool
+from ..requests.image_config import ImageConfigParams
+from ..types.image_config import ImageConfig
+from ..requests.provider_preferences import ProviderPreferencesParams
+from ..types.provider_preferences import ProviderPreferences
+from ..requests.reasoning_config import ReasoningConfigParams
+from ..types.reasoning_config import ReasoningConfig
+from ..requests.response_format import ResponseFormatParams
+from ..types.response_format import ResponseFormat
+from ..requests.stream_options import StreamOptionsParams
+from ..types.stream_options import StreamOptions
 from ..types.chat_completion_response import ChatCompletionResponse
 from ..types.chat_completion_stream_chunk import ChatCompletionStreamChunk
-from ..types.chat_debug_options import ChatDebugOptions
-from ..types.chat_message import ChatMessage
-from ..types.chat_tool import ChatTool
-from ..types.image_config import ImageConfig
-from ..types.provider_preferences import ProviderPreferences
-from ..types.reasoning_config import ReasoningConfig
-from ..types.response_format import ResponseFormat
-from ..types.stream_options import StreamOptions
 from .raw_client import AsyncRawChatClient, RawChatClient
 from .types.send_chat_request_reasoning_effort import SendChatRequestReasoningEffort
 from .types.send_chat_stream_request_reasoning_effort import SendChatStreamRequestReasoningEffort
@@ -42,15 +52,15 @@ class ChatClient:
     def send_stream(
         self,
         *,
-        audio: typing.Optional[AudioConfig] = OMIT,
+        audio: typing.Optional[typing.Union[AudioConfig, AudioConfigParams]] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
-        image_config: typing.Optional[ImageConfig] = OMIT,
+        image_config: typing.Optional[typing.Union[ImageConfig, ImageConfigParams]] = OMIT,
         include_reasoning: typing.Optional[bool] = OMIT,
         logit_bias: typing.Optional[typing.Dict[str, float]] = OMIT,
         logprobs: typing.Optional[bool] = OMIT,
         max_completion_tokens: typing.Optional[int] = OMIT,
         max_tokens: typing.Optional[int] = OMIT,
-        messages: typing.Optional[typing.Sequence[ChatMessage]] = OMIT,
+        messages: typing.Optional[typing.Sequence[typing.Union[ChatMessage, ChatMessageParams]]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         modalities: typing.Optional[typing.Sequence[str]] = OMIT,
         n: typing.Optional[int] = OMIT,
@@ -58,24 +68,24 @@ class ChatClient:
         model: typing.Optional[str] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
-        reasoning: typing.Optional[ReasoningConfig] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ReasoningConfig, ReasoningConfigParams]] = OMIT,
         reasoning_effort: typing.Optional[SendChatStreamRequestReasoningEffort] = OMIT,
-        response_format: typing.Optional[ResponseFormat] = OMIT,
+        response_format: typing.Optional[typing.Union[ResponseFormat, ResponseFormatParams]] = OMIT,
         seed: typing.Optional[int] = OMIT,
         stop: typing.Optional[typing.Sequence[str]] = OMIT,
-        stream_options: typing.Optional[StreamOptions] = OMIT,
-        debug: typing.Optional[ChatDebugOptions] = OMIT,
+        stream_options: typing.Optional[typing.Union[StreamOptions, StreamOptionsParams]] = OMIT,
+        debug: typing.Optional[typing.Union[ChatDebugOptions, ChatDebugOptionsParams]] = OMIT,
         temperature: typing.Optional[float] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        tools: typing.Optional[typing.Sequence[ChatTool]] = OMIT,
+        tools: typing.Optional[typing.Sequence[typing.Union[ChatTool, ChatToolParams]]] = OMIT,
         top_logprobs: typing.Optional[int] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         user: typing.Optional[str] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         session_id: typing.Optional[str] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[ChatCompletionStreamChunk]:
         """
@@ -98,13 +108,13 @@ class ChatClient:
 
         Parameters
         ----------
-        audio : typing.Optional[AudioConfig]
+        audio : typing.Optional[AudioConfigParams]
             Настройки аудиовывода при modalities, включающем "audio"; маршрутизатор требует stream: true
 
         frequency_penalty : typing.Optional[float]
             Штраф за частоту токенов (-2.0 до 2.0)
 
-        image_config : typing.Optional[ImageConfig]
+        image_config : typing.Optional[ImageConfigParams]
             Настройки генерации изображений
 
         include_reasoning : typing.Optional[bool]
@@ -122,7 +132,7 @@ class ChatClient:
         max_tokens : typing.Optional[int]
             Максимальное количество токенов для генерации
 
-        messages : typing.Optional[typing.Sequence[ChatMessage]]
+        messages : typing.Optional[typing.Sequence[ChatMessageParams]]
             Список сообщений в чате
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -146,16 +156,16 @@ class ChatClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов (-2.0 до 2.0)
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
-        reasoning : typing.Optional[ReasoningConfig]
+        reasoning : typing.Optional[ReasoningConfigParams]
             Настройки reasoning режима
 
         reasoning_effort : typing.Optional[SendChatStreamRequestReasoningEffort]
             Уровень reasoning в формате OpenAI; альтернатива reasoning.effort. Маршрутизатор нормализует оба параметра.
 
-        response_format : typing.Optional[ResponseFormat]
+        response_format : typing.Optional[ResponseFormatParams]
             Формат ответа (JSON schema, grammar)
 
         seed : typing.Optional[int]
@@ -164,10 +174,10 @@ class ChatClient:
         stop : typing.Optional[typing.Sequence[str]]
             Последовательности остановки генерации
 
-        stream_options : typing.Optional[StreamOptions]
+        stream_options : typing.Optional[StreamOptionsParams]
             Опции для streaming режима
 
-        debug : typing.Optional[ChatDebugOptions]
+        debug : typing.Optional[ChatDebugOptionsParams]
             Router debug options. Only honored for Chat Completions with stream=true.
 
         temperature : typing.Optional[float]
@@ -176,7 +186,7 @@ class ChatClient:
         tool_choice : typing.Optional[typing.Any]
             Настройки выбора инструментов
 
-        tools : typing.Optional[typing.Sequence[ChatTool]]
+        tools : typing.Optional[typing.Sequence[ChatToolParams]]
             Список доступных инструментов (функций)
 
         top_logprobs : typing.Optional[int]
@@ -197,7 +207,7 @@ class ChatClient:
         session_id : typing.Optional[str]
             Сквозной идентификатор сессии клиента (пробрасывается в маршрутизатор без преобразования)
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок
             и сдвигает её по мере роста диалога. Можно сочетать с точками в частях сообщений,
             всего не больше четырёх. У ключа с prompt_cache_enabled ставится сервером,
@@ -264,15 +274,15 @@ class ChatClient:
     def send(
         self,
         *,
-        audio: typing.Optional[AudioConfig] = OMIT,
+        audio: typing.Optional[typing.Union[AudioConfig, AudioConfigParams]] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
-        image_config: typing.Optional[ImageConfig] = OMIT,
+        image_config: typing.Optional[typing.Union[ImageConfig, ImageConfigParams]] = OMIT,
         include_reasoning: typing.Optional[bool] = OMIT,
         logit_bias: typing.Optional[typing.Dict[str, float]] = OMIT,
         logprobs: typing.Optional[bool] = OMIT,
         max_completion_tokens: typing.Optional[int] = OMIT,
         max_tokens: typing.Optional[int] = OMIT,
-        messages: typing.Optional[typing.Sequence[ChatMessage]] = OMIT,
+        messages: typing.Optional[typing.Sequence[typing.Union[ChatMessage, ChatMessageParams]]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         modalities: typing.Optional[typing.Sequence[str]] = OMIT,
         n: typing.Optional[int] = OMIT,
@@ -280,24 +290,24 @@ class ChatClient:
         model: typing.Optional[str] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
-        reasoning: typing.Optional[ReasoningConfig] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ReasoningConfig, ReasoningConfigParams]] = OMIT,
         reasoning_effort: typing.Optional[SendChatRequestReasoningEffort] = OMIT,
-        response_format: typing.Optional[ResponseFormat] = OMIT,
+        response_format: typing.Optional[typing.Union[ResponseFormat, ResponseFormatParams]] = OMIT,
         seed: typing.Optional[int] = OMIT,
         stop: typing.Optional[typing.Sequence[str]] = OMIT,
-        stream_options: typing.Optional[StreamOptions] = OMIT,
-        debug: typing.Optional[ChatDebugOptions] = OMIT,
+        stream_options: typing.Optional[typing.Union[StreamOptions, StreamOptionsParams]] = OMIT,
+        debug: typing.Optional[typing.Union[ChatDebugOptions, ChatDebugOptionsParams]] = OMIT,
         temperature: typing.Optional[float] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        tools: typing.Optional[typing.Sequence[ChatTool]] = OMIT,
+        tools: typing.Optional[typing.Sequence[typing.Union[ChatTool, ChatToolParams]]] = OMIT,
         top_logprobs: typing.Optional[int] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         user: typing.Optional[str] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         session_id: typing.Optional[str] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ChatCompletionResponse:
         """
@@ -320,13 +330,13 @@ class ChatClient:
 
         Parameters
         ----------
-        audio : typing.Optional[AudioConfig]
+        audio : typing.Optional[AudioConfigParams]
             Настройки аудиовывода при modalities, включающем "audio"; маршрутизатор требует stream: true
 
         frequency_penalty : typing.Optional[float]
             Штраф за частоту токенов (-2.0 до 2.0)
 
-        image_config : typing.Optional[ImageConfig]
+        image_config : typing.Optional[ImageConfigParams]
             Настройки генерации изображений
 
         include_reasoning : typing.Optional[bool]
@@ -344,7 +354,7 @@ class ChatClient:
         max_tokens : typing.Optional[int]
             Максимальное количество токенов для генерации
 
-        messages : typing.Optional[typing.Sequence[ChatMessage]]
+        messages : typing.Optional[typing.Sequence[ChatMessageParams]]
             Список сообщений в чате
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -368,16 +378,16 @@ class ChatClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов (-2.0 до 2.0)
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
-        reasoning : typing.Optional[ReasoningConfig]
+        reasoning : typing.Optional[ReasoningConfigParams]
             Настройки reasoning режима
 
         reasoning_effort : typing.Optional[SendChatRequestReasoningEffort]
             Уровень reasoning в формате OpenAI; альтернатива reasoning.effort. Маршрутизатор нормализует оба параметра.
 
-        response_format : typing.Optional[ResponseFormat]
+        response_format : typing.Optional[ResponseFormatParams]
             Формат ответа (JSON schema, grammar)
 
         seed : typing.Optional[int]
@@ -386,10 +396,10 @@ class ChatClient:
         stop : typing.Optional[typing.Sequence[str]]
             Последовательности остановки генерации
 
-        stream_options : typing.Optional[StreamOptions]
+        stream_options : typing.Optional[StreamOptionsParams]
             Опции для streaming режима
 
-        debug : typing.Optional[ChatDebugOptions]
+        debug : typing.Optional[ChatDebugOptionsParams]
             Router debug options. Only honored for Chat Completions with stream=true.
 
         temperature : typing.Optional[float]
@@ -398,7 +408,7 @@ class ChatClient:
         tool_choice : typing.Optional[typing.Any]
             Настройки выбора инструментов
 
-        tools : typing.Optional[typing.Sequence[ChatTool]]
+        tools : typing.Optional[typing.Sequence[ChatToolParams]]
             Список доступных инструментов (функций)
 
         top_logprobs : typing.Optional[int]
@@ -419,7 +429,7 @@ class ChatClient:
         session_id : typing.Optional[str]
             Сквозной идентификатор сессии клиента (пробрасывается в маршрутизатор без преобразования)
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок
             и сдвигает её по мере роста диалога. Можно сочетать с точками в частях сообщений,
             всего не больше четырёх. У ключа с prompt_cache_enabled ставится сервером,
@@ -500,15 +510,15 @@ class AsyncChatClient:
     async def send_stream(
         self,
         *,
-        audio: typing.Optional[AudioConfig] = OMIT,
+        audio: typing.Optional[typing.Union[AudioConfig, AudioConfigParams]] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
-        image_config: typing.Optional[ImageConfig] = OMIT,
+        image_config: typing.Optional[typing.Union[ImageConfig, ImageConfigParams]] = OMIT,
         include_reasoning: typing.Optional[bool] = OMIT,
         logit_bias: typing.Optional[typing.Dict[str, float]] = OMIT,
         logprobs: typing.Optional[bool] = OMIT,
         max_completion_tokens: typing.Optional[int] = OMIT,
         max_tokens: typing.Optional[int] = OMIT,
-        messages: typing.Optional[typing.Sequence[ChatMessage]] = OMIT,
+        messages: typing.Optional[typing.Sequence[typing.Union[ChatMessage, ChatMessageParams]]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         modalities: typing.Optional[typing.Sequence[str]] = OMIT,
         n: typing.Optional[int] = OMIT,
@@ -516,24 +526,24 @@ class AsyncChatClient:
         model: typing.Optional[str] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
-        reasoning: typing.Optional[ReasoningConfig] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ReasoningConfig, ReasoningConfigParams]] = OMIT,
         reasoning_effort: typing.Optional[SendChatStreamRequestReasoningEffort] = OMIT,
-        response_format: typing.Optional[ResponseFormat] = OMIT,
+        response_format: typing.Optional[typing.Union[ResponseFormat, ResponseFormatParams]] = OMIT,
         seed: typing.Optional[int] = OMIT,
         stop: typing.Optional[typing.Sequence[str]] = OMIT,
-        stream_options: typing.Optional[StreamOptions] = OMIT,
-        debug: typing.Optional[ChatDebugOptions] = OMIT,
+        stream_options: typing.Optional[typing.Union[StreamOptions, StreamOptionsParams]] = OMIT,
+        debug: typing.Optional[typing.Union[ChatDebugOptions, ChatDebugOptionsParams]] = OMIT,
         temperature: typing.Optional[float] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        tools: typing.Optional[typing.Sequence[ChatTool]] = OMIT,
+        tools: typing.Optional[typing.Sequence[typing.Union[ChatTool, ChatToolParams]]] = OMIT,
         top_logprobs: typing.Optional[int] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         user: typing.Optional[str] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         session_id: typing.Optional[str] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[ChatCompletionStreamChunk]:
         """
@@ -556,13 +566,13 @@ class AsyncChatClient:
 
         Parameters
         ----------
-        audio : typing.Optional[AudioConfig]
+        audio : typing.Optional[AudioConfigParams]
             Настройки аудиовывода при modalities, включающем "audio"; маршрутизатор требует stream: true
 
         frequency_penalty : typing.Optional[float]
             Штраф за частоту токенов (-2.0 до 2.0)
 
-        image_config : typing.Optional[ImageConfig]
+        image_config : typing.Optional[ImageConfigParams]
             Настройки генерации изображений
 
         include_reasoning : typing.Optional[bool]
@@ -580,7 +590,7 @@ class AsyncChatClient:
         max_tokens : typing.Optional[int]
             Максимальное количество токенов для генерации
 
-        messages : typing.Optional[typing.Sequence[ChatMessage]]
+        messages : typing.Optional[typing.Sequence[ChatMessageParams]]
             Список сообщений в чате
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -604,16 +614,16 @@ class AsyncChatClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов (-2.0 до 2.0)
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
-        reasoning : typing.Optional[ReasoningConfig]
+        reasoning : typing.Optional[ReasoningConfigParams]
             Настройки reasoning режима
 
         reasoning_effort : typing.Optional[SendChatStreamRequestReasoningEffort]
             Уровень reasoning в формате OpenAI; альтернатива reasoning.effort. Маршрутизатор нормализует оба параметра.
 
-        response_format : typing.Optional[ResponseFormat]
+        response_format : typing.Optional[ResponseFormatParams]
             Формат ответа (JSON schema, grammar)
 
         seed : typing.Optional[int]
@@ -622,10 +632,10 @@ class AsyncChatClient:
         stop : typing.Optional[typing.Sequence[str]]
             Последовательности остановки генерации
 
-        stream_options : typing.Optional[StreamOptions]
+        stream_options : typing.Optional[StreamOptionsParams]
             Опции для streaming режима
 
-        debug : typing.Optional[ChatDebugOptions]
+        debug : typing.Optional[ChatDebugOptionsParams]
             Router debug options. Only honored for Chat Completions with stream=true.
 
         temperature : typing.Optional[float]
@@ -634,7 +644,7 @@ class AsyncChatClient:
         tool_choice : typing.Optional[typing.Any]
             Настройки выбора инструментов
 
-        tools : typing.Optional[typing.Sequence[ChatTool]]
+        tools : typing.Optional[typing.Sequence[ChatToolParams]]
             Список доступных инструментов (функций)
 
         top_logprobs : typing.Optional[int]
@@ -655,7 +665,7 @@ class AsyncChatClient:
         session_id : typing.Optional[str]
             Сквозной идентификатор сессии клиента (пробрасывается в маршрутизатор без преобразования)
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок
             и сдвигает её по мере роста диалога. Можно сочетать с точками в частях сообщений,
             всего не больше четырёх. У ключа с prompt_cache_enabled ставится сервером,
@@ -731,15 +741,15 @@ class AsyncChatClient:
     async def send(
         self,
         *,
-        audio: typing.Optional[AudioConfig] = OMIT,
+        audio: typing.Optional[typing.Union[AudioConfig, AudioConfigParams]] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
-        image_config: typing.Optional[ImageConfig] = OMIT,
+        image_config: typing.Optional[typing.Union[ImageConfig, ImageConfigParams]] = OMIT,
         include_reasoning: typing.Optional[bool] = OMIT,
         logit_bias: typing.Optional[typing.Dict[str, float]] = OMIT,
         logprobs: typing.Optional[bool] = OMIT,
         max_completion_tokens: typing.Optional[int] = OMIT,
         max_tokens: typing.Optional[int] = OMIT,
-        messages: typing.Optional[typing.Sequence[ChatMessage]] = OMIT,
+        messages: typing.Optional[typing.Sequence[typing.Union[ChatMessage, ChatMessageParams]]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         modalities: typing.Optional[typing.Sequence[str]] = OMIT,
         n: typing.Optional[int] = OMIT,
@@ -747,24 +757,24 @@ class AsyncChatClient:
         model: typing.Optional[str] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
-        reasoning: typing.Optional[ReasoningConfig] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ReasoningConfig, ReasoningConfigParams]] = OMIT,
         reasoning_effort: typing.Optional[SendChatRequestReasoningEffort] = OMIT,
-        response_format: typing.Optional[ResponseFormat] = OMIT,
+        response_format: typing.Optional[typing.Union[ResponseFormat, ResponseFormatParams]] = OMIT,
         seed: typing.Optional[int] = OMIT,
         stop: typing.Optional[typing.Sequence[str]] = OMIT,
-        stream_options: typing.Optional[StreamOptions] = OMIT,
-        debug: typing.Optional[ChatDebugOptions] = OMIT,
+        stream_options: typing.Optional[typing.Union[StreamOptions, StreamOptionsParams]] = OMIT,
+        debug: typing.Optional[typing.Union[ChatDebugOptions, ChatDebugOptionsParams]] = OMIT,
         temperature: typing.Optional[float] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        tools: typing.Optional[typing.Sequence[ChatTool]] = OMIT,
+        tools: typing.Optional[typing.Sequence[typing.Union[ChatTool, ChatToolParams]]] = OMIT,
         top_logprobs: typing.Optional[int] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         user: typing.Optional[str] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         session_id: typing.Optional[str] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ChatCompletionResponse:
         """
@@ -787,13 +797,13 @@ class AsyncChatClient:
 
         Parameters
         ----------
-        audio : typing.Optional[AudioConfig]
+        audio : typing.Optional[AudioConfigParams]
             Настройки аудиовывода при modalities, включающем "audio"; маршрутизатор требует stream: true
 
         frequency_penalty : typing.Optional[float]
             Штраф за частоту токенов (-2.0 до 2.0)
 
-        image_config : typing.Optional[ImageConfig]
+        image_config : typing.Optional[ImageConfigParams]
             Настройки генерации изображений
 
         include_reasoning : typing.Optional[bool]
@@ -811,7 +821,7 @@ class AsyncChatClient:
         max_tokens : typing.Optional[int]
             Максимальное количество токенов для генерации
 
-        messages : typing.Optional[typing.Sequence[ChatMessage]]
+        messages : typing.Optional[typing.Sequence[ChatMessageParams]]
             Список сообщений в чате
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -835,16 +845,16 @@ class AsyncChatClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов (-2.0 до 2.0)
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
-        reasoning : typing.Optional[ReasoningConfig]
+        reasoning : typing.Optional[ReasoningConfigParams]
             Настройки reasoning режима
 
         reasoning_effort : typing.Optional[SendChatRequestReasoningEffort]
             Уровень reasoning в формате OpenAI; альтернатива reasoning.effort. Маршрутизатор нормализует оба параметра.
 
-        response_format : typing.Optional[ResponseFormat]
+        response_format : typing.Optional[ResponseFormatParams]
             Формат ответа (JSON schema, grammar)
 
         seed : typing.Optional[int]
@@ -853,10 +863,10 @@ class AsyncChatClient:
         stop : typing.Optional[typing.Sequence[str]]
             Последовательности остановки генерации
 
-        stream_options : typing.Optional[StreamOptions]
+        stream_options : typing.Optional[StreamOptionsParams]
             Опции для streaming режима
 
-        debug : typing.Optional[ChatDebugOptions]
+        debug : typing.Optional[ChatDebugOptionsParams]
             Router debug options. Only honored for Chat Completions with stream=true.
 
         temperature : typing.Optional[float]
@@ -865,7 +875,7 @@ class AsyncChatClient:
         tool_choice : typing.Optional[typing.Any]
             Настройки выбора инструментов
 
-        tools : typing.Optional[typing.Sequence[ChatTool]]
+        tools : typing.Optional[typing.Sequence[ChatToolParams]]
             Список доступных инструментов (функций)
 
         top_logprobs : typing.Optional[int]
@@ -886,7 +896,7 @@ class AsyncChatClient:
         session_id : typing.Optional[str]
             Сквозной идентификатор сессии клиента (пробрасывается в маршрутизатор без преобразования)
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок
             и сдвигает её по мере роста диалога. Можно сочетать с точками в частях сообщений,
             всего не больше четырёх. У ключа с prompt_cache_enabled ставится сервером,

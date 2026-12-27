@@ -11,8 +11,9 @@ from ..core.parse_error import ParsingError
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
 from ..core.unchecked_base_model import construct_type
-from ..types.embeddings_models_list_response import EmbeddingsModelsListResponse
+from ..requests.embeddings_provider_preferences import EmbeddingsProviderPreferencesParams
 from ..types.embeddings_provider_preferences import EmbeddingsProviderPreferences
+from ..types.embeddings_models_list_response import EmbeddingsModelsListResponse
 from ..types.embeddings_response import EmbeddingsResponse
 from pydantic import ValidationError
 
@@ -33,7 +34,7 @@ class RawEmbeddingsClient:
         user: typing.Optional[str] = OMIT,
         dimensions: typing.Optional[int] = OMIT,
         input_type: typing.Optional[str] = OMIT,
-        provider: typing.Optional[EmbeddingsProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[EmbeddingsProviderPreferences, EmbeddingsProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[EmbeddingsResponse]:
         """
@@ -69,7 +70,7 @@ class RawEmbeddingsClient:
         input_type : typing.Optional[str]
             Тип входных данных (search_query, search_document, classification, clustering)
 
-        provider : typing.Optional[EmbeddingsProviderPreferences]
+        provider : typing.Optional[EmbeddingsProviderPreferencesParams]
             Настройки выбора провайдера
 
         request_options : typing.Optional[RequestOptions]
@@ -91,7 +92,7 @@ class RawEmbeddingsClient:
                 "dimensions": dimensions,
                 "input_type": input_type,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=EmbeddingsProviderPreferences, direction="write"
+                    object_=provider, annotation=EmbeddingsProviderPreferencesParams, direction="write"
                 ),
             },
             headers={
@@ -211,7 +212,7 @@ class AsyncRawEmbeddingsClient:
         user: typing.Optional[str] = OMIT,
         dimensions: typing.Optional[int] = OMIT,
         input_type: typing.Optional[str] = OMIT,
-        provider: typing.Optional[EmbeddingsProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[EmbeddingsProviderPreferences, EmbeddingsProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[EmbeddingsResponse]:
         """
@@ -247,7 +248,7 @@ class AsyncRawEmbeddingsClient:
         input_type : typing.Optional[str]
             Тип входных данных (search_query, search_document, classification, clustering)
 
-        provider : typing.Optional[EmbeddingsProviderPreferences]
+        provider : typing.Optional[EmbeddingsProviderPreferencesParams]
             Настройки выбора провайдера
 
         request_options : typing.Optional[RequestOptions]
@@ -269,7 +270,7 @@ class AsyncRawEmbeddingsClient:
                 "dimensions": dimensions,
                 "input_type": input_type,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=EmbeddingsProviderPreferences, direction="write"
+                    object_=provider, annotation=EmbeddingsProviderPreferencesParams, direction="write"
                 ),
             },
             headers={

@@ -12,11 +12,21 @@ if typing.TYPE_CHECKING:
         SendResponsesStreamRequestStop,
         SendResponsesStreamRequestTruncation,
     )
+    from .requests import (
+        SendResponsesRequestStopParams,
+        SendResponsesRequestTruncationParams,
+        SendResponsesStreamRequestStopParams,
+        SendResponsesStreamRequestTruncationParams,
+    )
 _dynamic_imports: typing.Dict[str, str] = {
     "SendResponsesRequestStop": ".types",
+    "SendResponsesRequestStopParams": ".requests",
     "SendResponsesRequestTruncation": ".types",
+    "SendResponsesRequestTruncationParams": ".requests",
     "SendResponsesStreamRequestStop": ".types",
+    "SendResponsesStreamRequestStopParams": ".requests",
     "SendResponsesStreamRequestTruncation": ".types",
+    "SendResponsesStreamRequestTruncationParams": ".requests",
 }
 
 
@@ -43,7 +53,11 @@ def __dir__():
 
 __all__ = [
     "SendResponsesRequestStop",
+    "SendResponsesRequestStopParams",
     "SendResponsesRequestTruncation",
+    "SendResponsesRequestTruncationParams",
     "SendResponsesStreamRequestStop",
+    "SendResponsesStreamRequestStopParams",
     "SendResponsesStreamRequestTruncation",
+    "SendResponsesStreamRequestTruncationParams",
 ]

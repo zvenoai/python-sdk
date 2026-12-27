@@ -19,16 +19,24 @@ from ..errors.bad_request_error import BadRequestError
 from ..errors.content_too_large_error import ContentTooLargeError
 from ..errors.forbidden_error import ForbiddenError
 from ..errors.service_unavailable_error import ServiceUnavailableError
+from ..requests.anthropic_cache_control import AnthropicCacheControlParams
 from ..types.anthropic_cache_control import AnthropicCacheControl
+from ..requests.anthropic_fallback import AnthropicFallbackParams
 from ..types.anthropic_fallback import AnthropicFallback
+from ..requests.anthropic_message import AnthropicMessageParams
 from ..types.anthropic_message import AnthropicMessage
+from ..requests.anthropic_request_metadata import AnthropicRequestMetadataParams
+from ..types.anthropic_request_metadata import AnthropicRequestMetadata
+from ..requests.anthropic_thinking_config import AnthropicThinkingConfigParams
+from ..types.anthropic_thinking_config import AnthropicThinkingConfig
+from ..requests.anthropic_tool import AnthropicToolParams
+from ..types.anthropic_tool import AnthropicTool
+from ..requests.anthropic_tool_choice import AnthropicToolChoiceParams
+from ..types.anthropic_tool_choice import AnthropicToolChoice
+from ..requests.provider_preferences import ProviderPreferencesParams
+from ..types.provider_preferences import ProviderPreferences
 from ..types.anthropic_messages_response import AnthropicMessagesResponse
 from ..types.anthropic_messages_stream_event import AnthropicMessagesStreamEvent
-from ..types.anthropic_request_metadata import AnthropicRequestMetadata
-from ..types.anthropic_thinking_config import AnthropicThinkingConfig
-from ..types.anthropic_tool import AnthropicTool
-from ..types.anthropic_tool_choice import AnthropicToolChoice
-from ..types.provider_preferences import ProviderPreferences
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -44,21 +52,21 @@ class RawMessagesClient:
         self,
         *,
         model: str,
-        messages: typing.Sequence[AnthropicMessage],
+        messages: typing.Sequence[typing.Union[AnthropicMessage, AnthropicMessageParams]],
         max_tokens: int,
         system: typing.Optional[typing.Any] = OMIT,
         temperature: typing.Optional[float] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         top_k: typing.Optional[int] = OMIT,
         stop_sequences: typing.Optional[typing.Sequence[str]] = OMIT,
-        tools: typing.Optional[typing.Sequence[AnthropicTool]] = OMIT,
-        tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
-        metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
-        thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        tools: typing.Optional[typing.Sequence[typing.Union[AnthropicTool, AnthropicToolParams]]] = OMIT,
+        tool_choice: typing.Optional[typing.Union[AnthropicToolChoice, AnthropicToolChoiceParams]] = OMIT,
+        metadata: typing.Optional[typing.Union[AnthropicRequestMetadata, AnthropicRequestMetadataParams]] = OMIT,
+        thinking: typing.Optional[typing.Union[AnthropicThinkingConfig, AnthropicThinkingConfigParams]] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
-        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[typing.Union[AnthropicFallback, AnthropicFallbackParams]]] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[HttpResponse[typing.Iterator[AnthropicMessagesStreamEvent]]]:
@@ -95,7 +103,7 @@ class RawMessagesClient:
         model : str
             ID модели (например, "anthropic/claude-sonnet-4-20250514"). Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»; явный provider.sort в теле запроса имеет приоритет.
 
-        messages : typing.Sequence[AnthropicMessage]
+        messages : typing.Sequence[AnthropicMessageParams]
             Список сообщений
 
         max_tokens : int
@@ -116,26 +124,26 @@ class RawMessagesClient:
         stop_sequences : typing.Optional[typing.Sequence[str]]
             Последовательности остановки
 
-        tools : typing.Optional[typing.Sequence[AnthropicTool]]
+        tools : typing.Optional[typing.Sequence[AnthropicToolParams]]
             Инструменты
 
-        tool_choice : typing.Optional[AnthropicToolChoice]
+        tool_choice : typing.Optional[AnthropicToolChoiceParams]
             Настройки выбора инструмента
 
-        metadata : typing.Optional[AnthropicRequestMetadata]
+        metadata : typing.Optional[AnthropicRequestMetadataParams]
             Метаданные запроса
 
-        thinking : typing.Optional[AnthropicThinkingConfig]
+        thinking : typing.Optional[AnthropicThinkingConfigParams]
             Настройки extended thinking
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
 
         models : typing.Optional[typing.Sequence[str]]
             Запасные модели по порядку. Вместе с fallbacks не больше трёх
 
-        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallbackParams]]
             Запасные модели в формате Anthropic. Вместе с models не больше трёх
 
         plugins : typing.Optional[typing.Any]
@@ -155,7 +163,7 @@ class RawMessagesClient:
             json={
                 "model": model,
                 "messages": convert_and_respect_annotation_metadata(
-                    object_=messages, annotation=typing.Sequence[AnthropicMessage], direction="write"
+                    object_=messages, annotation=typing.Sequence[AnthropicMessageParams], direction="write"
                 ),
                 "max_tokens": max_tokens,
                 "system": system,
@@ -164,26 +172,26 @@ class RawMessagesClient:
                 "top_k": top_k,
                 "stop_sequences": stop_sequences,
                 "tools": convert_and_respect_annotation_metadata(
-                    object_=tools, annotation=typing.Sequence[AnthropicTool], direction="write"
+                    object_=tools, annotation=typing.Sequence[AnthropicToolParams], direction="write"
                 ),
                 "tool_choice": convert_and_respect_annotation_metadata(
-                    object_=tool_choice, annotation=AnthropicToolChoice, direction="write"
+                    object_=tool_choice, annotation=AnthropicToolChoiceParams, direction="write"
                 ),
                 "metadata": convert_and_respect_annotation_metadata(
-                    object_=metadata, annotation=AnthropicRequestMetadata, direction="write"
+                    object_=metadata, annotation=AnthropicRequestMetadataParams, direction="write"
                 ),
                 "thinking": convert_and_respect_annotation_metadata(
-                    object_=thinking, annotation=AnthropicThinkingConfig, direction="write"
+                    object_=thinking, annotation=AnthropicThinkingConfigParams, direction="write"
                 ),
                 "cache_control": convert_and_respect_annotation_metadata(
-                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                    object_=cache_control, annotation=AnthropicCacheControlParams, direction="write"
                 ),
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "models": models,
                 "fallbacks": convert_and_respect_annotation_metadata(
-                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallback], direction="write"
+                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallbackParams], direction="write"
                 ),
                 "plugins": plugins,
                 "stream": True,
@@ -293,21 +301,21 @@ class RawMessagesClient:
         self,
         *,
         model: str,
-        messages: typing.Sequence[AnthropicMessage],
+        messages: typing.Sequence[typing.Union[AnthropicMessage, AnthropicMessageParams]],
         max_tokens: int,
         system: typing.Optional[typing.Any] = OMIT,
         temperature: typing.Optional[float] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         top_k: typing.Optional[int] = OMIT,
         stop_sequences: typing.Optional[typing.Sequence[str]] = OMIT,
-        tools: typing.Optional[typing.Sequence[AnthropicTool]] = OMIT,
-        tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
-        metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
-        thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        tools: typing.Optional[typing.Sequence[typing.Union[AnthropicTool, AnthropicToolParams]]] = OMIT,
+        tool_choice: typing.Optional[typing.Union[AnthropicToolChoice, AnthropicToolChoiceParams]] = OMIT,
+        metadata: typing.Optional[typing.Union[AnthropicRequestMetadata, AnthropicRequestMetadataParams]] = OMIT,
+        thinking: typing.Optional[typing.Union[AnthropicThinkingConfig, AnthropicThinkingConfigParams]] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
-        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[typing.Union[AnthropicFallback, AnthropicFallbackParams]]] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[AnthropicMessagesResponse]:
@@ -344,7 +352,7 @@ class RawMessagesClient:
         model : str
             ID модели (например, "anthropic/claude-sonnet-4-20250514"). Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»; явный provider.sort в теле запроса имеет приоритет.
 
-        messages : typing.Sequence[AnthropicMessage]
+        messages : typing.Sequence[AnthropicMessageParams]
             Список сообщений
 
         max_tokens : int
@@ -365,26 +373,26 @@ class RawMessagesClient:
         stop_sequences : typing.Optional[typing.Sequence[str]]
             Последовательности остановки
 
-        tools : typing.Optional[typing.Sequence[AnthropicTool]]
+        tools : typing.Optional[typing.Sequence[AnthropicToolParams]]
             Инструменты
 
-        tool_choice : typing.Optional[AnthropicToolChoice]
+        tool_choice : typing.Optional[AnthropicToolChoiceParams]
             Настройки выбора инструмента
 
-        metadata : typing.Optional[AnthropicRequestMetadata]
+        metadata : typing.Optional[AnthropicRequestMetadataParams]
             Метаданные запроса
 
-        thinking : typing.Optional[AnthropicThinkingConfig]
+        thinking : typing.Optional[AnthropicThinkingConfigParams]
             Настройки extended thinking
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
 
         models : typing.Optional[typing.Sequence[str]]
             Запасные модели по порядку. Вместе с fallbacks не больше трёх
 
-        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallbackParams]]
             Запасные модели в формате Anthropic. Вместе с models не больше трёх
 
         plugins : typing.Optional[typing.Any]
@@ -404,7 +412,7 @@ class RawMessagesClient:
             json={
                 "model": model,
                 "messages": convert_and_respect_annotation_metadata(
-                    object_=messages, annotation=typing.Sequence[AnthropicMessage], direction="write"
+                    object_=messages, annotation=typing.Sequence[AnthropicMessageParams], direction="write"
                 ),
                 "max_tokens": max_tokens,
                 "system": system,
@@ -413,26 +421,26 @@ class RawMessagesClient:
                 "top_k": top_k,
                 "stop_sequences": stop_sequences,
                 "tools": convert_and_respect_annotation_metadata(
-                    object_=tools, annotation=typing.Sequence[AnthropicTool], direction="write"
+                    object_=tools, annotation=typing.Sequence[AnthropicToolParams], direction="write"
                 ),
                 "tool_choice": convert_and_respect_annotation_metadata(
-                    object_=tool_choice, annotation=AnthropicToolChoice, direction="write"
+                    object_=tool_choice, annotation=AnthropicToolChoiceParams, direction="write"
                 ),
                 "metadata": convert_and_respect_annotation_metadata(
-                    object_=metadata, annotation=AnthropicRequestMetadata, direction="write"
+                    object_=metadata, annotation=AnthropicRequestMetadataParams, direction="write"
                 ),
                 "thinking": convert_and_respect_annotation_metadata(
-                    object_=thinking, annotation=AnthropicThinkingConfig, direction="write"
+                    object_=thinking, annotation=AnthropicThinkingConfigParams, direction="write"
                 ),
                 "cache_control": convert_and_respect_annotation_metadata(
-                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                    object_=cache_control, annotation=AnthropicCacheControlParams, direction="write"
                 ),
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "models": models,
                 "fallbacks": convert_and_respect_annotation_metadata(
-                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallback], direction="write"
+                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallbackParams], direction="write"
                 ),
                 "plugins": plugins,
                 "stream": False,
@@ -517,21 +525,21 @@ class AsyncRawMessagesClient:
         self,
         *,
         model: str,
-        messages: typing.Sequence[AnthropicMessage],
+        messages: typing.Sequence[typing.Union[AnthropicMessage, AnthropicMessageParams]],
         max_tokens: int,
         system: typing.Optional[typing.Any] = OMIT,
         temperature: typing.Optional[float] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         top_k: typing.Optional[int] = OMIT,
         stop_sequences: typing.Optional[typing.Sequence[str]] = OMIT,
-        tools: typing.Optional[typing.Sequence[AnthropicTool]] = OMIT,
-        tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
-        metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
-        thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        tools: typing.Optional[typing.Sequence[typing.Union[AnthropicTool, AnthropicToolParams]]] = OMIT,
+        tool_choice: typing.Optional[typing.Union[AnthropicToolChoice, AnthropicToolChoiceParams]] = OMIT,
+        metadata: typing.Optional[typing.Union[AnthropicRequestMetadata, AnthropicRequestMetadataParams]] = OMIT,
+        thinking: typing.Optional[typing.Union[AnthropicThinkingConfig, AnthropicThinkingConfigParams]] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
-        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[typing.Union[AnthropicFallback, AnthropicFallbackParams]]] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[AnthropicMessagesStreamEvent]]]:
@@ -568,7 +576,7 @@ class AsyncRawMessagesClient:
         model : str
             ID модели (например, "anthropic/claude-sonnet-4-20250514"). Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»; явный provider.sort в теле запроса имеет приоритет.
 
-        messages : typing.Sequence[AnthropicMessage]
+        messages : typing.Sequence[AnthropicMessageParams]
             Список сообщений
 
         max_tokens : int
@@ -589,26 +597,26 @@ class AsyncRawMessagesClient:
         stop_sequences : typing.Optional[typing.Sequence[str]]
             Последовательности остановки
 
-        tools : typing.Optional[typing.Sequence[AnthropicTool]]
+        tools : typing.Optional[typing.Sequence[AnthropicToolParams]]
             Инструменты
 
-        tool_choice : typing.Optional[AnthropicToolChoice]
+        tool_choice : typing.Optional[AnthropicToolChoiceParams]
             Настройки выбора инструмента
 
-        metadata : typing.Optional[AnthropicRequestMetadata]
+        metadata : typing.Optional[AnthropicRequestMetadataParams]
             Метаданные запроса
 
-        thinking : typing.Optional[AnthropicThinkingConfig]
+        thinking : typing.Optional[AnthropicThinkingConfigParams]
             Настройки extended thinking
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
 
         models : typing.Optional[typing.Sequence[str]]
             Запасные модели по порядку. Вместе с fallbacks не больше трёх
 
-        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallbackParams]]
             Запасные модели в формате Anthropic. Вместе с models не больше трёх
 
         plugins : typing.Optional[typing.Any]
@@ -628,7 +636,7 @@ class AsyncRawMessagesClient:
             json={
                 "model": model,
                 "messages": convert_and_respect_annotation_metadata(
-                    object_=messages, annotation=typing.Sequence[AnthropicMessage], direction="write"
+                    object_=messages, annotation=typing.Sequence[AnthropicMessageParams], direction="write"
                 ),
                 "max_tokens": max_tokens,
                 "system": system,
@@ -637,26 +645,26 @@ class AsyncRawMessagesClient:
                 "top_k": top_k,
                 "stop_sequences": stop_sequences,
                 "tools": convert_and_respect_annotation_metadata(
-                    object_=tools, annotation=typing.Sequence[AnthropicTool], direction="write"
+                    object_=tools, annotation=typing.Sequence[AnthropicToolParams], direction="write"
                 ),
                 "tool_choice": convert_and_respect_annotation_metadata(
-                    object_=tool_choice, annotation=AnthropicToolChoice, direction="write"
+                    object_=tool_choice, annotation=AnthropicToolChoiceParams, direction="write"
                 ),
                 "metadata": convert_and_respect_annotation_metadata(
-                    object_=metadata, annotation=AnthropicRequestMetadata, direction="write"
+                    object_=metadata, annotation=AnthropicRequestMetadataParams, direction="write"
                 ),
                 "thinking": convert_and_respect_annotation_metadata(
-                    object_=thinking, annotation=AnthropicThinkingConfig, direction="write"
+                    object_=thinking, annotation=AnthropicThinkingConfigParams, direction="write"
                 ),
                 "cache_control": convert_and_respect_annotation_metadata(
-                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                    object_=cache_control, annotation=AnthropicCacheControlParams, direction="write"
                 ),
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "models": models,
                 "fallbacks": convert_and_respect_annotation_metadata(
-                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallback], direction="write"
+                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallbackParams], direction="write"
                 ),
                 "plugins": plugins,
                 "stream": True,
@@ -766,21 +774,21 @@ class AsyncRawMessagesClient:
         self,
         *,
         model: str,
-        messages: typing.Sequence[AnthropicMessage],
+        messages: typing.Sequence[typing.Union[AnthropicMessage, AnthropicMessageParams]],
         max_tokens: int,
         system: typing.Optional[typing.Any] = OMIT,
         temperature: typing.Optional[float] = OMIT,
         top_p: typing.Optional[float] = OMIT,
         top_k: typing.Optional[int] = OMIT,
         stop_sequences: typing.Optional[typing.Sequence[str]] = OMIT,
-        tools: typing.Optional[typing.Sequence[AnthropicTool]] = OMIT,
-        tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
-        metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
-        thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        tools: typing.Optional[typing.Sequence[typing.Union[AnthropicTool, AnthropicToolParams]]] = OMIT,
+        tool_choice: typing.Optional[typing.Union[AnthropicToolChoice, AnthropicToolChoiceParams]] = OMIT,
+        metadata: typing.Optional[typing.Union[AnthropicRequestMetadata, AnthropicRequestMetadataParams]] = OMIT,
+        thinking: typing.Optional[typing.Union[AnthropicThinkingConfig, AnthropicThinkingConfigParams]] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
-        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[typing.Union[AnthropicFallback, AnthropicFallbackParams]]] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[AnthropicMessagesResponse]:
@@ -817,7 +825,7 @@ class AsyncRawMessagesClient:
         model : str
             ID модели (например, "anthropic/claude-sonnet-4-20250514"). Суффиксы :floor/:nitro задают provider.sort «price»/«throughput»; явный provider.sort в теле запроса имеет приоритет.
 
-        messages : typing.Sequence[AnthropicMessage]
+        messages : typing.Sequence[AnthropicMessageParams]
             Список сообщений
 
         max_tokens : int
@@ -838,26 +846,26 @@ class AsyncRawMessagesClient:
         stop_sequences : typing.Optional[typing.Sequence[str]]
             Последовательности остановки
 
-        tools : typing.Optional[typing.Sequence[AnthropicTool]]
+        tools : typing.Optional[typing.Sequence[AnthropicToolParams]]
             Инструменты
 
-        tool_choice : typing.Optional[AnthropicToolChoice]
+        tool_choice : typing.Optional[AnthropicToolChoiceParams]
             Настройки выбора инструмента
 
-        metadata : typing.Optional[AnthropicRequestMetadata]
+        metadata : typing.Optional[AnthropicRequestMetadataParams]
             Метаданные запроса
 
-        thinking : typing.Optional[AnthropicThinkingConfig]
+        thinking : typing.Optional[AnthropicThinkingConfigParams]
             Настройки extended thinking
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
 
         models : typing.Optional[typing.Sequence[str]]
             Запасные модели по порядку. Вместе с fallbacks не больше трёх
 
-        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallbackParams]]
             Запасные модели в формате Anthropic. Вместе с models не больше трёх
 
         plugins : typing.Optional[typing.Any]
@@ -877,7 +885,7 @@ class AsyncRawMessagesClient:
             json={
                 "model": model,
                 "messages": convert_and_respect_annotation_metadata(
-                    object_=messages, annotation=typing.Sequence[AnthropicMessage], direction="write"
+                    object_=messages, annotation=typing.Sequence[AnthropicMessageParams], direction="write"
                 ),
                 "max_tokens": max_tokens,
                 "system": system,
@@ -886,26 +894,26 @@ class AsyncRawMessagesClient:
                 "top_k": top_k,
                 "stop_sequences": stop_sequences,
                 "tools": convert_and_respect_annotation_metadata(
-                    object_=tools, annotation=typing.Sequence[AnthropicTool], direction="write"
+                    object_=tools, annotation=typing.Sequence[AnthropicToolParams], direction="write"
                 ),
                 "tool_choice": convert_and_respect_annotation_metadata(
-                    object_=tool_choice, annotation=AnthropicToolChoice, direction="write"
+                    object_=tool_choice, annotation=AnthropicToolChoiceParams, direction="write"
                 ),
                 "metadata": convert_and_respect_annotation_metadata(
-                    object_=metadata, annotation=AnthropicRequestMetadata, direction="write"
+                    object_=metadata, annotation=AnthropicRequestMetadataParams, direction="write"
                 ),
                 "thinking": convert_and_respect_annotation_metadata(
-                    object_=thinking, annotation=AnthropicThinkingConfig, direction="write"
+                    object_=thinking, annotation=AnthropicThinkingConfigParams, direction="write"
                 ),
                 "cache_control": convert_and_respect_annotation_metadata(
-                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                    object_=cache_control, annotation=AnthropicCacheControlParams, direction="write"
                 ),
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "models": models,
                 "fallbacks": convert_and_respect_annotation_metadata(
-                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallback], direction="write"
+                    object_=fallbacks, annotation=typing.Sequence[AnthropicFallbackParams], direction="write"
                 ),
                 "plugins": plugins,
                 "stream": False,

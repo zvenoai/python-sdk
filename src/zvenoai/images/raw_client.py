@@ -24,15 +24,21 @@ from ..errors.payment_required_error import PaymentRequiredError
 from ..errors.service_unavailable_error import ServiceUnavailableError
 from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
-from ..types.error_response import ErrorResponse
+from ..requests.image_background import ImageBackgroundParams
 from ..types.image_background import ImageBackground
+from ..requests.image_input_reference import ImageInputReferenceParams
+from ..types.image_input_reference import ImageInputReference
+from ..requests.image_moderation import ImageModerationParams
+from ..types.image_moderation import ImageModeration
+from ..requests.image_output_format import ImageOutputFormatParams
+from ..types.image_output_format import ImageOutputFormat
+from ..requests.image_quality import ImageQualityParams
+from ..types.image_quality import ImageQuality
+from ..requests.provider_preferences import ProviderPreferencesParams
+from ..types.provider_preferences import ProviderPreferences
+from ..types.error_response import ErrorResponse
 from ..types.image_generation_response import ImageGenerationResponse
 from ..types.image_generation_stream_event import ImageGenerationStreamEvent
-from ..types.image_input_reference import ImageInputReference
-from ..types.image_moderation import ImageModeration
-from ..types.image_output_format import ImageOutputFormat
-from ..types.image_quality import ImageQuality
-from ..types.provider_preferences import ProviderPreferences
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -54,13 +60,13 @@ class RawImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[HttpResponse[typing.Iterator[ImageGenerationStreamEvent]]]:
         """
@@ -95,25 +101,25 @@ class RawImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -136,23 +142,23 @@ class RawImagesClient:
                 "aspect_ratio": aspect_ratio,
                 "resolution": resolution,
                 "quality": convert_and_respect_annotation_metadata(
-                    object_=quality, annotation=ImageQuality, direction="write"
+                    object_=quality, annotation=ImageQualityParams, direction="write"
                 ),
                 "background": convert_and_respect_annotation_metadata(
-                    object_=background, annotation=ImageBackground, direction="write"
+                    object_=background, annotation=ImageBackgroundParams, direction="write"
                 ),
                 "output_format": convert_and_respect_annotation_metadata(
-                    object_=output_format, annotation=ImageOutputFormat, direction="write"
+                    object_=output_format, annotation=ImageOutputFormatParams, direction="write"
                 ),
                 "output_compression": output_compression,
                 "moderation": convert_and_respect_annotation_metadata(
-                    object_=moderation, annotation=ImageModeration, direction="write"
+                    object_=moderation, annotation=ImageModerationParams, direction="write"
                 ),
                 "input_references": convert_and_respect_annotation_metadata(
-                    object_=input_references, annotation=typing.Sequence[ImageInputReference], direction="write"
+                    object_=input_references, annotation=typing.Sequence[ImageInputReferenceParams], direction="write"
                 ),
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "stream": True,
             },
@@ -322,13 +328,13 @@ class RawImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ImageGenerationResponse]:
         """
@@ -363,25 +369,25 @@ class RawImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -404,23 +410,23 @@ class RawImagesClient:
                 "aspect_ratio": aspect_ratio,
                 "resolution": resolution,
                 "quality": convert_and_respect_annotation_metadata(
-                    object_=quality, annotation=ImageQuality, direction="write"
+                    object_=quality, annotation=ImageQualityParams, direction="write"
                 ),
                 "background": convert_and_respect_annotation_metadata(
-                    object_=background, annotation=ImageBackground, direction="write"
+                    object_=background, annotation=ImageBackgroundParams, direction="write"
                 ),
                 "output_format": convert_and_respect_annotation_metadata(
-                    object_=output_format, annotation=ImageOutputFormat, direction="write"
+                    object_=output_format, annotation=ImageOutputFormatParams, direction="write"
                 ),
                 "output_compression": output_compression,
                 "moderation": convert_and_respect_annotation_metadata(
-                    object_=moderation, annotation=ImageModeration, direction="write"
+                    object_=moderation, annotation=ImageModerationParams, direction="write"
                 ),
                 "input_references": convert_and_respect_annotation_metadata(
-                    object_=input_references, annotation=typing.Sequence[ImageInputReference], direction="write"
+                    object_=input_references, annotation=typing.Sequence[ImageInputReferenceParams], direction="write"
                 ),
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "stream": False,
             },
@@ -559,14 +565,14 @@ class RawImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
         stream: typing.Optional[bool] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ImageGenerationResponse]:
         """
@@ -603,28 +609,28 @@ class RawImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
         stream : typing.Optional[bool]
             true → SSE stream image_generation.* events.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -647,24 +653,24 @@ class RawImagesClient:
                 "aspect_ratio": aspect_ratio,
                 "resolution": resolution,
                 "quality": convert_and_respect_annotation_metadata(
-                    object_=quality, annotation=ImageQuality, direction="write"
+                    object_=quality, annotation=ImageQualityParams, direction="write"
                 ),
                 "background": convert_and_respect_annotation_metadata(
-                    object_=background, annotation=ImageBackground, direction="write"
+                    object_=background, annotation=ImageBackgroundParams, direction="write"
                 ),
                 "output_format": convert_and_respect_annotation_metadata(
-                    object_=output_format, annotation=ImageOutputFormat, direction="write"
+                    object_=output_format, annotation=ImageOutputFormatParams, direction="write"
                 ),
                 "output_compression": output_compression,
                 "moderation": convert_and_respect_annotation_metadata(
-                    object_=moderation, annotation=ImageModeration, direction="write"
+                    object_=moderation, annotation=ImageModerationParams, direction="write"
                 ),
                 "input_references": convert_and_respect_annotation_metadata(
-                    object_=input_references, annotation=typing.Sequence[ImageInputReference], direction="write"
+                    object_=input_references, annotation=typing.Sequence[ImageInputReferenceParams], direction="write"
                 ),
                 "stream": stream,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
             },
             headers={
@@ -808,13 +814,13 @@ class AsyncRawImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[ImageGenerationStreamEvent]]]:
         """
@@ -849,25 +855,25 @@ class AsyncRawImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -890,23 +896,23 @@ class AsyncRawImagesClient:
                 "aspect_ratio": aspect_ratio,
                 "resolution": resolution,
                 "quality": convert_and_respect_annotation_metadata(
-                    object_=quality, annotation=ImageQuality, direction="write"
+                    object_=quality, annotation=ImageQualityParams, direction="write"
                 ),
                 "background": convert_and_respect_annotation_metadata(
-                    object_=background, annotation=ImageBackground, direction="write"
+                    object_=background, annotation=ImageBackgroundParams, direction="write"
                 ),
                 "output_format": convert_and_respect_annotation_metadata(
-                    object_=output_format, annotation=ImageOutputFormat, direction="write"
+                    object_=output_format, annotation=ImageOutputFormatParams, direction="write"
                 ),
                 "output_compression": output_compression,
                 "moderation": convert_and_respect_annotation_metadata(
-                    object_=moderation, annotation=ImageModeration, direction="write"
+                    object_=moderation, annotation=ImageModerationParams, direction="write"
                 ),
                 "input_references": convert_and_respect_annotation_metadata(
-                    object_=input_references, annotation=typing.Sequence[ImageInputReference], direction="write"
+                    object_=input_references, annotation=typing.Sequence[ImageInputReferenceParams], direction="write"
                 ),
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "stream": True,
             },
@@ -1076,13 +1082,13 @@ class AsyncRawImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ImageGenerationResponse]:
         """
@@ -1117,25 +1123,25 @@ class AsyncRawImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -1158,23 +1164,23 @@ class AsyncRawImagesClient:
                 "aspect_ratio": aspect_ratio,
                 "resolution": resolution,
                 "quality": convert_and_respect_annotation_metadata(
-                    object_=quality, annotation=ImageQuality, direction="write"
+                    object_=quality, annotation=ImageQualityParams, direction="write"
                 ),
                 "background": convert_and_respect_annotation_metadata(
-                    object_=background, annotation=ImageBackground, direction="write"
+                    object_=background, annotation=ImageBackgroundParams, direction="write"
                 ),
                 "output_format": convert_and_respect_annotation_metadata(
-                    object_=output_format, annotation=ImageOutputFormat, direction="write"
+                    object_=output_format, annotation=ImageOutputFormatParams, direction="write"
                 ),
                 "output_compression": output_compression,
                 "moderation": convert_and_respect_annotation_metadata(
-                    object_=moderation, annotation=ImageModeration, direction="write"
+                    object_=moderation, annotation=ImageModerationParams, direction="write"
                 ),
                 "input_references": convert_and_respect_annotation_metadata(
-                    object_=input_references, annotation=typing.Sequence[ImageInputReference], direction="write"
+                    object_=input_references, annotation=typing.Sequence[ImageInputReferenceParams], direction="write"
                 ),
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "stream": False,
             },
@@ -1313,14 +1319,14 @@ class AsyncRawImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
         stream: typing.Optional[bool] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ImageGenerationResponse]:
         """
@@ -1357,28 +1363,28 @@ class AsyncRawImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
         stream : typing.Optional[bool]
             true → SSE stream image_generation.* events.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -1401,24 +1407,24 @@ class AsyncRawImagesClient:
                 "aspect_ratio": aspect_ratio,
                 "resolution": resolution,
                 "quality": convert_and_respect_annotation_metadata(
-                    object_=quality, annotation=ImageQuality, direction="write"
+                    object_=quality, annotation=ImageQualityParams, direction="write"
                 ),
                 "background": convert_and_respect_annotation_metadata(
-                    object_=background, annotation=ImageBackground, direction="write"
+                    object_=background, annotation=ImageBackgroundParams, direction="write"
                 ),
                 "output_format": convert_and_respect_annotation_metadata(
-                    object_=output_format, annotation=ImageOutputFormat, direction="write"
+                    object_=output_format, annotation=ImageOutputFormatParams, direction="write"
                 ),
                 "output_compression": output_compression,
                 "moderation": convert_and_respect_annotation_metadata(
-                    object_=moderation, annotation=ImageModeration, direction="write"
+                    object_=moderation, annotation=ImageModerationParams, direction="write"
                 ),
                 "input_references": convert_and_respect_annotation_metadata(
-                    object_=input_references, annotation=typing.Sequence[ImageInputReference], direction="write"
+                    object_=input_references, annotation=typing.Sequence[ImageInputReferenceParams], direction="write"
                 ),
                 "stream": stream,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
             },
             headers={

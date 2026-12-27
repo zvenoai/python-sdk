@@ -137,7 +137,7 @@ class ZvenoAI:
         self._videos: typing.Optional[VideosClient] = None
 
     @property
-    def activity(self):
+    def activity(self) -> "ActivityClient":
         if self._activity is None:
             from .activity.client import ActivityClient  # noqa: E402
 
@@ -145,7 +145,7 @@ class ZvenoAI:
         return self._activity
 
     @property
-    def audio(self):
+    def audio(self) -> "AudioClient":
         if self._audio is None:
             from .audio.client import AudioClient  # noqa: E402
 
@@ -153,7 +153,7 @@ class ZvenoAI:
         return self._audio
 
     @property
-    def chat(self):
+    def chat(self) -> "ChatClient":
         if self._chat is None:
             from .chat.client import ChatClient  # noqa: E402
 
@@ -161,7 +161,7 @@ class ZvenoAI:
         return self._chat
 
     @property
-    def containers(self):
+    def containers(self) -> "ContainersClient":
         if self._containers is None:
             from .containers.client import ContainersClient  # noqa: E402
 
@@ -169,7 +169,7 @@ class ZvenoAI:
         return self._containers
 
     @property
-    def credits(self):
+    def credits(self) -> "CreditsClient":
         if self._credits is None:
             from .credits.client import CreditsClient  # noqa: E402
 
@@ -177,7 +177,7 @@ class ZvenoAI:
         return self._credits
 
     @property
-    def embeddings(self):
+    def embeddings(self) -> "EmbeddingsClient":
         if self._embeddings is None:
             from .embeddings.client import EmbeddingsClient  # noqa: E402
 
@@ -185,7 +185,7 @@ class ZvenoAI:
         return self._embeddings
 
     @property
-    def files(self):
+    def files(self) -> "FilesClient":
         if self._files is None:
             from .files.client import FilesClient  # noqa: E402
 
@@ -193,7 +193,7 @@ class ZvenoAI:
         return self._files
 
     @property
-    def generations(self):
+    def generations(self) -> "GenerationsClient":
         if self._generations is None:
             from .generations.client import GenerationsClient  # noqa: E402
 
@@ -201,7 +201,7 @@ class ZvenoAI:
         return self._generations
 
     @property
-    def images(self):
+    def images(self) -> "ImagesClient":
         if self._images is None:
             from .images.client import ImagesClient  # noqa: E402
 
@@ -209,7 +209,7 @@ class ZvenoAI:
         return self._images
 
     @property
-    def key(self):
+    def key(self) -> "KeyClient":
         if self._key is None:
             from .key.client import KeyClient  # noqa: E402
 
@@ -217,7 +217,7 @@ class ZvenoAI:
         return self._key
 
     @property
-    def messages(self):
+    def messages(self) -> "MessagesClient":
         if self._messages is None:
             from .messages.client import MessagesClient  # noqa: E402
 
@@ -225,7 +225,7 @@ class ZvenoAI:
         return self._messages
 
     @property
-    def models(self):
+    def models(self) -> "ModelsClient":
         if self._models is None:
             from .models.client import ModelsClient  # noqa: E402
 
@@ -233,7 +233,7 @@ class ZvenoAI:
         return self._models
 
     @property
-    def moderations(self):
+    def moderations(self) -> "ModerationsClient":
         if self._moderations is None:
             from .moderations.client import ModerationsClient  # noqa: E402
 
@@ -241,7 +241,7 @@ class ZvenoAI:
         return self._moderations
 
     @property
-    def rerank(self):
+    def rerank(self) -> "RerankClient":
         if self._rerank is None:
             from .rerank.client import RerankClient  # noqa: E402
 
@@ -249,7 +249,7 @@ class ZvenoAI:
         return self._rerank
 
     @property
-    def responses(self):
+    def responses(self) -> "ResponsesClient":
         if self._responses is None:
             from .responses.client import ResponsesClient  # noqa: E402
 
@@ -257,7 +257,7 @@ class ZvenoAI:
         return self._responses
 
     @property
-    def videos(self):
+    def videos(self) -> "VideosClient":
         if self._videos is None:
             from .videos.client import VideosClient  # noqa: E402
 
@@ -393,7 +393,7 @@ class AsyncZvenoAI:
         self._videos: typing.Optional[AsyncVideosClient] = None
 
     @property
-    def activity(self):
+    def activity(self) -> "AsyncActivityClient":
         if self._activity is None:
             from .activity.client import AsyncActivityClient  # noqa: E402
 
@@ -401,7 +401,7 @@ class AsyncZvenoAI:
         return self._activity
 
     @property
-    def audio(self):
+    def audio(self) -> "AsyncAudioClient":
         if self._audio is None:
             from .audio.client import AsyncAudioClient  # noqa: E402
 
@@ -409,7 +409,7 @@ class AsyncZvenoAI:
         return self._audio
 
     @property
-    def chat(self):
+    def chat(self) -> "AsyncChatClient":
         if self._chat is None:
             from .chat.client import AsyncChatClient  # noqa: E402
 
@@ -417,7 +417,7 @@ class AsyncZvenoAI:
         return self._chat
 
     @property
-    def containers(self):
+    def containers(self) -> "AsyncContainersClient":
         if self._containers is None:
             from .containers.client import AsyncContainersClient  # noqa: E402
 
@@ -425,7 +425,7 @@ class AsyncZvenoAI:
         return self._containers
 
     @property
-    def credits(self):
+    def credits(self) -> "AsyncCreditsClient":
         if self._credits is None:
             from .credits.client import AsyncCreditsClient  # noqa: E402
 
@@ -433,7 +433,7 @@ class AsyncZvenoAI:
         return self._credits
 
     @property
-    def embeddings(self):
+    def embeddings(self) -> "AsyncEmbeddingsClient":
         if self._embeddings is None:
             from .embeddings.client import AsyncEmbeddingsClient  # noqa: E402
 
@@ -441,7 +441,7 @@ class AsyncZvenoAI:
         return self._embeddings
 
     @property
-    def files(self):
+    def files(self) -> "AsyncFilesClient":
         if self._files is None:
             from .files.client import AsyncFilesClient  # noqa: E402
 
@@ -449,7 +449,7 @@ class AsyncZvenoAI:
         return self._files
 
     @property
-    def generations(self):
+    def generations(self) -> "AsyncGenerationsClient":
         if self._generations is None:
             from .generations.client import AsyncGenerationsClient  # noqa: E402
 
@@ -457,7 +457,7 @@ class AsyncZvenoAI:
         return self._generations
 
     @property
-    def images(self):
+    def images(self) -> "AsyncImagesClient":
         if self._images is None:
             from .images.client import AsyncImagesClient  # noqa: E402
 
@@ -465,7 +465,7 @@ class AsyncZvenoAI:
         return self._images
 
     @property
-    def key(self):
+    def key(self) -> "AsyncKeyClient":
         if self._key is None:
             from .key.client import AsyncKeyClient  # noqa: E402
 
@@ -473,7 +473,7 @@ class AsyncZvenoAI:
         return self._key
 
     @property
-    def messages(self):
+    def messages(self) -> "AsyncMessagesClient":
         if self._messages is None:
             from .messages.client import AsyncMessagesClient  # noqa: E402
 
@@ -481,7 +481,7 @@ class AsyncZvenoAI:
         return self._messages
 
     @property
-    def models(self):
+    def models(self) -> "AsyncModelsClient":
         if self._models is None:
             from .models.client import AsyncModelsClient  # noqa: E402
 
@@ -489,7 +489,7 @@ class AsyncZvenoAI:
         return self._models
 
     @property
-    def moderations(self):
+    def moderations(self) -> "AsyncModerationsClient":
         if self._moderations is None:
             from .moderations.client import AsyncModerationsClient  # noqa: E402
 
@@ -497,7 +497,7 @@ class AsyncZvenoAI:
         return self._moderations
 
     @property
-    def rerank(self):
+    def rerank(self) -> "AsyncRerankClient":
         if self._rerank is None:
             from .rerank.client import AsyncRerankClient  # noqa: E402
 
@@ -505,7 +505,7 @@ class AsyncZvenoAI:
         return self._rerank
 
     @property
-    def responses(self):
+    def responses(self) -> "AsyncResponsesClient":
         if self._responses is None:
             from .responses.client import AsyncResponsesClient  # noqa: E402
 
@@ -513,7 +513,7 @@ class AsyncZvenoAI:
         return self._responses
 
     @property
-    def videos(self):
+    def videos(self) -> "AsyncVideosClient":
         if self._videos is None:
             from .videos.client import AsyncVideosClient  # noqa: E402
 

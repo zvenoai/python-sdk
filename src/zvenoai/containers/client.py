@@ -6,9 +6,10 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..requests.container_expires_after import ContainerExpiresAfterParams
+from ..types.container_expires_after import ContainerExpiresAfter
 from ..types.container import Container
 from ..types.container_deleted import ContainerDeleted
-from ..types.container_expires_after import ContainerExpiresAfter
 from ..types.container_list import ContainerList
 from .raw_client import AsyncRawContainersClient, RawContainersClient
 from .types.list_containers_request_order import ListContainersRequestOrder
@@ -83,7 +84,7 @@ class ContainersClient:
         *,
         name: str,
         file_ids: typing.Optional[typing.Sequence[str]] = OMIT,
-        expires_after: typing.Optional[ContainerExpiresAfter] = OMIT,
+        expires_after: typing.Optional[typing.Union[ContainerExpiresAfter, ContainerExpiresAfterParams]] = OMIT,
         memory_limit: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> Container:
@@ -99,7 +100,7 @@ class ContainersClient:
             Свои файлы Files API (`file_…`), до 20. Они появятся в домашнем каталоге
             контейнера при первом запросе с ним
 
-        expires_after : typing.Optional[ContainerExpiresAfter]
+        expires_after : typing.Optional[ContainerExpiresAfterParams]
             Принимается для совместимости: поставщик усыпляет контейнер после 5 минут простоя
 
         memory_limit : typing.Optional[str]
@@ -196,7 +197,7 @@ class ContainersClient:
         return _response.data
 
     @property
-    def files(self):
+    def files(self) -> "FilesClient":
         if self._files is None:
             from .files.client import FilesClient  # noqa: E402
 
@@ -276,7 +277,7 @@ class AsyncContainersClient:
         *,
         name: str,
         file_ids: typing.Optional[typing.Sequence[str]] = OMIT,
-        expires_after: typing.Optional[ContainerExpiresAfter] = OMIT,
+        expires_after: typing.Optional[typing.Union[ContainerExpiresAfter, ContainerExpiresAfterParams]] = OMIT,
         memory_limit: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> Container:
@@ -292,7 +293,7 @@ class AsyncContainersClient:
             Свои файлы Files API (`file_…`), до 20. Они появятся в домашнем каталоге
             контейнера при первом запросе с ним
 
-        expires_after : typing.Optional[ContainerExpiresAfter]
+        expires_after : typing.Optional[ContainerExpiresAfterParams]
             Принимается для совместимости: поставщик усыпляет контейнер после 5 минут простоя
 
         memory_limit : typing.Optional[str]
@@ -415,7 +416,7 @@ class AsyncContainersClient:
         return _response.data
 
     @property
-    def files(self):
+    def files(self) -> "AsyncFilesClient":
         if self._files is None:
             from .files.client import AsyncFilesClient  # noqa: E402
 

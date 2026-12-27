@@ -17,6 +17,8 @@ groups:
         package_name: zvenoai
         timeout: 600
         auto-generate-idempotency-key: true
+        # Словари в аргументах, как в README, проходят проверку типов
+        use_typeddict_requests: true
         # Ответ с лишним, пропущенным или null-полем оплачен: отдаём его, а не ошибку разбора
         pydantic_config:
           skip_validation: true

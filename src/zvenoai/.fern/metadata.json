@@ -7,11 +7,12 @@
     "package_name": "zvenoai",
     "timeout": 600,
     "auto-generate-idempotency-key": true,
+    "use_typeddict_requests": true,
     "pydantic_config": {
       "skip_validation": true
     }
   },
-  "originGitCommit": "496bfd7dfefda993e42c01bbb04adc8792e9560c",
+  "originGitCommit": "4eb03b4455ce3cb9ac477267f76cde011d391bb4",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.2.0"

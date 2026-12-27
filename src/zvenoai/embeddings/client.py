@@ -4,8 +4,9 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
-from ..types.embeddings_models_list_response import EmbeddingsModelsListResponse
+from ..requests.embeddings_provider_preferences import EmbeddingsProviderPreferencesParams
 from ..types.embeddings_provider_preferences import EmbeddingsProviderPreferences
+from ..types.embeddings_models_list_response import EmbeddingsModelsListResponse
 from ..types.embeddings_response import EmbeddingsResponse
 from .raw_client import AsyncRawEmbeddingsClient, RawEmbeddingsClient
 
@@ -37,7 +38,7 @@ class EmbeddingsClient:
         user: typing.Optional[str] = OMIT,
         dimensions: typing.Optional[int] = OMIT,
         input_type: typing.Optional[str] = OMIT,
-        provider: typing.Optional[EmbeddingsProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[EmbeddingsProviderPreferences, EmbeddingsProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> EmbeddingsResponse:
         """
@@ -73,7 +74,7 @@ class EmbeddingsClient:
         input_type : typing.Optional[str]
             Тип входных данных (search_query, search_document, classification, clustering)
 
-        provider : typing.Optional[EmbeddingsProviderPreferences]
+        provider : typing.Optional[EmbeddingsProviderPreferencesParams]
             Настройки выбора провайдера
 
         request_options : typing.Optional[RequestOptions]
@@ -198,7 +199,7 @@ class AsyncEmbeddingsClient:
         user: typing.Optional[str] = OMIT,
         dimensions: typing.Optional[int] = OMIT,
         input_type: typing.Optional[str] = OMIT,
-        provider: typing.Optional[EmbeddingsProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[EmbeddingsProviderPreferences, EmbeddingsProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> EmbeddingsResponse:
         """
@@ -234,7 +235,7 @@ class AsyncEmbeddingsClient:
         input_type : typing.Optional[str]
             Тип входных данных (search_query, search_document, classification, clustering)
 
-        provider : typing.Optional[EmbeddingsProviderPreferences]
+        provider : typing.Optional[EmbeddingsProviderPreferencesParams]
             Настройки выбора провайдера
 
         request_options : typing.Optional[RequestOptions]

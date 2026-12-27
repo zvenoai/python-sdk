@@ -23,12 +23,15 @@ from ..errors.payment_required_error import PaymentRequiredError
 from ..errors.range_not_satisfiable_error import RangeNotSatisfiableError
 from ..errors.service_unavailable_error import ServiceUnavailableError
 from ..errors.unauthorized_error import UnauthorizedError
-from ..types.error_response import ErrorResponse
+from ..requests.video_frame_image import VideoFrameImageParams
 from ..types.video_frame_image import VideoFrameImage
+from ..requests.video_input_reference import VideoInputReferenceParams
 from ..types.video_input_reference import VideoInputReference
+from ..requests.video_provider_config import VideoProviderConfigParams
+from ..types.video_provider_config import VideoProviderConfig
+from ..types.error_response import ErrorResponse
 from ..types.video_job_response import VideoJobResponse
 from ..types.video_models_list_response import VideoModelsListResponse
-from ..types.video_provider_config import VideoProviderConfig
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -49,11 +52,11 @@ class RawVideosClient:
         resolution: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         size: typing.Optional[str] = OMIT,
-        frame_images: typing.Optional[typing.Sequence[VideoFrameImage]] = OMIT,
-        input_references: typing.Optional[typing.Sequence[VideoInputReference]] = OMIT,
+        frame_images: typing.Optional[typing.Sequence[typing.Union[VideoFrameImage, VideoFrameImageParams]]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[VideoInputReference, VideoInputReferenceParams]]] = OMIT,
         generate_audio: typing.Optional[bool] = OMIT,
         seed: typing.Optional[int] = OMIT,
-        provider: typing.Optional[VideoProviderConfig] = OMIT,
+        provider: typing.Optional[typing.Union[VideoProviderConfig, VideoProviderConfigParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[VideoJobResponse]:
         """
@@ -87,10 +90,10 @@ class RawVideosClient:
         size : typing.Optional[str]
             Точные пиксельные размеры WIDTHxHEIGHT. Допустимые см. в supported_sizes модели
 
-        frame_images : typing.Optional[typing.Sequence[VideoFrameImage]]
+        frame_images : typing.Optional[typing.Sequence[VideoFrameImageParams]]
             Keyframe-изображения (first_frame/last_frame) для image-to-video interpolation
 
-        input_references : typing.Optional[typing.Sequence[VideoInputReference]]
+        input_references : typing.Optional[typing.Sequence[VideoInputReferenceParams]]
             Референсы (изображения или видео) для guide общей стилистики, персонажа или движения
 
         generate_audio : typing.Optional[bool]
@@ -99,7 +102,7 @@ class RawVideosClient:
         seed : typing.Optional[int]
             Seed для детерминированной генерации (не гарантируется всеми провайдерами)
 
-        provider : typing.Optional[VideoProviderConfig]
+        provider : typing.Optional[VideoProviderConfigParams]
             Provider-specific passthrough конфигурация
 
         request_options : typing.Optional[RequestOptions]
@@ -121,15 +124,15 @@ class RawVideosClient:
                 "aspect_ratio": aspect_ratio,
                 "size": size,
                 "frame_images": convert_and_respect_annotation_metadata(
-                    object_=frame_images, annotation=typing.Sequence[VideoFrameImage], direction="write"
+                    object_=frame_images, annotation=typing.Sequence[VideoFrameImageParams], direction="write"
                 ),
                 "input_references": convert_and_respect_annotation_metadata(
-                    object_=input_references, annotation=typing.Sequence[VideoInputReference], direction="write"
+                    object_=input_references, annotation=typing.Sequence[VideoInputReferenceParams], direction="write"
                 ),
                 "generate_audio": generate_audio,
                 "seed": seed,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=VideoProviderConfig, direction="write"
+                    object_=provider, annotation=VideoProviderConfigParams, direction="write"
                 ),
             },
             headers={
@@ -522,11 +525,11 @@ class AsyncRawVideosClient:
         resolution: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         size: typing.Optional[str] = OMIT,
-        frame_images: typing.Optional[typing.Sequence[VideoFrameImage]] = OMIT,
-        input_references: typing.Optional[typing.Sequence[VideoInputReference]] = OMIT,
+        frame_images: typing.Optional[typing.Sequence[typing.Union[VideoFrameImage, VideoFrameImageParams]]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[VideoInputReference, VideoInputReferenceParams]]] = OMIT,
         generate_audio: typing.Optional[bool] = OMIT,
         seed: typing.Optional[int] = OMIT,
-        provider: typing.Optional[VideoProviderConfig] = OMIT,
+        provider: typing.Optional[typing.Union[VideoProviderConfig, VideoProviderConfigParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[VideoJobResponse]:
         """
@@ -560,10 +563,10 @@ class AsyncRawVideosClient:
         size : typing.Optional[str]
             Точные пиксельные размеры WIDTHxHEIGHT. Допустимые см. в supported_sizes модели
 
-        frame_images : typing.Optional[typing.Sequence[VideoFrameImage]]
+        frame_images : typing.Optional[typing.Sequence[VideoFrameImageParams]]
             Keyframe-изображения (first_frame/last_frame) для image-to-video interpolation
 
-        input_references : typing.Optional[typing.Sequence[VideoInputReference]]
+        input_references : typing.Optional[typing.Sequence[VideoInputReferenceParams]]
             Референсы (изображения или видео) для guide общей стилистики, персонажа или движения
 
         generate_audio : typing.Optional[bool]
@@ -572,7 +575,7 @@ class AsyncRawVideosClient:
         seed : typing.Optional[int]
             Seed для детерминированной генерации (не гарантируется всеми провайдерами)
 
-        provider : typing.Optional[VideoProviderConfig]
+        provider : typing.Optional[VideoProviderConfigParams]
             Provider-specific passthrough конфигурация
 
         request_options : typing.Optional[RequestOptions]
@@ -594,15 +597,15 @@ class AsyncRawVideosClient:
                 "aspect_ratio": aspect_ratio,
                 "size": size,
                 "frame_images": convert_and_respect_annotation_metadata(
-                    object_=frame_images, annotation=typing.Sequence[VideoFrameImage], direction="write"
+                    object_=frame_images, annotation=typing.Sequence[VideoFrameImageParams], direction="write"
                 ),
                 "input_references": convert_and_respect_annotation_metadata(
-                    object_=input_references, annotation=typing.Sequence[VideoInputReference], direction="write"
+                    object_=input_references, annotation=typing.Sequence[VideoInputReferenceParams], direction="write"
                 ),
                 "generate_audio": generate_audio,
                 "seed": seed,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=VideoProviderConfig, direction="write"
+                    object_=provider, annotation=VideoProviderConfigParams, direction="write"
                 ),
             },
             headers={

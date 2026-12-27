@@ -17,6 +17,7 @@
 - Tools in the Anthropic Messages API: the `signature` of a thinking block is typed, so a dialogue can be continued with it; server tools such as `web_search_20250305` no longer require `input_schema`; requests accept `provider`, `models`, `fallbacks`, `plugins` and a top-level `cache_control`.
 - Responses stream events are typed with `item_id`, `text`, `refusal`, `arguments`, `annotation`, `code` and `message`; output items with `encrypted_content`. `truncation` accepts `"auto"` and `"disabled"`.
 - Model providers list `routes`: the vendors behind a provider with their prices. The `endpoints` field is gone, the API never filled it. Responses results carry `service_tier`, `reasoning`, `text`, `tool_choice`, `parallel_tool_calls` and `truncation`.
+- Types: dictionaries in arguments, as in the README, pass type checkers; model objects are still accepted. Before, editors marked `messages=[{...}]` as an error. `client.chat` and other method groups have types in mypy.
 
 ## 0.2.0
 

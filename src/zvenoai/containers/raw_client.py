@@ -15,9 +15,10 @@ from ..core.unchecked_base_model import construct_type
 from ..errors.bad_request_error import BadRequestError
 from ..errors.not_found_error import NotFoundError
 from ..errors.unauthorized_error import UnauthorizedError
+from ..requests.container_expires_after import ContainerExpiresAfterParams
+from ..types.container_expires_after import ContainerExpiresAfter
 from ..types.container import Container
 from ..types.container_deleted import ContainerDeleted
-from ..types.container_expires_after import ContainerExpiresAfter
 from ..types.container_list import ContainerList
 from .types.list_containers_request_order import ListContainersRequestOrder
 from pydantic import ValidationError
@@ -116,7 +117,7 @@ class RawContainersClient:
         *,
         name: str,
         file_ids: typing.Optional[typing.Sequence[str]] = OMIT,
-        expires_after: typing.Optional[ContainerExpiresAfter] = OMIT,
+        expires_after: typing.Optional[typing.Union[ContainerExpiresAfter, ContainerExpiresAfterParams]] = OMIT,
         memory_limit: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[Container]:
@@ -132,7 +133,7 @@ class RawContainersClient:
             Свои файлы Files API (`file_…`), до 20. Они появятся в домашнем каталоге
             контейнера при первом запросе с ним
 
-        expires_after : typing.Optional[ContainerExpiresAfter]
+        expires_after : typing.Optional[ContainerExpiresAfterParams]
             Принимается для совместимости: поставщик усыпляет контейнер после 5 минут простоя
 
         memory_limit : typing.Optional[str]
@@ -153,7 +154,7 @@ class RawContainersClient:
                 "name": name,
                 "file_ids": file_ids,
                 "expires_after": convert_and_respect_annotation_metadata(
-                    object_=expires_after, annotation=ContainerExpiresAfter, direction="write"
+                    object_=expires_after, annotation=ContainerExpiresAfterParams, direction="write"
                 ),
                 "memory_limit": memory_limit,
             },
@@ -437,7 +438,7 @@ class AsyncRawContainersClient:
         *,
         name: str,
         file_ids: typing.Optional[typing.Sequence[str]] = OMIT,
-        expires_after: typing.Optional[ContainerExpiresAfter] = OMIT,
+        expires_after: typing.Optional[typing.Union[ContainerExpiresAfter, ContainerExpiresAfterParams]] = OMIT,
         memory_limit: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[Container]:
@@ -453,7 +454,7 @@ class AsyncRawContainersClient:
             Свои файлы Files API (`file_…`), до 20. Они появятся в домашнем каталоге
             контейнера при первом запросе с ним
 
-        expires_after : typing.Optional[ContainerExpiresAfter]
+        expires_after : typing.Optional[ContainerExpiresAfterParams]
             Принимается для совместимости: поставщик усыпляет контейнер после 5 минут простоя
 
         memory_limit : typing.Optional[str]
@@ -474,7 +475,7 @@ class AsyncRawContainersClient:
                 "name": name,
                 "file_ids": file_ids,
                 "expires_after": convert_and_respect_annotation_metadata(
-                    object_=expires_after, annotation=ContainerExpiresAfter, direction="write"
+                    object_=expires_after, annotation=ContainerExpiresAfterParams, direction="write"
                 ),
                 "memory_limit": memory_limit,
             },

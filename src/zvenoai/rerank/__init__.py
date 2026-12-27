@@ -7,7 +7,11 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .types import RerankRequestDocumentsItem
-_dynamic_imports: typing.Dict[str, str] = {"RerankRequestDocumentsItem": ".types"}
+    from .requests import RerankRequestDocumentsItemParams
+_dynamic_imports: typing.Dict[str, str] = {
+    "RerankRequestDocumentsItem": ".types",
+    "RerankRequestDocumentsItemParams": ".requests",
+}
 
 
 def __getattr__(attr_name: str) -> typing.Any:
@@ -31,4 +35,4 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["RerankRequestDocumentsItem"]
+__all__ = ["RerankRequestDocumentsItem", "RerankRequestDocumentsItemParams"]

@@ -4,9 +4,11 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..requests.provider_preferences import ProviderPreferencesParams
 from ..types.provider_preferences import ProviderPreferences
 from ..types.rerank_response import RerankResponse
 from .raw_client import AsyncRawRerankClient, RawRerankClient
+from .requests.rerank_request_documents_item import RerankRequestDocumentsItemParams
 from .types.rerank_request_documents_item import RerankRequestDocumentsItem
 
 # this is used as the default value for optional parameters
@@ -33,9 +35,9 @@ class RerankClient:
         *,
         model: str,
         query: str,
-        documents: typing.Sequence[RerankRequestDocumentsItem],
+        documents: typing.Sequence[typing.Union[RerankRequestDocumentsItem, RerankRequestDocumentsItemParams]],
         top_n: typing.Optional[int] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> RerankResponse:
         """
@@ -57,13 +59,13 @@ class RerankClient:
         query : str
             Поисковый запрос.
 
-        documents : typing.Sequence[RerankRequestDocumentsItem]
+        documents : typing.Sequence[RerankRequestDocumentsItemParams]
             Непустой список строк или документов с текстом и/или изображением.
 
         top_n : typing.Optional[int]
             Число результатов: от 1 до количества входных документов включительно.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера.
 
         request_options : typing.Optional[RequestOptions]
@@ -118,9 +120,9 @@ class AsyncRerankClient:
         *,
         model: str,
         query: str,
-        documents: typing.Sequence[RerankRequestDocumentsItem],
+        documents: typing.Sequence[typing.Union[RerankRequestDocumentsItem, RerankRequestDocumentsItemParams]],
         top_n: typing.Optional[int] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> RerankResponse:
         """
@@ -142,13 +144,13 @@ class AsyncRerankClient:
         query : str
             Поисковый запрос.
 
-        documents : typing.Sequence[RerankRequestDocumentsItem]
+        documents : typing.Sequence[RerankRequestDocumentsItemParams]
             Непустой список строк или документов с текстом и/или изображением.
 
         top_n : typing.Optional[int]
             Число результатов: от 1 до количества входных документов включительно.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера.
 
         request_options : typing.Optional[RequestOptions]
