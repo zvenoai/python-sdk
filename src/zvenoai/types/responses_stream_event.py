@@ -8,7 +8,7 @@ from ..core.unchecked_base_model import UncheckedBaseModel
 from .responses_content_part import ResponsesContentPart
 from .responses_error import ResponsesError
 from .responses_output_item import ResponsesOutputItem
-from .responses_stream_event_response import ResponsesStreamEventResponse
+from .responses_response import ResponsesResponse
 from .responses_usage import ResponsesUsage
 
 
@@ -36,9 +36,9 @@ class ResponsesStreamEvent(UncheckedBaseModel):
     Монотонно растущий номер последовательности. Error events may omit it.
     """
 
-    response: typing.Optional[ResponsesStreamEventResponse] = pydantic.Field(default=None)
+    response: typing.Optional[ResponsesResponse] = pydantic.Field(default=None)
     """
-    Полный объект response (для normal events) или failed response payload (для response.failed).
+    Объект ответа (для response.created, in_progress, completed, incomplete, failed)
     """
 
     error: typing.Optional[ResponsesError] = pydantic.Field(default=None)

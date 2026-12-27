@@ -44,7 +44,7 @@ class ResponsesResponseParams(typing_extensions.TypedDict):
     Массив output items
     """
 
-    output_text: str
+    output_text: typing_extensions.NotRequired[str]
     """
     Объединенный текст из output
     """

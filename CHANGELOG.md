@@ -21,6 +21,7 @@
 - Streaming no longer drops chunks in which a required field is missing or `null`; they used to be skipped with a log warning.
 - A malformed stream event is reported once by the `zvenoai` logger, without its content. Before, the text of the answer got into the application log through the root logger.
 - File arguments accept `pathlib.Path`: `client.files.upload(file=Path("report.pdf"), ...)`. Before, it failed with `AttributeError`.
+- Responses stream events: `response` is always a `ResponsesResponse`, so `usage` and `output` need no type check. `output_text` is optional: the API omits it when there is no text.
 
 ## 0.2.0
 

@@ -172,7 +172,6 @@ if typing.TYPE_CHECKING:
     from .responses_request_truncation import ResponsesRequestTruncation
     from .responses_response import ResponsesResponse
     from .responses_stream_event import ResponsesStreamEvent
-    from .responses_stream_event_response import ResponsesStreamEventResponse
     from .responses_text_config import ResponsesTextConfig
     from .responses_text_format import ResponsesTextFormat
     from .responses_truncation_config import ResponsesTruncationConfig
@@ -377,7 +376,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ResponsesRequestTruncation": ".responses_request_truncation",
     "ResponsesResponse": ".responses_response",
     "ResponsesStreamEvent": ".responses_stream_event",
-    "ResponsesStreamEventResponse": ".responses_stream_event_response",
     "ResponsesTextConfig": ".responses_text_config",
     "ResponsesTextFormat": ".responses_text_format",
     "ResponsesTruncationConfig": ".responses_truncation_config",
@@ -606,7 +604,6 @@ __all__ = [
     "ResponsesRequestTruncation",
     "ResponsesResponse",
     "ResponsesStreamEvent",
-    "ResponsesStreamEventResponse",
     "ResponsesTextConfig",
     "ResponsesTextFormat",
     "ResponsesTruncationConfig",

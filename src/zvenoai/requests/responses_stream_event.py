@@ -6,7 +6,7 @@ import typing_extensions
 from .responses_content_part import ResponsesContentPartParams
 from .responses_error import ResponsesErrorParams
 from .responses_output_item import ResponsesOutputItemParams
-from .responses_stream_event_response import ResponsesStreamEventResponseParams
+from .responses_response import ResponsesResponseParams
 from .responses_usage import ResponsesUsageParams
 
 
@@ -34,9 +34,9 @@ class ResponsesStreamEventParams(typing_extensions.TypedDict):
     Монотонно растущий номер последовательности. Error events may omit it.
     """
 
-    response: typing_extensions.NotRequired[ResponsesStreamEventResponseParams]
+    response: typing_extensions.NotRequired[ResponsesResponseParams]
     """
-    Полный объект response (для normal events) или failed response payload (для response.failed).
+    Объект ответа (для response.created, in_progress, completed, incomplete, failed)
     """
 
     error: typing_extensions.NotRequired[ResponsesErrorParams]

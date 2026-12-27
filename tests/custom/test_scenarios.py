@@ -108,7 +108,8 @@ def test_chat_stream_exposes_mid_stream_error(server):
 
 
 def test_responses_send_stream_parses_events_until_done(server):
-    created = {"type": "response.created", "sequence_number": 0}
+    response = {"id": "resp_1", "object": "response", "created_at": 1, "model": "m/x", "output": [], "status": "in_progress"}
+    created = {"type": "response.created", "sequence_number": 0, "response": response}
     deltas = [
         {"type": "response.output_text.delta", "sequence_number": i + 1, "output_index": 0, "content_index": 0, "delta": d}
         for i, d in enumerate(["при", "вет"])
