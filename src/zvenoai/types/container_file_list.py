@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .container_file import ContainerFile
 from .container_file_list_object import ContainerFileListObject
 
 
-class ContainerFileList(UniversalBaseModel):
+class ContainerFileList(UncheckedBaseModel):
     """
     Страница файлов контейнера
     """

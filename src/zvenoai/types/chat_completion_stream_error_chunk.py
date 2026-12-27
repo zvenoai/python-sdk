@@ -3,13 +3,14 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .chat_completion_stream_error_choice import ChatCompletionStreamErrorChoice
 from .chat_completion_stream_error_chunk_object import ChatCompletionStreamErrorChunkObject
 from .stream_error_object import StreamErrorObject
 
 
-class ChatCompletionStreamErrorChunk(UniversalBaseModel):
+class ChatCompletionStreamErrorChunk(UncheckedBaseModel):
     """
     Router mid-stream error chunk. HTTP status remains 200 because headers were already sent.
     """

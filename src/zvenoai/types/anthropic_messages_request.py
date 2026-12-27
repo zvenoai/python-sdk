@@ -3,7 +3,8 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_message import AnthropicMessage
 from .anthropic_request_metadata import AnthropicRequestMetadata
 from .anthropic_thinking_config import AnthropicThinkingConfig
@@ -11,7 +12,7 @@ from .anthropic_tool import AnthropicTool
 from .anthropic_tool_choice import AnthropicToolChoice
 
 
-class AnthropicMessagesRequest(UniversalBaseModel):
+class AnthropicMessagesRequest(UncheckedBaseModel):
     """
     Запрос к Anthropic Messages API
     """

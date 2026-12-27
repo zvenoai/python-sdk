@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .video_job_status import VideoJobStatus
 from .video_usage import VideoUsage
 
 
-class VideoJobResponse(UniversalBaseModel):
+class VideoJobResponse(UncheckedBaseModel):
     """
     Единый response type для submit (POST /v1/videos) и poll (GET /v1/videos/{id}).
     """

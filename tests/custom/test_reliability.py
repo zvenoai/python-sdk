@@ -71,6 +71,36 @@ def test_error_inside_200_is_retried(server):
     assert len(server.requests) == 2
 
 
+@pytest.mark.parametrize(
+    "call, path, body, read",
+    [
+        (
+            lambda c: c.responses.send(model="m/x", input="hi"),
+            "/v1/responses",
+            {"id": "r", "object": "response", "created_at": 1, "model": "m/x", "status": "completed", "output": []},
+            lambda out: (out.id, out.output_text),
+        ),
+        (
+            lambda c: c.embeddings.generate(model="m/x", input="hi", encoding_format="base64"),
+            "/v1/embeddings",
+            {"id": "r", "object": "list", "model": "m/x", "data": [{"object": "embedding", "index": 0, "embedding": "AAAA"}]},
+            lambda out: (out.id, out.data[0].embedding),
+        ),
+        (
+            lambda c: c.chat.send(model="m/x", messages=MSG),
+            "/v1/chat/completions",
+            {**CHAT_COMPLETION, "id": "r", "usage": {"prompt_tokens": 1, "completion_tokens": None, "total_tokens": 1}},
+            lambda out: (out.id, out.usage.completion_tokens),
+        ),
+    ],
+    ids=["missing field", "other type", "null"],
+)
+def test_paid_answer_survives_unexpected_fields(server, call, path, body, read):
+    server.on("POST", path, body)
+    expected = {"/v1/embeddings": "AAAA"}.get(path)
+    assert read(call(connect(server))) == ("r", expected)
+
+
 def test_video_retry_reuses_idempotency_key(server):
     server.on_once("POST", "/v1/videos", {"error": {"code": 503, "message": "busy"}}, status=503)
     server.on("POST", "/v1/videos", JOB, status=202)

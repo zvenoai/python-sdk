@@ -6,6 +6,7 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.image_background import ImageBackground
 from ..types.image_generation_response import ImageGenerationResponse
+from ..types.image_generation_stream_event import ImageGenerationStreamEvent
 from ..types.image_input_reference import ImageInputReference
 from ..types.image_moderation import ImageModeration
 from ..types.image_output_format import ImageOutputFormat
@@ -32,6 +33,119 @@ class ImagesClient:
         """
         return self._raw_client
 
+    def generate_stream(
+        self,
+        *,
+        model: str,
+        prompt: str,
+        n: typing.Optional[int] = OMIT,
+        seed: typing.Optional[int] = OMIT,
+        size: typing.Optional[str] = OMIT,
+        aspect_ratio: typing.Optional[str] = OMIT,
+        resolution: typing.Optional[str] = OMIT,
+        quality: typing.Optional[ImageQuality] = OMIT,
+        background: typing.Optional[ImageBackground] = OMIT,
+        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        output_compression: typing.Optional[int] = OMIT,
+        moderation: typing.Optional[ImageModeration] = OMIT,
+        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.Iterator[ImageGenerationStreamEvent]:
+        """
+        Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+
+        Parameters
+        ----------
+        model : str
+            Slug модели в формате vendor/model (например, openai/gpt-image-1).
+
+        prompt : str
+            Текстовое описание изображения.
+
+        n : typing.Optional[int]
+            Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.
+
+        seed : typing.Optional[int]
+            Seed для детерминированной генерации, если поддерживается моделью.
+
+        size : typing.Optional[str]
+            Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+            Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение из списка.
+            Специальные литералы вроде "auto" допустимы только при наличии в values.
+            Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+            Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели и транспорта.
+
+        aspect_ratio : typing.Optional[str]
+            Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio модели.
+            Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+
+        resolution : typing.Optional[str]
+            Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+            Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+
+        quality : typing.Optional[ImageQuality]
+            Качество рендера.
+
+        background : typing.Optional[ImageBackground]
+            Фон изображения.
+
+        output_format : typing.Optional[ImageOutputFormat]
+            Формат результата.
+
+        output_compression : typing.Optional[int]
+            Уровень сжатия для lossy форматов (0-100).
+
+        moderation : typing.Optional[ImageModeration]
+            Уровень модерации.
+
+        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+            Reference images: URL/data URL string или объект {url}.
+
+        provider : typing.Optional[ProviderPreferences]
+            Provider preferences for routing, including provider.options passthrough.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Yields
+        ------
+        typing.Iterator[ImageGenerationStreamEvent]
+
+
+        Examples
+        --------
+        from zvenoai import ZvenoAI
+
+        client = ZvenoAI(
+            api_key="YOUR_API_KEY",
+        )
+        response = client.images.generate_stream(
+            model="model",
+            prompt="prompt",
+        )
+        for chunk in response:
+            print(chunk)
+        """
+        with self._raw_client.generate_stream(
+            model=model,
+            prompt=prompt,
+            n=n,
+            seed=seed,
+            size=size,
+            aspect_ratio=aspect_ratio,
+            resolution=resolution,
+            quality=quality,
+            background=background,
+            output_format=output_format,
+            output_compression=output_compression,
+            moderation=moderation,
+            input_references=input_references,
+            provider=provider,
+            request_options=request_options,
+        ) as r:
+            yield from r.data
+
     def generate(
         self,
         *,
@@ -48,7 +162,6 @@ class ImagesClient:
         output_compression: typing.Optional[int] = OMIT,
         moderation: typing.Optional[ImageModeration] = OMIT,
         input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        stream: typing.Optional[bool] = OMIT,
         provider: typing.Optional[ProviderPreferences] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ImageGenerationResponse:
@@ -102,9 +215,6 @@ class ImagesClient:
         input_references : typing.Optional[typing.Sequence[ImageInputReference]]
             Reference images: URL/data URL string или объект {url}.
 
-        stream : typing.Optional[bool]
-            true → SSE stream image_generation.* events.
-
         provider : typing.Optional[ProviderPreferences]
             Provider preferences for routing, including provider.options passthrough.
 
@@ -114,7 +224,7 @@ class ImagesClient:
         Returns
         -------
         ImageGenerationResponse
-            The request has succeeded.
+
 
         Examples
         --------
@@ -142,7 +252,6 @@ class ImagesClient:
             output_compression=output_compression,
             moderation=moderation,
             input_references=input_references,
-            stream=stream,
             provider=provider,
             request_options=request_options,
         )
@@ -282,6 +391,128 @@ class AsyncImagesClient:
         """
         return self._raw_client
 
+    async def generate_stream(
+        self,
+        *,
+        model: str,
+        prompt: str,
+        n: typing.Optional[int] = OMIT,
+        seed: typing.Optional[int] = OMIT,
+        size: typing.Optional[str] = OMIT,
+        aspect_ratio: typing.Optional[str] = OMIT,
+        resolution: typing.Optional[str] = OMIT,
+        quality: typing.Optional[ImageQuality] = OMIT,
+        background: typing.Optional[ImageBackground] = OMIT,
+        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        output_compression: typing.Optional[int] = OMIT,
+        moderation: typing.Optional[ImageModeration] = OMIT,
+        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.AsyncIterator[ImageGenerationStreamEvent]:
+        """
+        Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+
+        Parameters
+        ----------
+        model : str
+            Slug модели в формате vendor/model (например, openai/gpt-image-1).
+
+        prompt : str
+            Текстовое описание изображения.
+
+        n : typing.Optional[int]
+            Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.
+
+        seed : typing.Optional[int]
+            Seed для детерминированной генерации, если поддерживается моделью.
+
+        size : typing.Optional[str]
+            Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+            Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение из списка.
+            Специальные литералы вроде "auto" допустимы только при наличии в values.
+            Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+            Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели и транспорта.
+
+        aspect_ratio : typing.Optional[str]
+            Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio модели.
+            Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+
+        resolution : typing.Optional[str]
+            Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+            Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+
+        quality : typing.Optional[ImageQuality]
+            Качество рендера.
+
+        background : typing.Optional[ImageBackground]
+            Фон изображения.
+
+        output_format : typing.Optional[ImageOutputFormat]
+            Формат результата.
+
+        output_compression : typing.Optional[int]
+            Уровень сжатия для lossy форматов (0-100).
+
+        moderation : typing.Optional[ImageModeration]
+            Уровень модерации.
+
+        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+            Reference images: URL/data URL string или объект {url}.
+
+        provider : typing.Optional[ProviderPreferences]
+            Provider preferences for routing, including provider.options passthrough.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Yields
+        ------
+        typing.AsyncIterator[ImageGenerationStreamEvent]
+
+
+        Examples
+        --------
+        import asyncio
+
+        from zvenoai import AsyncZvenoAI
+
+        client = AsyncZvenoAI(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            response = client.images.generate_stream(
+                model="model",
+                prompt="prompt",
+            )
+            async for chunk in response:
+                print(chunk)
+
+
+        asyncio.run(main())
+        """
+        async with self._raw_client.generate_stream(
+            model=model,
+            prompt=prompt,
+            n=n,
+            seed=seed,
+            size=size,
+            aspect_ratio=aspect_ratio,
+            resolution=resolution,
+            quality=quality,
+            background=background,
+            output_format=output_format,
+            output_compression=output_compression,
+            moderation=moderation,
+            input_references=input_references,
+            provider=provider,
+            request_options=request_options,
+        ) as r:
+            async for _chunk in r.data:
+                yield _chunk
+
     async def generate(
         self,
         *,
@@ -298,7 +529,6 @@ class AsyncImagesClient:
         output_compression: typing.Optional[int] = OMIT,
         moderation: typing.Optional[ImageModeration] = OMIT,
         input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        stream: typing.Optional[bool] = OMIT,
         provider: typing.Optional[ProviderPreferences] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ImageGenerationResponse:
@@ -352,9 +582,6 @@ class AsyncImagesClient:
         input_references : typing.Optional[typing.Sequence[ImageInputReference]]
             Reference images: URL/data URL string или объект {url}.
 
-        stream : typing.Optional[bool]
-            true → SSE stream image_generation.* events.
-
         provider : typing.Optional[ProviderPreferences]
             Provider preferences for routing, including provider.options passthrough.
 
@@ -364,7 +591,7 @@ class AsyncImagesClient:
         Returns
         -------
         ImageGenerationResponse
-            The request has succeeded.
+
 
         Examples
         --------
@@ -400,7 +627,6 @@ class AsyncImagesClient:
             output_compression=output_compression,
             moderation=moderation,
             input_references=input_references,
-            stream=stream,
             provider=provider,
             request_options=request_options,
         )

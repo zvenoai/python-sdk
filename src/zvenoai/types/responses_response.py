@@ -3,14 +3,15 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .responses_error import ResponsesError
 from .responses_incomplete_details import ResponsesIncompleteDetails
 from .responses_output_item import ResponsesOutputItem
 from .responses_usage import ResponsesUsage
 
 
-class ResponsesResponse(UniversalBaseModel):
+class ResponsesResponse(UncheckedBaseModel):
     """
     Ответ Responses API
     """

@@ -3,10 +3,11 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 
 
-class ChatMessageAudio(UniversalBaseModel):
+class ChatMessageAudio(UncheckedBaseModel):
     """
     Аудио сообщения или streaming-чанка; в каждом чанке может прийти любое подмножество полей
     """

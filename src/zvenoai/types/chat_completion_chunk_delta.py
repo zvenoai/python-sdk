@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .chat_message_audio import ChatMessageAudio
 from .tool_call import ToolCall
 
 
-class ChatCompletionChunkDelta(UniversalBaseModel):
+class ChatCompletionChunkDelta(UncheckedBaseModel):
     """
     Delta payload for Chat Completions streaming chunks.
     """

@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .chat_completion_tokens_details import ChatCompletionTokensDetails
 from .chat_prompt_tokens_details import ChatPromptTokensDetails
 
 
-class ChatUsage(UniversalBaseModel):
+class ChatUsage(UncheckedBaseModel):
     """
     Информация об использовании токенов (chat)
     """

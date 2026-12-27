@@ -3,13 +3,14 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .container_expires_after import ContainerExpiresAfter
 from .container_object import ContainerObject
 from .container_status import ContainerStatus
 
 
-class Container(UniversalBaseModel):
+class Container(UncheckedBaseModel):
     """
     Контейнер песочницы (формат OpenAI `container`)
     """

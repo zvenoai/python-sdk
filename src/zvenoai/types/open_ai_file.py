@@ -3,13 +3,14 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .open_ai_file_object import OpenAiFileObject
 from .open_ai_file_purpose import OpenAiFilePurpose
 from .open_ai_file_status import OpenAiFileStatus
 
 
-class OpenAiFile(UniversalBaseModel):
+class OpenAiFile(UncheckedBaseModel):
     """
     Файл в формате OpenAI Files API (запрос без заголовка `anthropic-version`)
     """

@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_content_block import AnthropicContentBlock
 from .anthropic_messages_stream_usage import AnthropicMessagesStreamUsage
 
 
-class AnthropicMessagesStreamMessage(UniversalBaseModel):
+class AnthropicMessagesStreamMessage(UncheckedBaseModel):
     """
     Сообщение в событии message_start; итоговые поля приходят позже, в message_delta
     """

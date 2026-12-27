@@ -3,7 +3,8 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .anthropic_content_block import AnthropicContentBlock
 from .anthropic_error_detail import AnthropicErrorDetail
 from .anthropic_messages_stream_delta import AnthropicMessagesStreamDelta
@@ -11,7 +12,7 @@ from .anthropic_messages_stream_message import AnthropicMessagesStreamMessage
 from .anthropic_messages_stream_usage import AnthropicMessagesStreamUsage
 
 
-class AnthropicMessagesStreamEvent(UniversalBaseModel):
+class AnthropicMessagesStreamEvent(UncheckedBaseModel):
     """
     Событие потока Anthropic Messages (message_start, content_block_start, content_block_delta, content_block_stop, message_delta, message_stop, ping, error)
     """

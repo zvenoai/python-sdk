@@ -3,10 +3,11 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 
 
-class VideoPricingRulePublic(UniversalBaseModel):
+class VideoPricingRulePublic(UncheckedBaseModel):
     """
     Pricing rule для одной (resolution, with_audio) комбинации видео-генерации.
         NULL в resolution / with_audio = wildcard (применяется к любому значению).

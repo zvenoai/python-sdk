@@ -10,6 +10,10 @@
 - An error that arrives inside a 200 response of a long non-streaming request is raised as its usual error class and retried like any other error status. Before, it was a `ParsingError`.
 - The default timeout is 10 minutes instead of 60 seconds, so long generations are not cut off.
 - Every POST carries an `Idempotency-Key`, the same one on retries: a retried `videos.create` returns the first job instead of paying for a second video.
+- `audio.transcribe`: `timestamp_granularities`, `include`, `known_speaker_names` and `known_speaker_references` are lists and take effect. Before, they were sent under names the API does not read.
+- `images.generate_stream`: image streaming with typed events: partial images, the finished image and an error.
+- Transcription `usage.seconds` accepts fractions of a second.
+- Responses are no longer rejected when the API omits a field, sends `null` or another type: `responses.send` with a tool call and `embeddings.generate(encoding_format="base64")` failed after the request had been paid for.
 
 ## 0.2.0
 

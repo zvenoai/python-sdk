@@ -3,14 +3,15 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .audio_token_log_prob import AudioTokenLogProb
 from .audio_usage import AudioUsage
 from .transcription_segment import TranscriptionSegment
 from .transcription_word import TranscriptionWord
 
 
-class AudioTranscriptionResponse(UniversalBaseModel):
+class AudioTranscriptionResponse(UncheckedBaseModel):
     """
     Ответ транскрипции аудио
     """

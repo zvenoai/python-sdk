@@ -11,9 +11,10 @@ from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.http_sse._api import EventSource
 from ..core.idempotency import generate_idempotency_key
 from ..core.parse_error import ParsingError
-from ..core.pydantic_utilities import parse_obj_as, parse_sse_obj
+from ..core.pydantic_utilities import parse_sse_obj
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
+from ..core.unchecked_base_model import construct_type
 from ..errors.bad_gateway_error import BadGatewayError
 from ..errors.bad_request_error import BadRequestError
 from ..errors.content_too_large_error import ContentTooLargeError
@@ -327,7 +328,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -338,7 +339,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -349,7 +350,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 ErrorResponse,
-                                parse_obj_as(
+                                construct_type(
                                     type_=ErrorResponse,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -360,7 +361,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -371,7 +372,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 ErrorResponse,
-                                parse_obj_as(
+                                construct_type(
                                     type_=ErrorResponse,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -382,7 +383,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -393,7 +394,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -404,7 +405,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -415,7 +416,7 @@ class RawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -680,7 +681,7 @@ class RawChatClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ChatCompletionResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=ChatCompletionResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -691,7 +692,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -702,7 +703,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -713,7 +714,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
-                        parse_obj_as(
+                        construct_type(
                             type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -724,7 +725,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -735,7 +736,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
-                        parse_obj_as(
+                        construct_type(
                             type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -746,7 +747,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -757,7 +758,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -768,7 +769,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -779,7 +780,7 @@ class RawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1078,7 +1079,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1089,7 +1090,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1100,7 +1101,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 ErrorResponse,
-                                parse_obj_as(
+                                construct_type(
                                     type_=ErrorResponse,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1111,7 +1112,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1122,7 +1123,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 ErrorResponse,
-                                parse_obj_as(
+                                construct_type(
                                     type_=ErrorResponse,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1133,7 +1134,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1144,7 +1145,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1155,7 +1156,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1166,7 +1167,7 @@ class AsyncRawChatClient:
                             headers=dict(_response.headers),
                             body=typing.cast(
                                 typing.Any,
-                                parse_obj_as(
+                                construct_type(
                                     type_=typing.Any,  # type: ignore
                                     object_=_response.json(),
                                 ),
@@ -1431,7 +1432,7 @@ class AsyncRawChatClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ChatCompletionResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=ChatCompletionResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -1442,7 +1443,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1453,7 +1454,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1464,7 +1465,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
-                        parse_obj_as(
+                        construct_type(
                             type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1475,7 +1476,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1486,7 +1487,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
-                        parse_obj_as(
+                        construct_type(
                             type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1497,7 +1498,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1508,7 +1509,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1519,7 +1520,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
@@ -1530,7 +1531,7 @@ class AsyncRawChatClient:
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
-                        parse_obj_as(
+                        construct_type(
                             type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),

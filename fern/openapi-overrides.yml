@@ -21,6 +21,47 @@ components:
         error:
           $ref: '#/components/schemas/StreamErrorObject'
           description: Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason "error"; HTTP-статус уже 200
+    AudioUsage:
+      properties:
+        seconds: {type: number, format: double}
+    RoutesAudioTranscriptionMultipart:
+      # API читает списки только по именам со скобками; без них параметр молча не действует
+      properties:
+        timestamp_granularities: null
+        timestamp_granularities[]:
+          type: array
+          items: {type: string}
+          x-fern-property-name: timestamp_granularities
+          description: 'Гранулярность временных меток: segment, word'
+        include: null
+        include[]:
+          type: array
+          items: {type: string}
+          x-fern-property-name: include
+          description: Дополнительные данные в ответе, например logprobs
+        known_speaker_names: null
+        known_speaker_names[]:
+          type: array
+          items: {type: string}
+          x-fern-property-name: known_speaker_names
+          description: Известные имена говорящих (для диаризации)
+        known_speaker_references: null
+        known_speaker_references[]:
+          type: array
+          items: {type: string}
+          x-fern-property-name: known_speaker_references
+          description: Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names
+    ImageGenerationStreamEvent:
+      type: object
+      description: Событие потока картинок — промежуточная картинка (есть partial_image_index), готовая (есть created) или ошибка (есть message)
+      properties:
+        partial_image_index: {type: integer, description: Номер промежуточной картинки}
+        b64_json: {type: string, description: Картинка в base64}
+        created: {type: integer, format: int64, description: Время создания (Unix timestamp); приходит с готовой картинкой}
+        media_type: {type: string, description: 'Тип картинки, например image/png'}
+        usage: {$ref: '#/components/schemas/ImageGenerationUsage'}
+        message: {type: string, description: Текст ошибки. HTTP-статус к этому моменту уже 200}
+        code: {description: Код ошибки поставщика}
     AnthropicMessagesStreamEvent:
       type: object
       description: Событие потока Anthropic Messages (message_start, content_block_start, content_block_delta, content_block_stop, message_delta, message_stop, ping, error)
@@ -157,7 +198,17 @@ paths:
   /v1/containers/{container_id}/files/{file_id}/promote:
     post: {x-fern-sdk-group-name: [containers, files], x-fern-sdk-method-name: promote}
   /v1/images:
-    post: {x-fern-sdk-group-name: images, x-fern-sdk-method-name: generate}
+    post:
+      x-fern-sdk-group-name: images
+      x-fern-sdk-method-name: generate
+      x-fern-streaming:
+        stream-condition: $request.stream
+        format: sse
+        terminator: '[DONE]'
+        response:
+          $ref: '#/components/schemas/ImageGenerationResponse'
+        response-stream:
+          $ref: '#/components/schemas/ImageGenerationStreamEvent'
   /v1/images/generations:
     post: {x-fern-sdk-group-name: images, x-fern-sdk-method-name: create_generation}
   /v1/audio/transcriptions:

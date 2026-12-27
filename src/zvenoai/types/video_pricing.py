@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .video_pricing_rule_public import VideoPricingRulePublic
 
 
-class VideoPricing(UniversalBaseModel):
+class VideoPricing(UncheckedBaseModel):
     """
     Видео-генерация: набор правил per (resolution, with_audio) variant.
         Применимо к моделям с output_modalities включающим "video".

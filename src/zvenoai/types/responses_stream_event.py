@@ -3,7 +3,8 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .responses_content_part import ResponsesContentPart
 from .responses_error import ResponsesError
 from .responses_output_item import ResponsesOutputItem
@@ -11,7 +12,7 @@ from .responses_stream_event_response import ResponsesStreamEventResponse
 from .responses_usage import ResponsesUsage
 
 
-class ResponsesStreamEvent(UniversalBaseModel):
+class ResponsesStreamEvent(UncheckedBaseModel):
     """
     SSE событие Responses API.
 

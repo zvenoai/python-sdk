@@ -3,13 +3,14 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .video_image_url import VideoImageUrl
 from .video_input_reference_type import VideoInputReferenceType
 from .video_reference_url import VideoReferenceUrl
 
 
-class VideoInputReference(UniversalBaseModel):
+class VideoInputReference(UncheckedBaseModel):
     """
     Референс для guide генерации. type=image_url требует image_url, type=video_url требует video_url.
     Видео на входе принимают не все модели; длительность входного ролика оплачивается вместе с генерацией.

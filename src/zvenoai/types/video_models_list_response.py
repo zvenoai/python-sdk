@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .video_model_response import VideoModelResponse
 
 
-class VideoModelsListResponse(UniversalBaseModel):
+class VideoModelsListResponse(UncheckedBaseModel):
     """
     Ответ списка видеомоделей (GET /v1/videos/models)
     """

@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .video_provider_max_price import VideoProviderMaxPrice
 
 
-class VideoProviderPreferences(UniversalBaseModel):
+class VideoProviderPreferences(UncheckedBaseModel):
     """
     Routing knobs для multi-provider видеогенерации (compatible with the router).
     Без preferences default selection = weighted random по inverse-square-of-price,

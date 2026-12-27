@@ -3,11 +3,12 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .container_expires_after_anchor import ContainerExpiresAfterAnchor
 
 
-class ContainerExpiresAfter(UniversalBaseModel):
+class ContainerExpiresAfter(UncheckedBaseModel):
     """
     Срок жизни контейнера после последней активности (формат OpenAI)
     """

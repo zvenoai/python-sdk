@@ -3,12 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .embedding_object import EmbeddingObject
 from .embeddings_usage import EmbeddingsUsage
 
 
-class EmbeddingsResponse(UniversalBaseModel):
+class EmbeddingsResponse(UncheckedBaseModel):
     """
     Ответ на генерацию embeddings (POST /v1/embeddings)
     """

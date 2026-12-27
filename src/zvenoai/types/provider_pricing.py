@@ -3,7 +3,8 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .image_price import ImagePrice
 from .per_request_pricing import PerRequestPricing
 from .pricing_details import PricingDetails
@@ -11,7 +12,7 @@ from .variable_pricing_api import VariablePricingApi
 from .video_pricing import VideoPricing
 
 
-class ProviderPricing(UniversalBaseModel):
+class ProviderPricing(UncheckedBaseModel):
     """
     Provider pricing (base + variable tiers + per-request + video)
     """

@@ -3,10 +3,11 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 
 
-class ErrorObject(UniversalBaseModel):
+class ErrorObject(UncheckedBaseModel):
     """
     Error body. code — целое число, совпадающее с HTTP status. message —
     человекочитаемое сообщение. metadata — необязательный context (provider

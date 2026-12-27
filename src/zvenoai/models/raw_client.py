@@ -8,8 +8,8 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.jsonable_encoder import encode_path_param
 from ..core.parse_error import ParsingError
-from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
+from ..core.unchecked_base_model import construct_type
 from ..types.model_providers_response import ModelProvidersResponse
 from ..types.models_list_response import ModelsListResponse
 from pydantic import ValidationError
@@ -100,7 +100,7 @@ class RawModelsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ModelsListResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=ModelsListResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -150,7 +150,7 @@ class RawModelsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ModelProvidersResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=ModelProvidersResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -251,7 +251,7 @@ class AsyncRawModelsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ModelsListResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=ModelsListResponse,  # type: ignore
                         object_=_response.json(),
                     ),
@@ -301,7 +301,7 @@ class AsyncRawModelsClient:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
                     ModelProvidersResponse,
-                    parse_obj_as(
+                    construct_type(
                         type_=ModelProvidersResponse,  # type: ignore
                         object_=_response.json(),
                     ),

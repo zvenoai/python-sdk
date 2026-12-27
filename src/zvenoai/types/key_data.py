@@ -4,13 +4,14 @@ import datetime as dt
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.pydantic_utilities import IS_PYDANTIC_V2
+from ..core.unchecked_base_model import UncheckedBaseModel
 from .key_data_currency import KeyDataCurrency
 from .key_data_limit_reset import KeyDataLimitReset
 from .key_rate_limit import KeyRateLimit
 
 
-class KeyData(UniversalBaseModel):
+class KeyData(UncheckedBaseModel):
     """
     Лимит и расход текущего API-ключа. Все денежные суммы — числа JSON в рублях.
     """
