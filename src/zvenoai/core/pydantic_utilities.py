@@ -162,17 +162,9 @@ def parse_sse_obj(sse: "ServerSentEvent", type_: Type[T]) -> T:
     sse_event = asdict(sse)
     data_value = sse_event.get("data")
     if isinstance(data_value, str) and data_value:
-        try:
-            parsed_data = json.loads(data_value)
-            from .unchecked_base_model import construct_type
+        from .unchecked_base_model import construct_type
 
-            return cast(T, construct_type(type_=type_, object_=parsed_data))
-        except json.JSONDecodeError as e:
-            _logger.warning(
-                "Failed to parse SSE data field as JSON: %s, data: %s",
-                e,
-                data_value[:100] if len(data_value) > 100 else data_value,
-            )
+        return cast(T, construct_type(type_=type_, object_=json.loads(data_value)))
     return parse_obj_as(type_, sse_event)
 
 
@@ -540,3 +532,8 @@ def _get_field_default(field: PydanticField) -> Any:
             return None
         return value
     return value
+
+
+def log_skipped_event(error: Exception, sse: "ServerSentEvent") -> None:
+    """Report a stream event that could not be parsed, without its content."""
+    _logger.warning("Skipping malformed stream event: %s, %d characters", type(error).__name__, len(sse.data))

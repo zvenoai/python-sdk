@@ -19,6 +19,7 @@
 - Model providers list `routes`: the vendors behind a provider with their prices. The `endpoints` field is gone, the API never filled it. Responses results carry `service_tier`, `reasoning`, `text`, `tool_choice`, `parallel_tool_calls` and `truncation`.
 - Types: dictionaries in arguments, as in the README, pass type checkers; model objects are still accepted. Before, editors marked `messages=[{...}]` as an error. `client.chat` and other method groups have types in mypy.
 - Streaming no longer drops chunks in which a required field is missing or `null`; they used to be skipped with a log warning.
+- A malformed stream event is reported once by the `zvenoai` logger, without its content. Before, the text of the answer got into the application log through the root logger.
 
 ## 0.2.0
 
