@@ -18,9 +18,11 @@ from ..errors.payment_required_error import PaymentRequiredError
 from ..errors.service_unavailable_error import ServiceUnavailableError
 from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
-from ..types.error_response import ErrorResponse
+from ..requests.provider_preferences import ProviderPreferencesParams
 from ..types.provider_preferences import ProviderPreferences
+from ..types.error_response import ErrorResponse
 from ..types.rerank_response import RerankResponse
+from .requests.rerank_request_documents_item import RerankRequestDocumentsItemParams
 from .types.rerank_request_documents_item import RerankRequestDocumentsItem
 from pydantic import ValidationError
 
@@ -37,9 +39,9 @@ class RawRerankClient:
         *,
         model: str,
         query: str,
-        documents: typing.Sequence[RerankRequestDocumentsItem],
+        documents: typing.Sequence[typing.Union[RerankRequestDocumentsItem, RerankRequestDocumentsItemParams]],
         top_n: typing.Optional[int] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[RerankResponse]:
         """
@@ -61,13 +63,13 @@ class RawRerankClient:
         query : str
             Поисковый запрос.
 
-        documents : typing.Sequence[RerankRequestDocumentsItem]
+        documents : typing.Sequence[RerankRequestDocumentsItemParams]
             Непустой список строк или документов с текстом и/или изображением.
 
         top_n : typing.Optional[int]
             Число результатов: от 1 до количества входных документов включительно.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера.
 
         request_options : typing.Optional[RequestOptions]
@@ -85,11 +87,11 @@ class RawRerankClient:
                 "model": model,
                 "query": query,
                 "documents": convert_and_respect_annotation_metadata(
-                    object_=documents, annotation=typing.Sequence[RerankRequestDocumentsItem], direction="write"
+                    object_=documents, annotation=typing.Sequence[RerankRequestDocumentsItemParams], direction="write"
                 ),
                 "top_n": top_n,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
             },
             headers={
@@ -205,9 +207,9 @@ class AsyncRawRerankClient:
         *,
         model: str,
         query: str,
-        documents: typing.Sequence[RerankRequestDocumentsItem],
+        documents: typing.Sequence[typing.Union[RerankRequestDocumentsItem, RerankRequestDocumentsItemParams]],
         top_n: typing.Optional[int] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[RerankResponse]:
         """
@@ -229,13 +231,13 @@ class AsyncRawRerankClient:
         query : str
             Поисковый запрос.
 
-        documents : typing.Sequence[RerankRequestDocumentsItem]
+        documents : typing.Sequence[RerankRequestDocumentsItemParams]
             Непустой список строк или документов с текстом и/или изображением.
 
         top_n : typing.Optional[int]
             Число результатов: от 1 до количества входных документов включительно.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера.
 
         request_options : typing.Optional[RequestOptions]
@@ -253,11 +255,11 @@ class AsyncRawRerankClient:
                 "model": model,
                 "query": query,
                 "documents": convert_and_respect_annotation_metadata(
-                    object_=documents, annotation=typing.Sequence[RerankRequestDocumentsItem], direction="write"
+                    object_=documents, annotation=typing.Sequence[RerankRequestDocumentsItemParams], direction="write"
                 ),
                 "top_n": top_n,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
             },
             headers={

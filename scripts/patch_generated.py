@@ -1,9 +1,10 @@
 """Исправления поверх кода генератора; запускает scripts/generate.sh.
 
-Каждая замена обязана найти ровно ожидаемое число мест: если новая версия генератора
+Каждая замена обязана найти своё место (replace — ровно ожидаемое число мест): если новая версия генератора
 поменяла код, генерация падает, и исправление пересматривают, а не теряют молча.
 """
 import pathlib
+import re
 import shutil
 import sys
 
@@ -64,4 +65,43 @@ replace(
     "from .force_multipart import FORCE_MULTIPART\n",
     "from .error_status import restore_error_status\nfrom .force_multipart import FORCE_MULTIPART\n",
     1,
+)
+
+
+def edit(paths: "list[pathlib.Path]", change, what: str) -> None:
+    total = 0
+    for path in paths:
+        text, found = change(path.read_text())
+        path.write_text(text)
+        total += found
+    if total == 0:
+        sys.exit(f"{what}: nothing to change")
+
+
+# Аргументы запроса типизированы словарями, но объекты моделей (например, ответ,
+# возвращаемый в messages) принимаются тоже: разрешаем в сигнатурах оба вида.
+def accept_models(text: str) -> "tuple[str, int]":
+    text = re.sub(
+        r"^from (\.+)requests\.(\w+) import (\w+)Params$",
+        r"from \1requests.\2 import \3Params\nfrom \1types.\2 import \3",
+        text,
+        flags=re.M,
+    )
+    return re.subn(
+        r"^(        \w+: .*?)\b(\w+)Params\b(.*,)$", r"\1typing.Union[\2, \2Params]\3", text, flags=re.M
+    )
+
+
+clients = sorted([*SRC.rglob("client.py"), *SRC.rglob("raw_client.py")])
+edit(clients, accept_models, "request arguments")
+
+# Без типа результата mypy считает группы методов (client.chat) за Any.
+edit(
+    clients,
+    lambda text: re.subn(
+        r"(    @property\n    def \w+\(self\)):\n(        if self\._\w+ is None:\n            from \S+ import (\w+))",
+        r'\1 -> "\3":\n\2',
+        text,
+    ),
+    "resource properties",
 )

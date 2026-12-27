@@ -4,16 +4,24 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..requests.anthropic_cache_control import AnthropicCacheControlParams
 from ..types.anthropic_cache_control import AnthropicCacheControl
+from ..requests.provider_preferences import ProviderPreferencesParams
 from ..types.provider_preferences import ProviderPreferences
+from ..requests.responses_reasoning_config import ResponsesReasoningConfigParams
 from ..types.responses_reasoning_config import ResponsesReasoningConfig
+from ..requests.responses_text_config import ResponsesTextConfigParams
+from ..types.responses_text_config import ResponsesTextConfig
 from ..types.responses_response import ResponsesResponse
 from ..types.responses_stream_event import ResponsesStreamEvent
-from ..types.responses_text_config import ResponsesTextConfig
 from .raw_client import AsyncRawResponsesClient, RawResponsesClient
+from .requests.send_responses_request_stop import SendResponsesRequestStopParams
 from .types.send_responses_request_stop import SendResponsesRequestStop
+from .requests.send_responses_request_truncation import SendResponsesRequestTruncationParams
 from .types.send_responses_request_truncation import SendResponsesRequestTruncation
+from .requests.send_responses_stream_request_stop import SendResponsesStreamRequestStopParams
 from .types.send_responses_stream_request_stop import SendResponsesStreamRequestStop
+from .requests.send_responses_stream_request_truncation import SendResponsesStreamRequestTruncationParams
 from .types.send_responses_stream_request_truncation import SendResponsesStreamRequestTruncation
 
 # this is used as the default value for optional parameters
@@ -46,19 +54,19 @@ class ResponsesClient:
         top_p: typing.Optional[float] = OMIT,
         tools: typing.Optional[typing.Any] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        text: typing.Optional[ResponsesTextConfig] = OMIT,
-        reasoning: typing.Optional[ResponsesReasoningConfig] = OMIT,
+        text: typing.Optional[typing.Union[ResponsesTextConfig, ResponsesTextConfigParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ResponsesReasoningConfig, ResponsesReasoningConfigParams]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[SendResponsesStreamRequestTruncation] = OMIT,
+        truncation: typing.Optional[typing.Union[SendResponsesStreamRequestTruncation, SendResponsesStreamRequestTruncationParams]] = OMIT,
         user: typing.Optional[str] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         parallel_tool_calls: typing.Optional[bool] = OMIT,
         prompt_cache_key: typing.Optional[str] = OMIT,
         session_id: typing.Optional[str] = OMIT,
@@ -73,7 +81,7 @@ class ResponsesClient:
         top_k: typing.Optional[int] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        stop: typing.Optional[SendResponsesStreamRequestStop] = OMIT,
+        stop: typing.Optional[typing.Union[SendResponsesStreamRequestStop, SendResponsesStreamRequestStopParams]] = OMIT,
         background: typing.Optional[bool] = OMIT,
         conversation: typing.Optional[typing.Any] = OMIT,
         stream_options: typing.Optional[typing.Any] = OMIT,
@@ -132,10 +140,10 @@ class ResponsesClient:
         tool_choice : typing.Optional[typing.Any]
             Выбор инструмента ("auto", "required", "none" или объект)
 
-        text : typing.Optional[ResponsesTextConfig]
+        text : typing.Optional[ResponsesTextConfigParams]
             Конфигурация текстового ответа (structured output)
 
-        reasoning : typing.Optional[ResponsesReasoningConfig]
+        reasoning : typing.Optional[ResponsesReasoningConfigParams]
             Настройки reasoning
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -150,13 +158,13 @@ class ResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[SendResponsesStreamRequestTruncation]
+        truncation : typing.Optional[SendResponsesStreamRequestTruncationParams]
             Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
         models : typing.Optional[typing.Sequence[str]]
@@ -168,7 +176,7 @@ class ResponsesClient:
         plugins : typing.Optional[typing.Any]
             Плагины (например, web search: [{"id": "web"}])
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
@@ -217,7 +225,7 @@ class ResponsesClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов
 
-        stop : typing.Optional[SendResponsesStreamRequestStop]
+        stop : typing.Optional[SendResponsesStreamRequestStopParams]
             Стоп-последовательности: строка или массив строк
 
         background : typing.Optional[bool]
@@ -307,19 +315,19 @@ class ResponsesClient:
         top_p: typing.Optional[float] = OMIT,
         tools: typing.Optional[typing.Any] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        text: typing.Optional[ResponsesTextConfig] = OMIT,
-        reasoning: typing.Optional[ResponsesReasoningConfig] = OMIT,
+        text: typing.Optional[typing.Union[ResponsesTextConfig, ResponsesTextConfigParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ResponsesReasoningConfig, ResponsesReasoningConfigParams]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[SendResponsesRequestTruncation] = OMIT,
+        truncation: typing.Optional[typing.Union[SendResponsesRequestTruncation, SendResponsesRequestTruncationParams]] = OMIT,
         user: typing.Optional[str] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         parallel_tool_calls: typing.Optional[bool] = OMIT,
         prompt_cache_key: typing.Optional[str] = OMIT,
         session_id: typing.Optional[str] = OMIT,
@@ -334,7 +342,7 @@ class ResponsesClient:
         top_k: typing.Optional[int] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        stop: typing.Optional[SendResponsesRequestStop] = OMIT,
+        stop: typing.Optional[typing.Union[SendResponsesRequestStop, SendResponsesRequestStopParams]] = OMIT,
         background: typing.Optional[bool] = OMIT,
         conversation: typing.Optional[typing.Any] = OMIT,
         stream_options: typing.Optional[typing.Any] = OMIT,
@@ -393,10 +401,10 @@ class ResponsesClient:
         tool_choice : typing.Optional[typing.Any]
             Выбор инструмента ("auto", "required", "none" или объект)
 
-        text : typing.Optional[ResponsesTextConfig]
+        text : typing.Optional[ResponsesTextConfigParams]
             Конфигурация текстового ответа (structured output)
 
-        reasoning : typing.Optional[ResponsesReasoningConfig]
+        reasoning : typing.Optional[ResponsesReasoningConfigParams]
             Настройки reasoning
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -411,13 +419,13 @@ class ResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[SendResponsesRequestTruncation]
+        truncation : typing.Optional[SendResponsesRequestTruncationParams]
             Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
         models : typing.Optional[typing.Sequence[str]]
@@ -429,7 +437,7 @@ class ResponsesClient:
         plugins : typing.Optional[typing.Any]
             Плагины (например, web search: [{"id": "web"}])
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
@@ -478,7 +486,7 @@ class ResponsesClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов
 
-        stop : typing.Optional[SendResponsesRequestStop]
+        stop : typing.Optional[SendResponsesRequestStopParams]
             Стоп-последовательности: строка или массив строк
 
         background : typing.Optional[bool]
@@ -582,19 +590,19 @@ class AsyncResponsesClient:
         top_p: typing.Optional[float] = OMIT,
         tools: typing.Optional[typing.Any] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        text: typing.Optional[ResponsesTextConfig] = OMIT,
-        reasoning: typing.Optional[ResponsesReasoningConfig] = OMIT,
+        text: typing.Optional[typing.Union[ResponsesTextConfig, ResponsesTextConfigParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ResponsesReasoningConfig, ResponsesReasoningConfigParams]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[SendResponsesStreamRequestTruncation] = OMIT,
+        truncation: typing.Optional[typing.Union[SendResponsesStreamRequestTruncation, SendResponsesStreamRequestTruncationParams]] = OMIT,
         user: typing.Optional[str] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         parallel_tool_calls: typing.Optional[bool] = OMIT,
         prompt_cache_key: typing.Optional[str] = OMIT,
         session_id: typing.Optional[str] = OMIT,
@@ -609,7 +617,7 @@ class AsyncResponsesClient:
         top_k: typing.Optional[int] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        stop: typing.Optional[SendResponsesStreamRequestStop] = OMIT,
+        stop: typing.Optional[typing.Union[SendResponsesStreamRequestStop, SendResponsesStreamRequestStopParams]] = OMIT,
         background: typing.Optional[bool] = OMIT,
         conversation: typing.Optional[typing.Any] = OMIT,
         stream_options: typing.Optional[typing.Any] = OMIT,
@@ -668,10 +676,10 @@ class AsyncResponsesClient:
         tool_choice : typing.Optional[typing.Any]
             Выбор инструмента ("auto", "required", "none" или объект)
 
-        text : typing.Optional[ResponsesTextConfig]
+        text : typing.Optional[ResponsesTextConfigParams]
             Конфигурация текстового ответа (structured output)
 
-        reasoning : typing.Optional[ResponsesReasoningConfig]
+        reasoning : typing.Optional[ResponsesReasoningConfigParams]
             Настройки reasoning
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -686,13 +694,13 @@ class AsyncResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[SendResponsesStreamRequestTruncation]
+        truncation : typing.Optional[SendResponsesStreamRequestTruncationParams]
             Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
         models : typing.Optional[typing.Sequence[str]]
@@ -704,7 +712,7 @@ class AsyncResponsesClient:
         plugins : typing.Optional[typing.Any]
             Плагины (например, web search: [{"id": "web"}])
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
@@ -753,7 +761,7 @@ class AsyncResponsesClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов
 
-        stop : typing.Optional[SendResponsesStreamRequestStop]
+        stop : typing.Optional[SendResponsesStreamRequestStopParams]
             Стоп-последовательности: строка или массив строк
 
         background : typing.Optional[bool]
@@ -852,19 +860,19 @@ class AsyncResponsesClient:
         top_p: typing.Optional[float] = OMIT,
         tools: typing.Optional[typing.Any] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        text: typing.Optional[ResponsesTextConfig] = OMIT,
-        reasoning: typing.Optional[ResponsesReasoningConfig] = OMIT,
+        text: typing.Optional[typing.Union[ResponsesTextConfig, ResponsesTextConfigParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ResponsesReasoningConfig, ResponsesReasoningConfigParams]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[SendResponsesRequestTruncation] = OMIT,
+        truncation: typing.Optional[typing.Union[SendResponsesRequestTruncation, SendResponsesRequestTruncationParams]] = OMIT,
         user: typing.Optional[str] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         parallel_tool_calls: typing.Optional[bool] = OMIT,
         prompt_cache_key: typing.Optional[str] = OMIT,
         session_id: typing.Optional[str] = OMIT,
@@ -879,7 +887,7 @@ class AsyncResponsesClient:
         top_k: typing.Optional[int] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        stop: typing.Optional[SendResponsesRequestStop] = OMIT,
+        stop: typing.Optional[typing.Union[SendResponsesRequestStop, SendResponsesRequestStopParams]] = OMIT,
         background: typing.Optional[bool] = OMIT,
         conversation: typing.Optional[typing.Any] = OMIT,
         stream_options: typing.Optional[typing.Any] = OMIT,
@@ -938,10 +946,10 @@ class AsyncResponsesClient:
         tool_choice : typing.Optional[typing.Any]
             Выбор инструмента ("auto", "required", "none" или объект)
 
-        text : typing.Optional[ResponsesTextConfig]
+        text : typing.Optional[ResponsesTextConfigParams]
             Конфигурация текстового ответа (structured output)
 
-        reasoning : typing.Optional[ResponsesReasoningConfig]
+        reasoning : typing.Optional[ResponsesReasoningConfigParams]
             Настройки reasoning
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -956,13 +964,13 @@ class AsyncResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[SendResponsesRequestTruncation]
+        truncation : typing.Optional[SendResponsesRequestTruncationParams]
             Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
         models : typing.Optional[typing.Sequence[str]]
@@ -974,7 +982,7 @@ class AsyncResponsesClient:
         plugins : typing.Optional[typing.Any]
             Плагины (например, web search: [{"id": "web"}])
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
@@ -1023,7 +1031,7 @@ class AsyncResponsesClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов
 
-        stop : typing.Optional[SendResponsesRequestStop]
+        stop : typing.Optional[SendResponsesRequestStopParams]
             Стоп-последовательности: строка или массив строк
 
         background : typing.Optional[bool]

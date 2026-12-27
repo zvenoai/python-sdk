@@ -33,7 +33,7 @@ Issues = "https://github.com/zvenoai/python-sdk/issues"
 Changelog = "https://github.com/zvenoai/python-sdk/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+dev = ["mypy>=1.15", "pytest>=8", "pytest-asyncio>=0.23"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/zvenoai"]

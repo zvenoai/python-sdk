@@ -24,16 +24,24 @@ from ..errors.request_timeout_error import RequestTimeoutError
 from ..errors.service_unavailable_error import ServiceUnavailableError
 from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
+from ..requests.anthropic_cache_control import AnthropicCacheControlParams
 from ..types.anthropic_cache_control import AnthropicCacheControl
-from ..types.error_response import ErrorResponse
+from ..requests.provider_preferences import ProviderPreferencesParams
 from ..types.provider_preferences import ProviderPreferences
+from ..requests.responses_reasoning_config import ResponsesReasoningConfigParams
 from ..types.responses_reasoning_config import ResponsesReasoningConfig
+from ..requests.responses_text_config import ResponsesTextConfigParams
+from ..types.responses_text_config import ResponsesTextConfig
+from ..types.error_response import ErrorResponse
 from ..types.responses_response import ResponsesResponse
 from ..types.responses_stream_event import ResponsesStreamEvent
-from ..types.responses_text_config import ResponsesTextConfig
+from .requests.send_responses_request_stop import SendResponsesRequestStopParams
 from .types.send_responses_request_stop import SendResponsesRequestStop
+from .requests.send_responses_request_truncation import SendResponsesRequestTruncationParams
 from .types.send_responses_request_truncation import SendResponsesRequestTruncation
+from .requests.send_responses_stream_request_stop import SendResponsesStreamRequestStopParams
 from .types.send_responses_stream_request_stop import SendResponsesStreamRequestStop
+from .requests.send_responses_stream_request_truncation import SendResponsesStreamRequestTruncationParams
 from .types.send_responses_stream_request_truncation import SendResponsesStreamRequestTruncation
 from pydantic import ValidationError
 
@@ -57,19 +65,19 @@ class RawResponsesClient:
         top_p: typing.Optional[float] = OMIT,
         tools: typing.Optional[typing.Any] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        text: typing.Optional[ResponsesTextConfig] = OMIT,
-        reasoning: typing.Optional[ResponsesReasoningConfig] = OMIT,
+        text: typing.Optional[typing.Union[ResponsesTextConfig, ResponsesTextConfigParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ResponsesReasoningConfig, ResponsesReasoningConfigParams]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[SendResponsesStreamRequestTruncation] = OMIT,
+        truncation: typing.Optional[typing.Union[SendResponsesStreamRequestTruncation, SendResponsesStreamRequestTruncationParams]] = OMIT,
         user: typing.Optional[str] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         parallel_tool_calls: typing.Optional[bool] = OMIT,
         prompt_cache_key: typing.Optional[str] = OMIT,
         session_id: typing.Optional[str] = OMIT,
@@ -84,7 +92,7 @@ class RawResponsesClient:
         top_k: typing.Optional[int] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        stop: typing.Optional[SendResponsesStreamRequestStop] = OMIT,
+        stop: typing.Optional[typing.Union[SendResponsesStreamRequestStop, SendResponsesStreamRequestStopParams]] = OMIT,
         background: typing.Optional[bool] = OMIT,
         conversation: typing.Optional[typing.Any] = OMIT,
         stream_options: typing.Optional[typing.Any] = OMIT,
@@ -143,10 +151,10 @@ class RawResponsesClient:
         tool_choice : typing.Optional[typing.Any]
             Выбор инструмента ("auto", "required", "none" или объект)
 
-        text : typing.Optional[ResponsesTextConfig]
+        text : typing.Optional[ResponsesTextConfigParams]
             Конфигурация текстового ответа (structured output)
 
-        reasoning : typing.Optional[ResponsesReasoningConfig]
+        reasoning : typing.Optional[ResponsesReasoningConfigParams]
             Настройки reasoning
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -161,13 +169,13 @@ class RawResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[SendResponsesStreamRequestTruncation]
+        truncation : typing.Optional[SendResponsesStreamRequestTruncationParams]
             Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
         models : typing.Optional[typing.Sequence[str]]
@@ -179,7 +187,7 @@ class RawResponsesClient:
         plugins : typing.Optional[typing.Any]
             Плагины (например, web search: [{"id": "web"}])
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
@@ -228,7 +236,7 @@ class RawResponsesClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов
 
-        stop : typing.Optional[SendResponsesStreamRequestStop]
+        stop : typing.Optional[SendResponsesStreamRequestStopParams]
             Стоп-последовательности: строка или массив строк
 
         background : typing.Optional[bool]
@@ -264,27 +272,27 @@ class RawResponsesClient:
                 "tools": tools,
                 "tool_choice": tool_choice,
                 "text": convert_and_respect_annotation_metadata(
-                    object_=text, annotation=ResponsesTextConfig, direction="write"
+                    object_=text, annotation=ResponsesTextConfigParams, direction="write"
                 ),
                 "reasoning": convert_and_respect_annotation_metadata(
-                    object_=reasoning, annotation=ResponsesReasoningConfig, direction="write"
+                    object_=reasoning, annotation=ResponsesReasoningConfigParams, direction="write"
                 ),
                 "metadata": metadata,
                 "store": store,
                 "include": include,
                 "previous_response_id": previous_response_id,
                 "truncation": convert_and_respect_annotation_metadata(
-                    object_=truncation, annotation=SendResponsesStreamRequestTruncation, direction="write"
+                    object_=truncation, annotation=SendResponsesStreamRequestTruncationParams, direction="write"
                 ),
                 "user": user,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "models": models,
                 "verbosity": verbosity,
                 "plugins": plugins,
                 "cache_control": convert_and_respect_annotation_metadata(
-                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                    object_=cache_control, annotation=AnthropicCacheControlParams, direction="write"
                 ),
                 "parallel_tool_calls": parallel_tool_calls,
                 "prompt_cache_key": prompt_cache_key,
@@ -301,7 +309,7 @@ class RawResponsesClient:
                 "frequency_penalty": frequency_penalty,
                 "presence_penalty": presence_penalty,
                 "stop": convert_and_respect_annotation_metadata(
-                    object_=stop, annotation=SendResponsesStreamRequestStop, direction="write"
+                    object_=stop, annotation=SendResponsesStreamRequestStopParams, direction="write"
                 ),
                 "background": background,
                 "conversation": conversation,
@@ -476,19 +484,19 @@ class RawResponsesClient:
         top_p: typing.Optional[float] = OMIT,
         tools: typing.Optional[typing.Any] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        text: typing.Optional[ResponsesTextConfig] = OMIT,
-        reasoning: typing.Optional[ResponsesReasoningConfig] = OMIT,
+        text: typing.Optional[typing.Union[ResponsesTextConfig, ResponsesTextConfigParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ResponsesReasoningConfig, ResponsesReasoningConfigParams]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[SendResponsesRequestTruncation] = OMIT,
+        truncation: typing.Optional[typing.Union[SendResponsesRequestTruncation, SendResponsesRequestTruncationParams]] = OMIT,
         user: typing.Optional[str] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         parallel_tool_calls: typing.Optional[bool] = OMIT,
         prompt_cache_key: typing.Optional[str] = OMIT,
         session_id: typing.Optional[str] = OMIT,
@@ -503,7 +511,7 @@ class RawResponsesClient:
         top_k: typing.Optional[int] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        stop: typing.Optional[SendResponsesRequestStop] = OMIT,
+        stop: typing.Optional[typing.Union[SendResponsesRequestStop, SendResponsesRequestStopParams]] = OMIT,
         background: typing.Optional[bool] = OMIT,
         conversation: typing.Optional[typing.Any] = OMIT,
         stream_options: typing.Optional[typing.Any] = OMIT,
@@ -562,10 +570,10 @@ class RawResponsesClient:
         tool_choice : typing.Optional[typing.Any]
             Выбор инструмента ("auto", "required", "none" или объект)
 
-        text : typing.Optional[ResponsesTextConfig]
+        text : typing.Optional[ResponsesTextConfigParams]
             Конфигурация текстового ответа (structured output)
 
-        reasoning : typing.Optional[ResponsesReasoningConfig]
+        reasoning : typing.Optional[ResponsesReasoningConfigParams]
             Настройки reasoning
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -580,13 +588,13 @@ class RawResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[SendResponsesRequestTruncation]
+        truncation : typing.Optional[SendResponsesRequestTruncationParams]
             Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
         models : typing.Optional[typing.Sequence[str]]
@@ -598,7 +606,7 @@ class RawResponsesClient:
         plugins : typing.Optional[typing.Any]
             Плагины (например, web search: [{"id": "web"}])
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
@@ -647,7 +655,7 @@ class RawResponsesClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов
 
-        stop : typing.Optional[SendResponsesRequestStop]
+        stop : typing.Optional[SendResponsesRequestStopParams]
             Стоп-последовательности: строка или массив строк
 
         background : typing.Optional[bool]
@@ -683,27 +691,27 @@ class RawResponsesClient:
                 "tools": tools,
                 "tool_choice": tool_choice,
                 "text": convert_and_respect_annotation_metadata(
-                    object_=text, annotation=ResponsesTextConfig, direction="write"
+                    object_=text, annotation=ResponsesTextConfigParams, direction="write"
                 ),
                 "reasoning": convert_and_respect_annotation_metadata(
-                    object_=reasoning, annotation=ResponsesReasoningConfig, direction="write"
+                    object_=reasoning, annotation=ResponsesReasoningConfigParams, direction="write"
                 ),
                 "metadata": metadata,
                 "store": store,
                 "include": include,
                 "previous_response_id": previous_response_id,
                 "truncation": convert_and_respect_annotation_metadata(
-                    object_=truncation, annotation=SendResponsesRequestTruncation, direction="write"
+                    object_=truncation, annotation=SendResponsesRequestTruncationParams, direction="write"
                 ),
                 "user": user,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "models": models,
                 "verbosity": verbosity,
                 "plugins": plugins,
                 "cache_control": convert_and_respect_annotation_metadata(
-                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                    object_=cache_control, annotation=AnthropicCacheControlParams, direction="write"
                 ),
                 "parallel_tool_calls": parallel_tool_calls,
                 "prompt_cache_key": prompt_cache_key,
@@ -720,7 +728,7 @@ class RawResponsesClient:
                 "frequency_penalty": frequency_penalty,
                 "presence_penalty": presence_penalty,
                 "stop": convert_and_respect_annotation_metadata(
-                    object_=stop, annotation=SendResponsesRequestStop, direction="write"
+                    object_=stop, annotation=SendResponsesRequestStopParams, direction="write"
                 ),
                 "background": background,
                 "conversation": conversation,
@@ -870,19 +878,19 @@ class AsyncRawResponsesClient:
         top_p: typing.Optional[float] = OMIT,
         tools: typing.Optional[typing.Any] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        text: typing.Optional[ResponsesTextConfig] = OMIT,
-        reasoning: typing.Optional[ResponsesReasoningConfig] = OMIT,
+        text: typing.Optional[typing.Union[ResponsesTextConfig, ResponsesTextConfigParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ResponsesReasoningConfig, ResponsesReasoningConfigParams]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[SendResponsesStreamRequestTruncation] = OMIT,
+        truncation: typing.Optional[typing.Union[SendResponsesStreamRequestTruncation, SendResponsesStreamRequestTruncationParams]] = OMIT,
         user: typing.Optional[str] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         parallel_tool_calls: typing.Optional[bool] = OMIT,
         prompt_cache_key: typing.Optional[str] = OMIT,
         session_id: typing.Optional[str] = OMIT,
@@ -897,7 +905,7 @@ class AsyncRawResponsesClient:
         top_k: typing.Optional[int] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        stop: typing.Optional[SendResponsesStreamRequestStop] = OMIT,
+        stop: typing.Optional[typing.Union[SendResponsesStreamRequestStop, SendResponsesStreamRequestStopParams]] = OMIT,
         background: typing.Optional[bool] = OMIT,
         conversation: typing.Optional[typing.Any] = OMIT,
         stream_options: typing.Optional[typing.Any] = OMIT,
@@ -956,10 +964,10 @@ class AsyncRawResponsesClient:
         tool_choice : typing.Optional[typing.Any]
             Выбор инструмента ("auto", "required", "none" или объект)
 
-        text : typing.Optional[ResponsesTextConfig]
+        text : typing.Optional[ResponsesTextConfigParams]
             Конфигурация текстового ответа (structured output)
 
-        reasoning : typing.Optional[ResponsesReasoningConfig]
+        reasoning : typing.Optional[ResponsesReasoningConfigParams]
             Настройки reasoning
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -974,13 +982,13 @@ class AsyncRawResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[SendResponsesStreamRequestTruncation]
+        truncation : typing.Optional[SendResponsesStreamRequestTruncationParams]
             Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
         models : typing.Optional[typing.Sequence[str]]
@@ -992,7 +1000,7 @@ class AsyncRawResponsesClient:
         plugins : typing.Optional[typing.Any]
             Плагины (например, web search: [{"id": "web"}])
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
@@ -1041,7 +1049,7 @@ class AsyncRawResponsesClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов
 
-        stop : typing.Optional[SendResponsesStreamRequestStop]
+        stop : typing.Optional[SendResponsesStreamRequestStopParams]
             Стоп-последовательности: строка или массив строк
 
         background : typing.Optional[bool]
@@ -1077,27 +1085,27 @@ class AsyncRawResponsesClient:
                 "tools": tools,
                 "tool_choice": tool_choice,
                 "text": convert_and_respect_annotation_metadata(
-                    object_=text, annotation=ResponsesTextConfig, direction="write"
+                    object_=text, annotation=ResponsesTextConfigParams, direction="write"
                 ),
                 "reasoning": convert_and_respect_annotation_metadata(
-                    object_=reasoning, annotation=ResponsesReasoningConfig, direction="write"
+                    object_=reasoning, annotation=ResponsesReasoningConfigParams, direction="write"
                 ),
                 "metadata": metadata,
                 "store": store,
                 "include": include,
                 "previous_response_id": previous_response_id,
                 "truncation": convert_and_respect_annotation_metadata(
-                    object_=truncation, annotation=SendResponsesStreamRequestTruncation, direction="write"
+                    object_=truncation, annotation=SendResponsesStreamRequestTruncationParams, direction="write"
                 ),
                 "user": user,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "models": models,
                 "verbosity": verbosity,
                 "plugins": plugins,
                 "cache_control": convert_and_respect_annotation_metadata(
-                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                    object_=cache_control, annotation=AnthropicCacheControlParams, direction="write"
                 ),
                 "parallel_tool_calls": parallel_tool_calls,
                 "prompt_cache_key": prompt_cache_key,
@@ -1114,7 +1122,7 @@ class AsyncRawResponsesClient:
                 "frequency_penalty": frequency_penalty,
                 "presence_penalty": presence_penalty,
                 "stop": convert_and_respect_annotation_metadata(
-                    object_=stop, annotation=SendResponsesStreamRequestStop, direction="write"
+                    object_=stop, annotation=SendResponsesStreamRequestStopParams, direction="write"
                 ),
                 "background": background,
                 "conversation": conversation,
@@ -1289,19 +1297,19 @@ class AsyncRawResponsesClient:
         top_p: typing.Optional[float] = OMIT,
         tools: typing.Optional[typing.Any] = OMIT,
         tool_choice: typing.Optional[typing.Any] = OMIT,
-        text: typing.Optional[ResponsesTextConfig] = OMIT,
-        reasoning: typing.Optional[ResponsesReasoningConfig] = OMIT,
+        text: typing.Optional[typing.Union[ResponsesTextConfig, ResponsesTextConfigParams]] = OMIT,
+        reasoning: typing.Optional[typing.Union[ResponsesReasoningConfig, ResponsesReasoningConfigParams]] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[SendResponsesRequestTruncation] = OMIT,
+        truncation: typing.Optional[typing.Union[SendResponsesRequestTruncation, SendResponsesRequestTruncationParams]] = OMIT,
         user: typing.Optional[str] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
         verbosity: typing.Optional[str] = OMIT,
         plugins: typing.Optional[typing.Any] = OMIT,
-        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        cache_control: typing.Optional[typing.Union[AnthropicCacheControl, AnthropicCacheControlParams]] = OMIT,
         parallel_tool_calls: typing.Optional[bool] = OMIT,
         prompt_cache_key: typing.Optional[str] = OMIT,
         session_id: typing.Optional[str] = OMIT,
@@ -1316,7 +1324,7 @@ class AsyncRawResponsesClient:
         top_k: typing.Optional[int] = OMIT,
         frequency_penalty: typing.Optional[float] = OMIT,
         presence_penalty: typing.Optional[float] = OMIT,
-        stop: typing.Optional[SendResponsesRequestStop] = OMIT,
+        stop: typing.Optional[typing.Union[SendResponsesRequestStop, SendResponsesRequestStopParams]] = OMIT,
         background: typing.Optional[bool] = OMIT,
         conversation: typing.Optional[typing.Any] = OMIT,
         stream_options: typing.Optional[typing.Any] = OMIT,
@@ -1375,10 +1383,10 @@ class AsyncRawResponsesClient:
         tool_choice : typing.Optional[typing.Any]
             Выбор инструмента ("auto", "required", "none" или объект)
 
-        text : typing.Optional[ResponsesTextConfig]
+        text : typing.Optional[ResponsesTextConfigParams]
             Конфигурация текстового ответа (structured output)
 
-        reasoning : typing.Optional[ResponsesReasoningConfig]
+        reasoning : typing.Optional[ResponsesReasoningConfigParams]
             Настройки reasoning
 
         metadata : typing.Optional[typing.Dict[str, str]]
@@ -1393,13 +1401,13 @@ class AsyncRawResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[SendResponsesRequestTruncation]
+        truncation : typing.Optional[SendResponsesRequestTruncationParams]
             Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Настройки выбора провайдера
 
         models : typing.Optional[typing.Sequence[str]]
@@ -1411,7 +1419,7 @@ class AsyncRawResponsesClient:
         plugins : typing.Optional[typing.Any]
             Плагины (например, web search: [{"id": "web"}])
 
-        cache_control : typing.Optional[AnthropicCacheControl]
+        cache_control : typing.Optional[AnthropicCacheControlParams]
             Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
@@ -1460,7 +1468,7 @@ class AsyncRawResponsesClient:
         presence_penalty : typing.Optional[float]
             Штраф за присутствие токенов
 
-        stop : typing.Optional[SendResponsesRequestStop]
+        stop : typing.Optional[SendResponsesRequestStopParams]
             Стоп-последовательности: строка или массив строк
 
         background : typing.Optional[bool]
@@ -1496,27 +1504,27 @@ class AsyncRawResponsesClient:
                 "tools": tools,
                 "tool_choice": tool_choice,
                 "text": convert_and_respect_annotation_metadata(
-                    object_=text, annotation=ResponsesTextConfig, direction="write"
+                    object_=text, annotation=ResponsesTextConfigParams, direction="write"
                 ),
                 "reasoning": convert_and_respect_annotation_metadata(
-                    object_=reasoning, annotation=ResponsesReasoningConfig, direction="write"
+                    object_=reasoning, annotation=ResponsesReasoningConfigParams, direction="write"
                 ),
                 "metadata": metadata,
                 "store": store,
                 "include": include,
                 "previous_response_id": previous_response_id,
                 "truncation": convert_and_respect_annotation_metadata(
-                    object_=truncation, annotation=SendResponsesRequestTruncation, direction="write"
+                    object_=truncation, annotation=SendResponsesRequestTruncationParams, direction="write"
                 ),
                 "user": user,
                 "provider": convert_and_respect_annotation_metadata(
-                    object_=provider, annotation=ProviderPreferences, direction="write"
+                    object_=provider, annotation=ProviderPreferencesParams, direction="write"
                 ),
                 "models": models,
                 "verbosity": verbosity,
                 "plugins": plugins,
                 "cache_control": convert_and_respect_annotation_metadata(
-                    object_=cache_control, annotation=AnthropicCacheControl, direction="write"
+                    object_=cache_control, annotation=AnthropicCacheControlParams, direction="write"
                 ),
                 "parallel_tool_calls": parallel_tool_calls,
                 "prompt_cache_key": prompt_cache_key,
@@ -1533,7 +1541,7 @@ class AsyncRawResponsesClient:
                 "frequency_penalty": frequency_penalty,
                 "presence_penalty": presence_penalty,
                 "stop": convert_and_respect_annotation_metadata(
-                    object_=stop, annotation=SendResponsesRequestStop, direction="write"
+                    object_=stop, annotation=SendResponsesRequestStopParams, direction="write"
                 ),
                 "background": background,
                 "conversation": conversation,

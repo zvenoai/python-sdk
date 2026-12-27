@@ -4,14 +4,20 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..requests.image_background import ImageBackgroundParams
 from ..types.image_background import ImageBackground
+from ..requests.image_input_reference import ImageInputReferenceParams
+from ..types.image_input_reference import ImageInputReference
+from ..requests.image_moderation import ImageModerationParams
+from ..types.image_moderation import ImageModeration
+from ..requests.image_output_format import ImageOutputFormatParams
+from ..types.image_output_format import ImageOutputFormat
+from ..requests.image_quality import ImageQualityParams
+from ..types.image_quality import ImageQuality
+from ..requests.provider_preferences import ProviderPreferencesParams
+from ..types.provider_preferences import ProviderPreferences
 from ..types.image_generation_response import ImageGenerationResponse
 from ..types.image_generation_stream_event import ImageGenerationStreamEvent
-from ..types.image_input_reference import ImageInputReference
-from ..types.image_moderation import ImageModeration
-from ..types.image_output_format import ImageOutputFormat
-from ..types.image_quality import ImageQuality
-from ..types.provider_preferences import ProviderPreferences
 from .raw_client import AsyncRawImagesClient, RawImagesClient
 
 # this is used as the default value for optional parameters
@@ -43,13 +49,13 @@ class ImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[ImageGenerationStreamEvent]:
         """
@@ -84,25 +90,25 @@ class ImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -156,13 +162,13 @@ class ImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ImageGenerationResponse:
         """
@@ -197,25 +203,25 @@ class ImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -267,14 +273,14 @@ class ImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
         stream: typing.Optional[bool] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ImageGenerationResponse:
         """
@@ -311,28 +317,28 @@ class ImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
         stream : typing.Optional[bool]
             true → SSE stream image_generation.* events.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -401,13 +407,13 @@ class AsyncImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[ImageGenerationStreamEvent]:
         """
@@ -442,25 +448,25 @@ class AsyncImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -523,13 +529,13 @@ class AsyncImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ImageGenerationResponse:
         """
@@ -564,25 +570,25 @@ class AsyncImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]
@@ -642,14 +648,14 @@ class AsyncImagesClient:
         size: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         resolution: typing.Optional[str] = OMIT,
-        quality: typing.Optional[ImageQuality] = OMIT,
-        background: typing.Optional[ImageBackground] = OMIT,
-        output_format: typing.Optional[ImageOutputFormat] = OMIT,
+        quality: typing.Optional[typing.Union[ImageQuality, ImageQualityParams]] = OMIT,
+        background: typing.Optional[typing.Union[ImageBackground, ImageBackgroundParams]] = OMIT,
+        output_format: typing.Optional[typing.Union[ImageOutputFormat, ImageOutputFormatParams]] = OMIT,
         output_compression: typing.Optional[int] = OMIT,
-        moderation: typing.Optional[ImageModeration] = OMIT,
-        input_references: typing.Optional[typing.Sequence[ImageInputReference]] = OMIT,
+        moderation: typing.Optional[typing.Union[ImageModeration, ImageModerationParams]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[ImageInputReference, ImageInputReferenceParams]]] = OMIT,
         stream: typing.Optional[bool] = OMIT,
-        provider: typing.Optional[ProviderPreferences] = OMIT,
+        provider: typing.Optional[typing.Union[ProviderPreferences, ProviderPreferencesParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ImageGenerationResponse:
         """
@@ -686,28 +692,28 @@ class AsyncImagesClient:
             Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
             Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
 
-        quality : typing.Optional[ImageQuality]
+        quality : typing.Optional[ImageQualityParams]
             Качество рендера.
 
-        background : typing.Optional[ImageBackground]
+        background : typing.Optional[ImageBackgroundParams]
             Фон изображения.
 
-        output_format : typing.Optional[ImageOutputFormat]
+        output_format : typing.Optional[ImageOutputFormatParams]
             Формат результата.
 
         output_compression : typing.Optional[int]
             Уровень сжатия для lossy форматов (0-100).
 
-        moderation : typing.Optional[ImageModeration]
+        moderation : typing.Optional[ImageModerationParams]
             Уровень модерации.
 
-        input_references : typing.Optional[typing.Sequence[ImageInputReference]]
+        input_references : typing.Optional[typing.Sequence[ImageInputReferenceParams]]
             Reference images: URL/data URL string или объект {url}.
 
         stream : typing.Optional[bool]
             true → SSE stream image_generation.* events.
 
-        provider : typing.Optional[ProviderPreferences]
+        provider : typing.Optional[ProviderPreferencesParams]
             Provider preferences for routing, including provider.options passthrough.
 
         request_options : typing.Optional[RequestOptions]

@@ -20,4 +20,6 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]" "${{ matrix.pydantic }}"
       - run: pytest -q
+      - run: mypy --follow-imports=silent --warn-unused-ignores examples tests/custom/typing_usage.py
+        env: {MYPYPATH: src}
       - run: pip install build && python -m build

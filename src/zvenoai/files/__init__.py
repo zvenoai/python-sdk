@@ -13,12 +13,22 @@ if typing.TYPE_CHECKING:
         UploadFilesRequestExpiresAfterAnchor,
         UploadFilesResponse,
     )
+    from .requests import (
+        DeleteFilesResponseParams,
+        GetFilesResponseParams,
+        ListFilesResponseParams,
+        UploadFilesResponseParams,
+    )
 _dynamic_imports: typing.Dict[str, str] = {
     "DeleteFilesResponse": ".types",
+    "DeleteFilesResponseParams": ".requests",
     "GetFilesResponse": ".types",
+    "GetFilesResponseParams": ".requests",
     "ListFilesResponse": ".types",
+    "ListFilesResponseParams": ".requests",
     "UploadFilesRequestExpiresAfterAnchor": ".types",
     "UploadFilesResponse": ".types",
+    "UploadFilesResponseParams": ".requests",
 }
 
 
@@ -45,8 +55,12 @@ def __dir__():
 
 __all__ = [
     "DeleteFilesResponse",
+    "DeleteFilesResponseParams",
     "GetFilesResponse",
+    "GetFilesResponseParams",
     "ListFilesResponse",
+    "ListFilesResponseParams",
     "UploadFilesRequestExpiresAfterAnchor",
     "UploadFilesResponse",
+    "UploadFilesResponseParams",
 ]

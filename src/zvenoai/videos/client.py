@@ -4,11 +4,14 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..requests.video_frame_image import VideoFrameImageParams
 from ..types.video_frame_image import VideoFrameImage
+from ..requests.video_input_reference import VideoInputReferenceParams
 from ..types.video_input_reference import VideoInputReference
+from ..requests.video_provider_config import VideoProviderConfigParams
+from ..types.video_provider_config import VideoProviderConfig
 from ..types.video_job_response import VideoJobResponse
 from ..types.video_models_list_response import VideoModelsListResponse
-from ..types.video_provider_config import VideoProviderConfig
 from .raw_client import AsyncRawVideosClient, RawVideosClient
 
 # this is used as the default value for optional parameters
@@ -40,11 +43,11 @@ class VideosClient:
         resolution: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         size: typing.Optional[str] = OMIT,
-        frame_images: typing.Optional[typing.Sequence[VideoFrameImage]] = OMIT,
-        input_references: typing.Optional[typing.Sequence[VideoInputReference]] = OMIT,
+        frame_images: typing.Optional[typing.Sequence[typing.Union[VideoFrameImage, VideoFrameImageParams]]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[VideoInputReference, VideoInputReferenceParams]]] = OMIT,
         generate_audio: typing.Optional[bool] = OMIT,
         seed: typing.Optional[int] = OMIT,
-        provider: typing.Optional[VideoProviderConfig] = OMIT,
+        provider: typing.Optional[typing.Union[VideoProviderConfig, VideoProviderConfigParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> VideoJobResponse:
         """
@@ -78,10 +81,10 @@ class VideosClient:
         size : typing.Optional[str]
             Точные пиксельные размеры WIDTHxHEIGHT. Допустимые см. в supported_sizes модели
 
-        frame_images : typing.Optional[typing.Sequence[VideoFrameImage]]
+        frame_images : typing.Optional[typing.Sequence[VideoFrameImageParams]]
             Keyframe-изображения (first_frame/last_frame) для image-to-video interpolation
 
-        input_references : typing.Optional[typing.Sequence[VideoInputReference]]
+        input_references : typing.Optional[typing.Sequence[VideoInputReferenceParams]]
             Референсы (изображения или видео) для guide общей стилистики, персонажа или движения
 
         generate_audio : typing.Optional[bool]
@@ -90,7 +93,7 @@ class VideosClient:
         seed : typing.Optional[int]
             Seed для детерминированной генерации (не гарантируется всеми провайдерами)
 
-        provider : typing.Optional[VideoProviderConfig]
+        provider : typing.Optional[VideoProviderConfigParams]
             Provider-specific passthrough конфигурация
 
         request_options : typing.Optional[RequestOptions]
@@ -258,11 +261,11 @@ class AsyncVideosClient:
         resolution: typing.Optional[str] = OMIT,
         aspect_ratio: typing.Optional[str] = OMIT,
         size: typing.Optional[str] = OMIT,
-        frame_images: typing.Optional[typing.Sequence[VideoFrameImage]] = OMIT,
-        input_references: typing.Optional[typing.Sequence[VideoInputReference]] = OMIT,
+        frame_images: typing.Optional[typing.Sequence[typing.Union[VideoFrameImage, VideoFrameImageParams]]] = OMIT,
+        input_references: typing.Optional[typing.Sequence[typing.Union[VideoInputReference, VideoInputReferenceParams]]] = OMIT,
         generate_audio: typing.Optional[bool] = OMIT,
         seed: typing.Optional[int] = OMIT,
-        provider: typing.Optional[VideoProviderConfig] = OMIT,
+        provider: typing.Optional[typing.Union[VideoProviderConfig, VideoProviderConfigParams]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> VideoJobResponse:
         """
@@ -296,10 +299,10 @@ class AsyncVideosClient:
         size : typing.Optional[str]
             Точные пиксельные размеры WIDTHxHEIGHT. Допустимые см. в supported_sizes модели
 
-        frame_images : typing.Optional[typing.Sequence[VideoFrameImage]]
+        frame_images : typing.Optional[typing.Sequence[VideoFrameImageParams]]
             Keyframe-изображения (first_frame/last_frame) для image-to-video interpolation
 
-        input_references : typing.Optional[typing.Sequence[VideoInputReference]]
+        input_references : typing.Optional[typing.Sequence[VideoInputReferenceParams]]
             Референсы (изображения или видео) для guide общей стилистики, персонажа или движения
 
         generate_audio : typing.Optional[bool]
@@ -308,7 +311,7 @@ class AsyncVideosClient:
         seed : typing.Optional[int]
             Seed для детерминированной генерации (не гарантируется всеми провайдерами)
 
-        provider : typing.Optional[VideoProviderConfig]
+        provider : typing.Optional[VideoProviderConfigParams]
             Provider-specific passthrough конфигурация
 
         request_options : typing.Optional[RequestOptions]
