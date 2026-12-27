@@ -105,3 +105,13 @@ edit(
     ),
     "resource properties",
 )
+
+# События потока разбирались строже обычных ответов: чанк без обязательного поля или с null
+# пропадал, и клиент терял часть оплаченного текста.
+replace(
+    "core/pydantic_utilities.py",
+    "            return parse_obj_as(type_, parsed_data)\n",
+    "            from .unchecked_base_model import construct_type\n\n"
+    "            return cast(T, construct_type(type_=type_, object_=parsed_data))\n",
+    1,
+)

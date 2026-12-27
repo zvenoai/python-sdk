@@ -124,3 +124,20 @@ def test_idempotency_key_from_client_headers_is_kept(server):
 
 def test_default_timeout_fits_long_generations(server):
     assert connect(server)._client_wrapper.get_timeout() == 600
+
+
+def test_stream_keeps_chunks_with_missing_or_null_fields(server):
+    delta = {"index": 0, "delta": {"content": "текст"}}
+    server.on("POST", "/v1/chat/completions", SSE([
+        {"id": "gen-1", "choices": [delta]},
+        {"id": "gen-1", "object": None, "created": None, "model": None, "choices": [delta]},
+    ]))
+    chunks = list(ZvenoAI(api_key="k", base_url=server.url).chat.send_stream(model="m/x", messages=[]))
+    assert [c.choices[0].delta.content for c in chunks] == ["текст", "текст"]
+
+
+async def test_async_stream_keeps_chunks_with_missing_fields(server):
+    server.on("POST", "/v1/chat/completions", SSE([{"choices": [{"delta": {"content": "текст"}}]}]))
+    client = AsyncZvenoAI(api_key="k", base_url=server.url)
+    chunks = [c async for c in client.chat.send_stream(model="m/x", messages=[])]
+    assert [c.choices[0].delta.content for c in chunks] == ["текст"]

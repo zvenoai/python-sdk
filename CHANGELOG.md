@@ -18,6 +18,7 @@
 - Responses stream events are typed with `item_id`, `text`, `refusal`, `arguments`, `annotation`, `code` and `message`; output items with `encrypted_content`. `truncation` accepts `"auto"` and `"disabled"`.
 - Model providers list `routes`: the vendors behind a provider with their prices. The `endpoints` field is gone, the API never filled it. Responses results carry `service_tier`, `reasoning`, `text`, `tool_choice`, `parallel_tool_calls` and `truncation`.
 - Types: dictionaries in arguments, as in the README, pass type checkers; model objects are still accepted. Before, editors marked `messages=[{...}]` as an error. `client.chat` and other method groups have types in mypy.
+- Streaming no longer drops chunks in which a required field is missing or `null`; they used to be skipped with a log warning.
 
 ## 0.2.0
 
