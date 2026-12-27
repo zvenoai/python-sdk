@@ -46,7 +46,7 @@ class ResponsesResponse(UncheckedBaseModel):
     Массив output items
     """
 
-    output_text: str = pydantic.Field()
+    output_text: typing.Optional[str] = pydantic.Field(default=None)
     """
     Объединенный текст из output
     """

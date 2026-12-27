@@ -114,7 +114,9 @@ components:
           oneOf:
             - type: string
             - $ref: '#/components/schemas/ResponsesTruncationConfig'
+    # API не присылает output_text, когда текста нет: в начале потока и при вызове инструмента.
     ResponsesResponse:
+      required: [id, object, created_at, status, model, output]
       properties:
         service_tier: {type: string, description: 'Класс обслуживания, с которым исполнен запрос'}
         reasoning: {description: 'Настройки рассуждений, с которыми исполнен запрос'}
@@ -128,8 +130,13 @@ components:
     ResponsesOutputItem:
       properties:
         encrypted_content: {type: string, description: 'Зашифрованные рассуждения (для reasoning, при include ["reasoning.encrypted_content"])'}
+    # Объект ответа в событии один: anyOf с ResponsesFailedResponse прятал usage и output.
     ResponsesStreamEvent:
       properties:
+        response:
+          anyOf: null
+          allOf: [{$ref: '#/components/schemas/ResponsesResponse'}]
+          description: Объект ответа (для response.created, in_progress, completed, incomplete, failed)
         item_id: {type: string, description: 'ID элемента output, к которому относится событие'}
         text: {type: string, description: 'Полный текст (для output_text.done, reasoning_text.done)'}
         refusal: {type: string, description: Полный текст отказа (для refusal.done)}
