@@ -3,7 +3,6 @@
 import contextlib
 import typing
 from json.decoder import JSONDecodeError
-from logging import error, warning
 
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
@@ -11,7 +10,7 @@ from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.http_sse._api import EventSource
 from ..core.idempotency import generate_idempotency_key
 from ..core.parse_error import ParsingError
-from ..core.pydantic_utilities import parse_sse_obj
+from ..core.pydantic_utilities import log_skipped_event, parse_sse_obj
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
 from ..core.unchecked_base_model import construct_type
@@ -223,16 +222,8 @@ class RawMessagesClient:
                                             type_=AnthropicMessagesStreamEvent,  # type: ignore
                                         ),
                                     )
-                                except JSONDecodeError as e:
-                                    warning(f"Skipping SSE event with invalid JSON: {e}, sse: {_sse!r}")
-                                except (TypeError, ValueError, KeyError, AttributeError) as e:
-                                    warning(
-                                        f"Skipping SSE event due to model construction error: {type(e).__name__}: {e}, sse: {_sse!r}"
-                                    )
                                 except Exception as e:
-                                    error(
-                                        f"Unexpected error processing SSE event: {type(e).__name__}: {e}, sse: {_sse!r}"
-                                    )
+                                    log_skipped_event(e, _sse)
                             return
 
                         return HttpResponse(response=_response, data=_iter())
@@ -696,16 +687,8 @@ class AsyncRawMessagesClient:
                                             type_=AnthropicMessagesStreamEvent,  # type: ignore
                                         ),
                                     )
-                                except JSONDecodeError as e:
-                                    warning(f"Skipping SSE event with invalid JSON: {e}, sse: {_sse!r}")
-                                except (TypeError, ValueError, KeyError, AttributeError) as e:
-                                    warning(
-                                        f"Skipping SSE event due to model construction error: {type(e).__name__}: {e}, sse: {_sse!r}"
-                                    )
                                 except Exception as e:
-                                    error(
-                                        f"Unexpected error processing SSE event: {type(e).__name__}: {e}, sse: {_sse!r}"
-                                    )
+                                    log_skipped_event(e, _sse)
                             return
 
                         return AsyncHttpResponse(response=_response, data=_iter())

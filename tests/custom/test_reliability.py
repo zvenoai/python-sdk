@@ -141,3 +141,16 @@ async def test_async_stream_keeps_chunks_with_missing_fields(server):
     client = AsyncZvenoAI(api_key="k", base_url=server.url)
     chunks = [c async for c in client.chat.send_stream(model="m/x", messages=[])]
     assert [c.choices[0].delta.content for c in chunks] == ["текст"]
+
+
+def test_malformed_stream_event_is_reported_without_its_content(server, caplog):
+    class Broken(SSE):
+        def encode(self) -> bytes:
+            return b'data: {"choices": [{"delta": {"content": "secret\n\n' + super().encode()
+
+    server.on("POST", "/v1/chat/completions", Broken([chunk("текст")]))
+    chunks = list(connect(server).chat.send_stream(model="m/x", messages=[]))
+    assert [c.choices[0].delta.content for c in chunks] == ["текст"]
+    [record] = caplog.records
+    assert record.name.startswith("zvenoai") and "JSONDecodeError" in record.getMessage()
+    assert "secret" not in caplog.text

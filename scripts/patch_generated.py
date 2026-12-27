@@ -115,3 +115,46 @@ replace(
     "            return cast(T, construct_type(type_=type_, object_=parsed_data))\n",
     1,
 )
+
+# О битом событии потока сообщал корневой логгер вместе с содержимым события: ответ модели
+# попадал в логи приложения, а вызов logging.warning ещё и настраивал корневой логгер за него.
+replace(
+    "core/pydantic_utilities.py",
+    "        try:\n"
+    "            parsed_data = json.loads(data_value)\n"
+    "            from .unchecked_base_model import construct_type\n\n"
+    "            return cast(T, construct_type(type_=type_, object_=parsed_data))\n"
+    "        except json.JSONDecodeError as e:\n"
+    "            _logger.warning(\n"
+    '                "Failed to parse SSE data field as JSON: %s, data: %s",\n'
+    "                e,\n"
+    "                data_value[:100] if len(data_value) > 100 else data_value,\n"
+    "            )\n",
+    "        from .unchecked_base_model import construct_type\n\n"
+    "        return cast(T, construct_type(type_=type_, object_=json.loads(data_value)))\n",
+    1,
+)
+path = SRC / "core/pydantic_utilities.py"
+path.write_text(
+    path.read_text()
+    + "\n\ndef log_skipped_event(error: Exception, sse: \"ServerSentEvent\") -> None:\n"
+    '    """Report a stream event that could not be parsed, without its content."""\n'
+    '    _logger.warning("Skipping malformed stream event: %s, %d characters", type(error).__name__, len(sse.data))\n'
+)
+
+
+def log_without_content(text: str) -> "tuple[str, int]":
+    text, found = re.subn(
+        r"^( +)except JSONDecodeError as e:\n +warning\(f\"Skipping SSE event with invalid JSON.*?"
+        r"^\1except Exception as e:\n +error\(\n.*?\n +\)\n",
+        r"\1except Exception as e:\n\1    log_skipped_event(e, _sse)\n",
+        text,
+        flags=re.M | re.S,
+    )
+    if found:
+        text = text.replace("from logging import error, warning\n", "")
+        text = re.sub(r"(import (?:\w+, )*)parse_sse_obj", r"\1log_skipped_event, parse_sse_obj", text, count=1)
+    return text, found
+
+
+edit(sorted(SRC.rglob("raw_client.py")), log_without_content, "stream event logging")
