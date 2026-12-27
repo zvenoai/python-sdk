@@ -7,10 +7,14 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .send_responses_request_stop import SendResponsesRequestStop
+    from .send_responses_request_truncation import SendResponsesRequestTruncation
     from .send_responses_stream_request_stop import SendResponsesStreamRequestStop
+    from .send_responses_stream_request_truncation import SendResponsesStreamRequestTruncation
 _dynamic_imports: typing.Dict[str, str] = {
     "SendResponsesRequestStop": ".send_responses_request_stop",
+    "SendResponsesRequestTruncation": ".send_responses_request_truncation",
     "SendResponsesStreamRequestStop": ".send_responses_stream_request_stop",
+    "SendResponsesStreamRequestTruncation": ".send_responses_stream_request_truncation",
 }
 
 
@@ -35,4 +39,9 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["SendResponsesRequestStop", "SendResponsesStreamRequestStop"]
+__all__ = [
+    "SendResponsesRequestStop",
+    "SendResponsesRequestTruncation",
+    "SendResponsesStreamRequestStop",
+    "SendResponsesStreamRequestTruncation",
+]

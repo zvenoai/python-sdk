@@ -13,6 +13,7 @@ if typing.TYPE_CHECKING:
     from .anthropic_error_event import AnthropicErrorEvent
     from .anthropic_error_response import AnthropicErrorResponse
     from .anthropic_error_response_type import AnthropicErrorResponseType
+    from .anthropic_fallback import AnthropicFallback
     from .anthropic_file import AnthropicFile
     from .anthropic_file_deleted import AnthropicFileDeleted
     from .anthropic_file_deleted_type import AnthropicFileDeletedType
@@ -127,11 +128,11 @@ if typing.TYPE_CHECKING:
     from .key_response import KeyResponse
     from .log_prob_data import LogProbData
     from .message_content_part import MessageContentPart
-    from .model_endpoint import ModelEndpoint
     from .model_pricing import ModelPricing
     from .model_provider_response import ModelProviderResponse
     from .model_providers_response import ModelProvidersResponse
     from .model_response import ModelResponse
+    from .model_route import ModelRoute
     from .models_list_response import ModelsListResponse
     from .moderation_response import ModerationResponse
     from .moderation_result import ModerationResult
@@ -168,6 +169,7 @@ if typing.TYPE_CHECKING:
     from .responses_reasoning_config import ResponsesReasoningConfig
     from .responses_request import ResponsesRequest
     from .responses_request_stop import ResponsesRequestStop
+    from .responses_request_truncation import ResponsesRequestTruncation
     from .responses_response import ResponsesResponse
     from .responses_stream_event import ResponsesStreamEvent
     from .responses_stream_event_response import ResponsesStreamEventResponse
@@ -216,6 +218,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AnthropicErrorEvent": ".anthropic_error_event",
     "AnthropicErrorResponse": ".anthropic_error_response",
     "AnthropicErrorResponseType": ".anthropic_error_response_type",
+    "AnthropicFallback": ".anthropic_fallback",
     "AnthropicFile": ".anthropic_file",
     "AnthropicFileDeleted": ".anthropic_file_deleted",
     "AnthropicFileDeletedType": ".anthropic_file_deleted_type",
@@ -330,11 +333,11 @@ _dynamic_imports: typing.Dict[str, str] = {
     "KeyResponse": ".key_response",
     "LogProbData": ".log_prob_data",
     "MessageContentPart": ".message_content_part",
-    "ModelEndpoint": ".model_endpoint",
     "ModelPricing": ".model_pricing",
     "ModelProviderResponse": ".model_provider_response",
     "ModelProvidersResponse": ".model_providers_response",
     "ModelResponse": ".model_response",
+    "ModelRoute": ".model_route",
     "ModelsListResponse": ".models_list_response",
     "ModerationResponse": ".moderation_response",
     "ModerationResult": ".moderation_result",
@@ -371,6 +374,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ResponsesReasoningConfig": ".responses_reasoning_config",
     "ResponsesRequest": ".responses_request",
     "ResponsesRequestStop": ".responses_request_stop",
+    "ResponsesRequestTruncation": ".responses_request_truncation",
     "ResponsesResponse": ".responses_response",
     "ResponsesStreamEvent": ".responses_stream_event",
     "ResponsesStreamEventResponse": ".responses_stream_event_response",
@@ -443,6 +447,7 @@ __all__ = [
     "AnthropicErrorEvent",
     "AnthropicErrorResponse",
     "AnthropicErrorResponseType",
+    "AnthropicFallback",
     "AnthropicFile",
     "AnthropicFileDeleted",
     "AnthropicFileDeletedType",
@@ -557,11 +562,11 @@ __all__ = [
     "KeyResponse",
     "LogProbData",
     "MessageContentPart",
-    "ModelEndpoint",
     "ModelPricing",
     "ModelProviderResponse",
     "ModelProvidersResponse",
     "ModelResponse",
+    "ModelRoute",
     "ModelsListResponse",
     "ModerationResponse",
     "ModerationResult",
@@ -598,6 +603,7 @@ __all__ = [
     "ResponsesReasoningConfig",
     "ResponsesRequest",
     "ResponsesRequestStop",
+    "ResponsesRequestTruncation",
     "ResponsesResponse",
     "ResponsesStreamEvent",
     "ResponsesStreamEventResponse",

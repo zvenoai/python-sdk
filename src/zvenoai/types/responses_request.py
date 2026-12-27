@@ -9,8 +9,8 @@ from .anthropic_cache_control import AnthropicCacheControl
 from .provider_preferences import ProviderPreferences
 from .responses_reasoning_config import ResponsesReasoningConfig
 from .responses_request_stop import ResponsesRequestStop
+from .responses_request_truncation import ResponsesRequestTruncation
 from .responses_text_config import ResponsesTextConfig
-from .responses_truncation_config import ResponsesTruncationConfig
 
 
 class ResponsesRequest(UncheckedBaseModel):
@@ -93,9 +93,9 @@ class ResponsesRequest(UncheckedBaseModel):
     Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
     """
 
-    truncation: typing.Optional[ResponsesTruncationConfig] = pydantic.Field(default=None)
+    truncation: typing.Optional[ResponsesRequestTruncation] = pydantic.Field(default=None)
     """
-    Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+    Обрезка длинного контекста — "auto" или "disabled"
     """
 
     user: typing.Optional[str] = pydantic.Field(default=None)

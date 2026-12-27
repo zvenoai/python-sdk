@@ -6,10 +6,17 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
-    from .types import SendResponsesRequestStop, SendResponsesStreamRequestStop
+    from .types import (
+        SendResponsesRequestStop,
+        SendResponsesRequestTruncation,
+        SendResponsesStreamRequestStop,
+        SendResponsesStreamRequestTruncation,
+    )
 _dynamic_imports: typing.Dict[str, str] = {
     "SendResponsesRequestStop": ".types",
+    "SendResponsesRequestTruncation": ".types",
     "SendResponsesStreamRequestStop": ".types",
+    "SendResponsesStreamRequestTruncation": ".types",
 }
 
 
@@ -34,4 +41,9 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["SendResponsesRequestStop", "SendResponsesStreamRequestStop"]
+__all__ = [
+    "SendResponsesRequestStop",
+    "SendResponsesRequestTruncation",
+    "SendResponsesStreamRequestStop",
+    "SendResponsesStreamRequestTruncation",
+]

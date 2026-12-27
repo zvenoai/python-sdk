@@ -10,10 +10,11 @@ from ..types.responses_reasoning_config import ResponsesReasoningConfig
 from ..types.responses_response import ResponsesResponse
 from ..types.responses_stream_event import ResponsesStreamEvent
 from ..types.responses_text_config import ResponsesTextConfig
-from ..types.responses_truncation_config import ResponsesTruncationConfig
 from .raw_client import AsyncRawResponsesClient, RawResponsesClient
 from .types.send_responses_request_stop import SendResponsesRequestStop
+from .types.send_responses_request_truncation import SendResponsesRequestTruncation
 from .types.send_responses_stream_request_stop import SendResponsesStreamRequestStop
+from .types.send_responses_stream_request_truncation import SendResponsesStreamRequestTruncation
 
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
@@ -51,7 +52,7 @@ class ResponsesClient:
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[ResponsesTruncationConfig] = OMIT,
+        truncation: typing.Optional[SendResponsesStreamRequestTruncation] = OMIT,
         user: typing.Optional[str] = OMIT,
         provider: typing.Optional[ProviderPreferences] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -149,8 +150,8 @@ class ResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[ResponsesTruncationConfig]
-            Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+        truncation : typing.Optional[SendResponsesStreamRequestTruncation]
+            Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
@@ -312,7 +313,7 @@ class ResponsesClient:
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[ResponsesTruncationConfig] = OMIT,
+        truncation: typing.Optional[SendResponsesRequestTruncation] = OMIT,
         user: typing.Optional[str] = OMIT,
         provider: typing.Optional[ProviderPreferences] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -410,8 +411,8 @@ class ResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[ResponsesTruncationConfig]
-            Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+        truncation : typing.Optional[SendResponsesRequestTruncation]
+            Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
@@ -587,7 +588,7 @@ class AsyncResponsesClient:
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[ResponsesTruncationConfig] = OMIT,
+        truncation: typing.Optional[SendResponsesStreamRequestTruncation] = OMIT,
         user: typing.Optional[str] = OMIT,
         provider: typing.Optional[ProviderPreferences] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -685,8 +686,8 @@ class AsyncResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[ResponsesTruncationConfig]
-            Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+        truncation : typing.Optional[SendResponsesStreamRequestTruncation]
+            Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя
@@ -857,7 +858,7 @@ class AsyncResponsesClient:
         store: typing.Optional[bool] = OMIT,
         include: typing.Optional[typing.Sequence[str]] = OMIT,
         previous_response_id: typing.Optional[str] = OMIT,
-        truncation: typing.Optional[ResponsesTruncationConfig] = OMIT,
+        truncation: typing.Optional[SendResponsesRequestTruncation] = OMIT,
         user: typing.Optional[str] = OMIT,
         provider: typing.Optional[ProviderPreferences] = OMIT,
         models: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -955,8 +956,8 @@ class AsyncResponsesClient:
         previous_response_id : typing.Optional[str]
             Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
 
-        truncation : typing.Optional[ResponsesTruncationConfig]
-            Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+        truncation : typing.Optional[SendResponsesRequestTruncation]
+            Обрезка длинного контекста — "auto" или "disabled"
 
         user : typing.Optional[str]
             Идентификатор пользователя

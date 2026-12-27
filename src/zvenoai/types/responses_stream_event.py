@@ -81,6 +81,51 @@ class ResponsesStreamEvent(UncheckedBaseModel):
     Usage (для response.completed)
     """
 
+    item_id: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    ID элемента output, к которому относится событие
+    """
+
+    text: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Полный текст (для output_text.done, reasoning_text.done)
+    """
+
+    refusal: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Полный текст отказа (для refusal.done)
+    """
+
+    arguments: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Полные JSON-аргументы (для function_call_arguments.done)
+    """
+
+    summary_index: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Индекс части summary (для событий reasoning_summary)
+    """
+
+    annotation: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Аннотация (для output_text.annotation.added)
+    """
+
+    annotation_index: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Индекс аннотации (для output_text.annotation.added)
+    """
+
+    code: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Код ошибки (для события error)
+    """
+
+    message: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Текст ошибки (для события error)
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:

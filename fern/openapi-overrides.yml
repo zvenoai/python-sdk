@@ -21,6 +21,24 @@ components:
         error:
           $ref: '#/components/schemas/StreamErrorObject'
           description: Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason "error"; HTTP-статус уже 200
+    ModelProviderResponse:
+      properties:
+        # Поля endpoints API не отдаёт: маршруты приходят в routes
+        endpoints: null
+        routes:
+          type: array
+          items: {$ref: '#/components/schemas/ModelRoute'}
+          description: 'Поставщики за этим провайдером, каждый со своими ценами. Имя поставщика можно передать в provider.order. Отсутствует, если провайдер отдаёт модель сам'
+    ModelEndpoint: null
+    ModelRoute:
+      type: object
+      description: Маршрут к одному поставщику модели
+      required: [provider, pricing]
+      properties:
+        provider: {type: string, description: 'Имя поставщика, например DeepInfra'}
+        context_length: {type: integer, description: Длина контекста у этого поставщика}
+        quantization: {type: string, description: 'Квантование, например fp8'}
+        pricing: {$ref: '#/components/schemas/ProviderPricing'}
     AudioUsage:
       properties:
         seconds: {type: number, format: double}
@@ -62,6 +80,65 @@ components:
         usage: {$ref: '#/components/schemas/ImageGenerationUsage'}
         message: {type: string, description: Текст ошибки. HTTP-статус к этому моменту уже 200}
         code: {description: Код ошибки поставщика}
+    AnthropicContentBlock:
+      properties:
+        signature: {type: string, description: 'Подпись блока thinking. Верните её без изменений, когда продолжаете диалог с инструментами'}
+        citations: {type: array, items: {}, description: Цитаты (для type="text")}
+        title: {type: string, description: Название документа (для type="document")}
+    AnthropicTool:
+      # У серверных инструментов (web_search_…) схемы нет
+      required: [name]
+      properties:
+        max_uses: {type: integer, description: Предел поисков за запрос (для web_search_…)}
+        allowed_domains: {type: array, items: {type: string}, description: Искать только на этих доменах (для web_search_…)}
+        blocked_domains: {type: array, items: {type: string}, description: Не искать на этих доменах (для web_search_…)}
+    AnthropicFallback:
+      type: object
+      description: Запасная модель запроса Anthropic
+      required: [model]
+      properties:
+        model: {type: string, description: ID модели}
+    AnthropicMessagesRequest:
+      properties:
+        cache_control: {$ref: '#/components/schemas/AnthropicCacheControl'}
+        provider: {$ref: '#/components/schemas/ProviderPreferences'}
+        models: {type: array, items: {type: string}, description: Запасные модели по порядку. Вместе с fallbacks не больше трёх}
+        fallbacks: {type: array, items: {$ref: '#/components/schemas/AnthropicFallback'}, description: Запасные модели в формате Anthropic. Вместе с models не больше трёх}
+        plugins: {description: 'Плагины, например веб-поиск'}
+    ResponsesRequest:
+      properties:
+        truncation:
+          $ref: null
+          allOf: null
+          description: Обрезка длинного контекста — "auto" или "disabled"
+          oneOf:
+            - type: string
+            - $ref: '#/components/schemas/ResponsesTruncationConfig'
+    ResponsesResponse:
+      properties:
+        service_tier: {type: string, description: 'Класс обслуживания, с которым исполнен запрос'}
+        reasoning: {description: 'Настройки рассуждений, с которыми исполнен запрос'}
+        text: {description: 'Настройки формата текста, с которыми исполнен запрос'}
+        tool_choice: {description: 'Настройка выбора инструмента, с которой исполнен запрос'}
+        parallel_tool_calls: {type: boolean, description: Разрешены ли параллельные вызовы инструментов}
+        truncation: {description: 'Стратегия усечения, с которой исполнен запрос'}
+    ResponsesContentPart:
+      properties:
+        refusal: {type: string, description: Текст отказа (для type="refusal")}
+    ResponsesOutputItem:
+      properties:
+        encrypted_content: {type: string, description: 'Зашифрованные рассуждения (для reasoning, при include ["reasoning.encrypted_content"])'}
+    ResponsesStreamEvent:
+      properties:
+        item_id: {type: string, description: 'ID элемента output, к которому относится событие'}
+        text: {type: string, description: 'Полный текст (для output_text.done, reasoning_text.done)'}
+        refusal: {type: string, description: Полный текст отказа (для refusal.done)}
+        arguments: {type: string, description: Полные JSON-аргументы (для function_call_arguments.done)}
+        summary_index: {type: integer, description: Индекс части summary (для событий reasoning_summary)}
+        annotation: {description: Аннотация (для output_text.annotation.added)}
+        annotation_index: {type: integer, description: Индекс аннотации (для output_text.annotation.added)}
+        code: {type: string, description: Код ошибки (для события error)}
+        message: {type: string, description: Текст ошибки (для события error)}
     AnthropicMessagesStreamEvent:
       type: object
       description: Событие потока Anthropic Messages (message_start, content_block_start, content_block_delta, content_block_stop, message_delta, message_stop, ping, error)

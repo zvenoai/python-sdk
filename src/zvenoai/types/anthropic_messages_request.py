@@ -5,11 +5,14 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2
 from ..core.unchecked_base_model import UncheckedBaseModel
+from .anthropic_cache_control import AnthropicCacheControl
+from .anthropic_fallback import AnthropicFallback
 from .anthropic_message import AnthropicMessage
 from .anthropic_request_metadata import AnthropicRequestMetadata
 from .anthropic_thinking_config import AnthropicThinkingConfig
 from .anthropic_tool import AnthropicTool
 from .anthropic_tool_choice import AnthropicToolChoice
+from .provider_preferences import ProviderPreferences
 
 
 class AnthropicMessagesRequest(UncheckedBaseModel):
@@ -80,6 +83,23 @@ class AnthropicMessagesRequest(UncheckedBaseModel):
     thinking: typing.Optional[AnthropicThinkingConfig] = pydantic.Field(default=None)
     """
     Настройки extended thinking
+    """
+
+    cache_control: typing.Optional[AnthropicCacheControl] = None
+    provider: typing.Optional[ProviderPreferences] = None
+    models: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    Запасные модели по порядку. Вместе с fallbacks не больше трёх
+    """
+
+    fallbacks: typing.Optional[typing.List[AnthropicFallback]] = pydantic.Field(default=None)
+    """
+    Запасные модели в формате Anthropic. Вместе с models не больше трёх
+    """
+
+    plugins: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Плагины, например веб-поиск
     """
 
     if IS_PYDANTIC_V2:

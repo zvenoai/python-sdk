@@ -17,6 +17,8 @@ for chunk in client.chat.send_stream(
     model="deepseek/deepseek-v4.1-flash",
     messages=[{"role": "user", "content": "Напиши хайку про Москву"}],
 ):
+    if chunk.error:
+        raise RuntimeError(f"Поток оборвался: {chunk.error.message}")
     if chunk.choices:
         print(chunk.choices[0].delta.content or "", end="", flush=True)
 print()

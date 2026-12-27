@@ -4,6 +4,8 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..types.anthropic_cache_control import AnthropicCacheControl
+from ..types.anthropic_fallback import AnthropicFallback
 from ..types.anthropic_message import AnthropicMessage
 from ..types.anthropic_messages_response import AnthropicMessagesResponse
 from ..types.anthropic_messages_stream_event import AnthropicMessagesStreamEvent
@@ -11,6 +13,7 @@ from ..types.anthropic_request_metadata import AnthropicRequestMetadata
 from ..types.anthropic_thinking_config import AnthropicThinkingConfig
 from ..types.anthropic_tool import AnthropicTool
 from ..types.anthropic_tool_choice import AnthropicToolChoice
+from ..types.provider_preferences import ProviderPreferences
 from .raw_client import AsyncRawMessagesClient, RawMessagesClient
 
 # this is used as the default value for optional parameters
@@ -47,6 +50,11 @@ class MessagesClient:
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
         metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
         thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        models: typing.Optional[typing.Sequence[str]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[AnthropicMessagesStreamEvent]:
         """
@@ -115,6 +123,19 @@ class MessagesClient:
         thinking : typing.Optional[AnthropicThinkingConfig]
             Настройки extended thinking
 
+        cache_control : typing.Optional[AnthropicCacheControl]
+
+        provider : typing.Optional[ProviderPreferences]
+
+        models : typing.Optional[typing.Sequence[str]]
+            Запасные модели по порядку. Вместе с fallbacks не больше трёх
+
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+            Запасные модели в формате Anthropic. Вместе с models не больше трёх
+
+        plugins : typing.Optional[typing.Any]
+            Плагины, например веб-поиск
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -151,6 +172,11 @@ class MessagesClient:
             tool_choice=tool_choice,
             metadata=metadata,
             thinking=thinking,
+            cache_control=cache_control,
+            provider=provider,
+            models=models,
+            fallbacks=fallbacks,
+            plugins=plugins,
             request_options=request_options,
         ) as r:
             yield from r.data
@@ -170,6 +196,11 @@ class MessagesClient:
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
         metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
         thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        models: typing.Optional[typing.Sequence[str]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AnthropicMessagesResponse:
         """
@@ -238,6 +269,19 @@ class MessagesClient:
         thinking : typing.Optional[AnthropicThinkingConfig]
             Настройки extended thinking
 
+        cache_control : typing.Optional[AnthropicCacheControl]
+
+        provider : typing.Optional[ProviderPreferences]
+
+        models : typing.Optional[typing.Sequence[str]]
+            Запасные модели по порядку. Вместе с fallbacks не больше трёх
+
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+            Запасные модели в формате Anthropic. Вместе с models не больше трёх
+
+        plugins : typing.Optional[typing.Any]
+            Плагины, например веб-поиск
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -272,6 +316,11 @@ class MessagesClient:
             tool_choice=tool_choice,
             metadata=metadata,
             thinking=thinking,
+            cache_control=cache_control,
+            provider=provider,
+            models=models,
+            fallbacks=fallbacks,
+            plugins=plugins,
             request_options=request_options,
         )
         return _response.data
@@ -307,6 +356,11 @@ class AsyncMessagesClient:
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
         metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
         thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        models: typing.Optional[typing.Sequence[str]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[AnthropicMessagesStreamEvent]:
         """
@@ -375,6 +429,19 @@ class AsyncMessagesClient:
         thinking : typing.Optional[AnthropicThinkingConfig]
             Настройки extended thinking
 
+        cache_control : typing.Optional[AnthropicCacheControl]
+
+        provider : typing.Optional[ProviderPreferences]
+
+        models : typing.Optional[typing.Sequence[str]]
+            Запасные модели по порядку. Вместе с fallbacks не больше трёх
+
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+            Запасные модели в формате Anthropic. Вместе с models не больше трёх
+
+        plugins : typing.Optional[typing.Any]
+            Плагины, например веб-поиск
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -419,6 +486,11 @@ class AsyncMessagesClient:
             tool_choice=tool_choice,
             metadata=metadata,
             thinking=thinking,
+            cache_control=cache_control,
+            provider=provider,
+            models=models,
+            fallbacks=fallbacks,
+            plugins=plugins,
             request_options=request_options,
         ) as r:
             async for _chunk in r.data:
@@ -439,6 +511,11 @@ class AsyncMessagesClient:
         tool_choice: typing.Optional[AnthropicToolChoice] = OMIT,
         metadata: typing.Optional[AnthropicRequestMetadata] = OMIT,
         thinking: typing.Optional[AnthropicThinkingConfig] = OMIT,
+        cache_control: typing.Optional[AnthropicCacheControl] = OMIT,
+        provider: typing.Optional[ProviderPreferences] = OMIT,
+        models: typing.Optional[typing.Sequence[str]] = OMIT,
+        fallbacks: typing.Optional[typing.Sequence[AnthropicFallback]] = OMIT,
+        plugins: typing.Optional[typing.Any] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AnthropicMessagesResponse:
         """
@@ -507,6 +584,19 @@ class AsyncMessagesClient:
         thinking : typing.Optional[AnthropicThinkingConfig]
             Настройки extended thinking
 
+        cache_control : typing.Optional[AnthropicCacheControl]
+
+        provider : typing.Optional[ProviderPreferences]
+
+        models : typing.Optional[typing.Sequence[str]]
+            Запасные модели по порядку. Вместе с fallbacks не больше трёх
+
+        fallbacks : typing.Optional[typing.Sequence[AnthropicFallback]]
+            Запасные модели в формате Anthropic. Вместе с models не больше трёх
+
+        plugins : typing.Optional[typing.Any]
+            Плагины, например веб-поиск
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -549,6 +639,11 @@ class AsyncMessagesClient:
             tool_choice=tool_choice,
             metadata=metadata,
             thinking=thinking,
+            cache_control=cache_control,
+            provider=provider,
+            models=models,
+            fallbacks=fallbacks,
+            plugins=plugins,
             request_options=request_options,
         )
         return _response.data
