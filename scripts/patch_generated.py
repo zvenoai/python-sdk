@@ -158,3 +158,31 @@ def log_without_content(text: str) -> "tuple[str, int]":
 
 
 edit(sorted(SRC.rglob("raw_client.py")), log_without_content, "stream event logging")
+
+# pathlib.Path в загрузке файла падал на отправке: httpx путей не знает.
+replace(
+    "core/file.py",
+    "from typing import IO, Dict,",
+    "import os\nimport pathlib\nfrom typing import IO, Dict,",
+    1,
+)
+replace(
+    "core/file.py",
+    "    # file (or bytes)\n    FileContent,\n    # (filename, file (or bytes))\n",
+    "    # file (or bytes)\n    FileContent,\n    # path to a file\n    \"os.PathLike[str]\",\n"
+    "    # (filename, file (or bytes))\n",
+    1,
+)
+replace(
+    "core/file.py",
+    "    httpx_tuples = []\n",
+    "    def read_path(file: File) -> File:\n"
+    "        if isinstance(file, os.PathLike):\n"
+    "            path = pathlib.Path(file)\n"
+    "            return (path.name, path.read_bytes())\n"
+    "        return file\n\n"
+    "    httpx_tuples: List[Tuple[str, File]] = []\n",
+    1,
+)
+replace("core/file.py", "append((key, file_like_item))", "append((key, read_path(file_like_item)))", 1)
+replace("core/file.py", "append((key, file_like))", "append((key, read_path(file_like)))", 1)
