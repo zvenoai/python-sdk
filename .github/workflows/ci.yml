@@ -23,3 +23,18 @@ jobs:
       - run: mypy --follow-imports=silent --warn-unused-ignores examples tests/custom/typing_usage.py
         env: {MYPYPATH: src}
       - run: pip install build && python -m build
+
+  generated:
+    # Сгенерированный код в репозитории совпадает с fern/ и scripts/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g fern-api@5.252.2
+      - run: scripts/generate.sh
+      - name: Compare with the repository
+        run: |
+          git add -A
+          git diff --cached --exit-code --stat -- . ':!*/.fern/metadata.json'
