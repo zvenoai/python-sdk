@@ -164,7 +164,9 @@ def parse_sse_obj(sse: "ServerSentEvent", type_: Type[T]) -> T:
     if isinstance(data_value, str) and data_value:
         try:
             parsed_data = json.loads(data_value)
-            return parse_obj_as(type_, parsed_data)
+            from .unchecked_base_model import construct_type
+
+            return cast(T, construct_type(type_=type_, object_=parsed_data))
         except json.JSONDecodeError as e:
             _logger.warning(
                 "Failed to parse SSE data field as JSON: %s, data: %s",
