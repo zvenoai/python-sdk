@@ -15,4 +15,6 @@ groups:
       config:
         client_class_name: ZvenoAI
         package_name: zvenoai
+        timeout: 600
+        auto-generate-idempotency-key: true
       smart-casing-digit-word-boundary: true

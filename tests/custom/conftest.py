@@ -24,9 +24,17 @@ class SSE:
         return "".join(f"data: {json.dumps(e)}\n\n" for e in self.events).encode() + b"data: [DONE]\n\n"
 
 
+class Held:
+    """Отказ долгого запроса: HTTP 200, пробелы удержания соединения и тело ошибки."""
+
+    def __init__(self, body: Any) -> None:
+        self.payload = b"\n         \n" * 3 + json.dumps(body).encode()
+
+
 class MockServer:
     def __init__(self) -> None:
         self.routes: Dict[Tuple[str, str], Tuple[int, Any]] = {}
+        self.once: Dict[Tuple[str, str], List[Tuple[int, Any]]] = {}
         self.requests: List[Dict[str, Any]] = []
         server = self
 
@@ -58,10 +66,13 @@ class MockServer:
                         "raw": raw,
                     }
                 )
-                status, body = server.routes.get((method, path), (404, {"error": {"code": 404, "message": "not found"}}))
+                queued = server.once.get((method, path))
+                status, body = queued.pop(0) if queued else server.routes.get((method, path), (404, {"error": {"code": 404, "message": "not found"}}))
                 if isinstance(body, SSE):
                     payload = body.encode()
                     content_type = "text/event-stream"
+                elif isinstance(body, Held):
+                    payload, content_type = body.payload, "application/json"
                 elif isinstance(body, bytes):
                     payload, content_type = body, "application/octet-stream"
                 else:
@@ -88,6 +99,10 @@ class MockServer:
 
     def on(self, method: str, path: str, body: Any, status: int = 200) -> None:
         self.routes[(method, path)] = (status, body)
+
+    def on_once(self, method: str, path: str, body: Any, status: int = 200) -> None:
+        """Ответ на один следующий запрос; дальше отвечает маршрут из on()."""
+        self.once.setdefault((method, path), []).append((status, body))
 
     @property
     def last(self) -> Dict[str, Any]:

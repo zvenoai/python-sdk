@@ -46,7 +46,7 @@ from ._decoders import SSEDecoder
 from ._exceptions import SSEError
 from ._models import ServerSentEvent
 
-MAX_LINE_SIZE: int = 1_048_576  # 1 MiB
+MAX_LINE_SIZE: int = 67_108_864  # 64 MiB
 
 # Reconnection defaults, mirroring the TypeScript SDK's Stream implementation.
 DEFAULT_MAX_RECONNECTION_ATTEMPTS: int = 5

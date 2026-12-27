@@ -1,0 +1,96 @@
+"""Потоки, ошибки долгих запросов, повторы и таймаут."""
+
+from __future__ import annotations
+
+import pytest
+
+from zvenoai import AsyncZvenoAI, ZvenoAI
+from zvenoai.errors import BadGatewayError, ForbiddenError
+
+from .conftest import CHAT_COMPLETION, SSE, Held
+
+MSG = [{"role": "user", "content": "hi"}]
+JOB = {"id": "job_1", "status": "pending", "polling_url": "x"}
+
+
+def connect(server, max_retries: int = 0) -> ZvenoAI:
+    return ZvenoAI(api_key="k", base_url=server.url, max_retries=max_retries)
+
+
+def chunk(content: str) -> dict:
+    return {
+        "id": "g",
+        "object": "chat.completion.chunk",
+        "created": 1,
+        "model": "m/x",
+        "choices": [{"index": 0, "delta": {"content": content}, "finish_reason": None}],
+    }
+
+
+def test_stream_keeps_going_after_done_in_text(server):
+    parts = ["Поток заканчивается строкой ", "data: [DONE]", ", после неё событий нет."]
+    server.on("POST", "/v1/chat/completions", SSE([chunk(p) for p in parts]))
+    stream = connect(server).chat.send_stream(model="m/x", messages=MSG)
+    assert [c.choices[0].delta.content for c in stream] == parts
+
+
+def test_stream_delivers_event_of_several_megabytes(server):
+    image = "A" * (3 * 1024 * 1024)
+    server.on("POST", "/v1/chat/completions", SSE([chunk(image)]))
+    stream = connect(server).chat.send_stream(model="m/x", messages=MSG)
+    assert [len(c.choices[0].delta.content) for c in stream] == [len(image)]
+
+
+def test_error_inside_200_raises_by_code(server):
+    error = {"error": {"code": 502, "message": "upstream failed"}}
+    server.on("POST", "/v1/chat/completions", Held(error))
+    with pytest.raises(BadGatewayError) as e:
+        connect(server).chat.send(model="m/x", messages=MSG)
+    assert e.value.status_code == 502
+    assert e.value.body["error"]["message"] == "upstream failed"
+
+
+async def test_async_error_inside_200_raises_by_code(server):
+    server.on("POST", "/v1/chat/completions", Held({"error": {"code": 502, "message": "upstream failed"}}))
+    client = AsyncZvenoAI(api_key="k", base_url=server.url, max_retries=0)
+    with pytest.raises(BadGatewayError):
+        await client.chat.send(model="m/x", messages=MSG)
+
+
+def test_anthropic_error_inside_200_raises_by_type(server):
+    server.on("POST", "/v1/messages", Held({"error": {"type": "permission_error", "message": "no"}, "type": "error"}))
+    with pytest.raises(ForbiddenError):
+        connect(server).messages.send(model="m/x", max_tokens=8, messages=MSG)
+
+
+def test_error_inside_200_is_retried(server):
+    server.on_once("POST", "/v1/chat/completions", Held({"error": {"code": 503, "message": "busy"}}))
+    server.on("POST", "/v1/chat/completions", CHAT_COMPLETION)
+    out = connect(server, max_retries=1).chat.send(model="m/x", messages=MSG)
+    assert out.choices[0].message.content == "ок"
+    assert len(server.requests) == 2
+
+
+def test_video_retry_reuses_idempotency_key(server):
+    server.on_once("POST", "/v1/videos", {"error": {"code": 503, "message": "busy"}}, status=503)
+    server.on("POST", "/v1/videos", JOB, status=202)
+    client = connect(server, max_retries=1)
+    client.videos.create(model="m/x", prompt="cat")
+    client.videos.create(model="m/x", prompt="cat")
+    client.videos.create(model="m/x", prompt="cat", idempotency_key="order-1")
+    first, retry, following, own = [r["headers"]["idempotency-key"] for r in server.requests]
+    assert first and retry == first
+    assert following != first
+    assert own == "order-1"
+
+
+def test_idempotency_key_from_client_headers_is_kept(server):
+    server.on("POST", "/v1/videos", JOB, status=202)
+    client = ZvenoAI(api_key="k", base_url=server.url, headers={"idempotency-key": "order-2"})
+    client.videos.create(model="m/x", prompt="cat")
+    client.videos.create(model="m/x", prompt="cat", idempotency_key="order-3")
+    assert [r["headers"]["idempotency-key"] for r in server.requests] == ["order-2", "order-3"]
+
+
+def test_default_timeout_fits_long_generations(server):
+    assert connect(server)._client_wrapper.get_timeout() == 600

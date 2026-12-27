@@ -6,6 +6,10 @@
 - File download: `files.get_content()`.
 - File upload accepts an expiry (`expires_after_anchor`, `expires_after_seconds`).
 - `stop` in Responses requests accepts a string or an array of strings; the model catalogue can be filtered by `embeddings`.
+- Streaming accepts events up to 64 MiB. Before, a generated image in a stream failed with `SSEError`.
+- An error that arrives inside a 200 response of a long non-streaming request is raised as its usual error class and retried like any other error status. Before, it was a `ParsingError`.
+- The default timeout is 10 minutes instead of 60 seconds, so long generations are not cut off.
+- Every POST carries an `Idempotency-Key`, the same one on retries: a retried `videos.create` returns the first job instead of paying for a second video.
 
 ## 0.2.0
 

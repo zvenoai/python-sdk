@@ -53,7 +53,7 @@ class ZvenoAI:
         Additional headers to send with every request.
 
     timeout : typing.Optional[float]
-        The timeout to be used, in seconds, for requests. By default the timeout is 60 seconds, unless a custom httpx client is used, in which case this default is not enforced.
+        The timeout to be used, in seconds, for requests. By default the timeout is 600 seconds, unless a custom httpx client is used, in which case this default is not enforced.
 
     max_retries : typing.Optional[int]
         The default maximum number of retries for failed requests. Defaults to 2. Per-request `max_retries` in `request_options` takes precedence over this value.
@@ -97,7 +97,7 @@ class ZvenoAI:
         httpx_client: typing.Optional[httpx.Client] = None,
         logging: typing.Optional[typing.Union[LogConfig, Logger]] = None,
     ):
-        _defaulted_timeout = timeout if timeout is not None else 60 if httpx_client is None else None
+        _defaulted_timeout = timeout if timeout is not None else 600 if httpx_client is None else None
         _defaulted_max_retries = max_retries if max_retries is not None else 2
         api_key = api_key if api_key is not None else os.getenv("ZVENOAI_API_KEY")
         if api_key is None:
@@ -309,7 +309,7 @@ class AsyncZvenoAI:
         An async callable that returns a bearer token. Use this when token acquisition involves async I/O (e.g., refreshing tokens via an async HTTP client). When provided, this is used instead of the synchronous token for async requests.
 
     timeout : typing.Optional[float]
-        The timeout to be used, in seconds, for requests. By default the timeout is 60 seconds, unless a custom httpx client is used, in which case this default is not enforced.
+        The timeout to be used, in seconds, for requests. By default the timeout is 600 seconds, unless a custom httpx client is used, in which case this default is not enforced.
 
     max_retries : typing.Optional[int]
         The default maximum number of retries for failed requests. Defaults to 2. Per-request `max_retries` in `request_options` takes precedence over this value.
@@ -354,7 +354,7 @@ class AsyncZvenoAI:
         httpx_client: typing.Optional[httpx.AsyncClient] = None,
         logging: typing.Optional[typing.Union[LogConfig, Logger]] = None,
     ):
-        _defaulted_timeout = timeout if timeout is not None else 60 if httpx_client is None else None
+        _defaulted_timeout = timeout if timeout is not None else 600 if httpx_client is None else None
         _defaulted_max_retries = max_retries if max_retries is not None else 2
         api_key = api_key if api_key is not None else os.getenv("ZVENOAI_API_KEY")
         if api_key is None:

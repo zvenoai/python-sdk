@@ -14,5 +14,6 @@ mv src/zvenoai.new/reference.md REFERENCE.md
 rm -rf tests/generated && mv src/zvenoai.new/tests tests/generated
 rm -f src/zvenoai.new/README.md src/zvenoai.new/CONTRIBUTING.md
 touch src/zvenoai.new/py.typed
+python3 -I scripts/patch_generated.py src/zvenoai.new
 rm -rf src/zvenoai && mv src/zvenoai.new src/zvenoai
 rm -rf build
