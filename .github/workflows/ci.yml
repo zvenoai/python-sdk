@@ -23,3 +23,24 @@ jobs:
       - run: mypy --follow-imports=silent --warn-unused-ignores examples tests/custom/typing_usage.py
         env: {MYPYPATH: src}
       - run: pip install build && python -m build
+
+  generated:
+    # Сгенерированный код в репозитории совпадает с fern/ и scripts/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g fern-api@5.252.2
+      - name: Pull the generator image
+        # Docker Hub иногда обрывает загрузку, а сам генератор её не повторяет
+        run: |
+          image=$(sed -n 's/^ *- name: \(fernapi.*\)/\1/p' fern/generators.yml):$(sed -n 's/^ *version: //p' fern/generators.yml)
+          for attempt in 1 2 3; do docker pull -q "$image" && exit 0; sleep 20; done
+          exit 1
+      - run: scripts/generate.sh
+      - name: Compare with the repository
+        run: |
+          git add -A
+          git diff --cached --exit-code --stat -- . ':!*/.fern/metadata.json'
