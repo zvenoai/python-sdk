@@ -186,3 +186,28 @@ replace(
 )
 replace("core/file.py", "append((key, file_like_item))", "append((key, read_path(file_like_item)))", 1)
 replace("core/file.py", "append((key, file_like))", "append((key, read_path(file_like)))", 1)
+
+# Класс исключения зависел от списка ошибок метода и от формата тела: неверный ключ в credits.get
+# и страница 502 от прокси давали общий ApiError вместо UnauthorizedError и BadGatewayError.
+shutil.copy(PATCHES / "status_error.py", SRC / "core/status_error.py")
+
+
+def error_by_status(text: str) -> "tuple[str, int]":
+    text, found = re.subn(
+        r"raise ApiError\(\s*status_code=_response\.status_code,\s*headers=dict\(_response\.headers\),\s*body=(\w+(?:\.\w+)?),?\s*\)",
+        r"raise error_for_status(_response.status_code, dict(_response.headers), \1)",
+        text,
+    )
+    if found:
+        text = re.sub(r"^from (\.+)core\.api_error import ApiError\n", "", text, flags=re.M)
+        text = re.sub(
+            r"^(from (\.+)core\.serialization import [^\n]+\n|(?=from \.+core\.unchecked_base_model import))",
+            lambda m: (m[1] or "") + "from " + dots + "core.status_error import error_for_status\n",
+            text,
+            count=1,
+            flags=re.M,
+        ) if (dots := re.search(r"^from (\.+)core\.", text, flags=re.M)[1]) else text
+    return text, found
+
+
+edit(sorted(SRC.rglob("raw_client.py")), error_by_status, "API exceptions")

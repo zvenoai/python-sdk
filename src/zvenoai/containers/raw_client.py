@@ -3,7 +3,6 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.idempotency import generate_idempotency_key
@@ -11,6 +10,7 @@ from ..core.jsonable_encoder import encode_path_param
 from ..core.parse_error import ParsingError
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
+from ..core.status_error import error_for_status
 from ..core.unchecked_base_model import construct_type
 from ..errors.bad_request_error import BadRequestError
 from ..errors.not_found_error import NotFoundError
@@ -105,12 +105,12 @@ class RawContainersClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     def create(
         self,
@@ -210,12 +210,12 @@ class RawContainersClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     def get(
         self, container_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -274,12 +274,12 @@ class RawContainersClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     def delete(
         self, container_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -340,12 +340,12 @@ class RawContainersClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
 
 class AsyncRawContainersClient:
@@ -426,12 +426,12 @@ class AsyncRawContainersClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     async def create(
         self,
@@ -531,12 +531,12 @@ class AsyncRawContainersClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     async def get(
         self, container_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -595,12 +595,12 @@ class AsyncRawContainersClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     async def delete(
         self, container_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -661,9 +661,9 @@ class AsyncRawContainersClient:
                 )
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)

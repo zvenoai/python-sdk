@@ -3,12 +3,12 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.jsonable_encoder import encode_path_param
 from ..core.parse_error import ParsingError
 from ..core.request_options import RequestOptions
+from ..core.status_error import error_for_status
 from ..core.unchecked_base_model import construct_type
 from ..types.model_providers_response import ModelProvidersResponse
 from ..types.models_list_response import ModelsListResponse
@@ -108,12 +108,12 @@ class RawModelsClient:
                 return HttpResponse(response=_response, data=_data)
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     def list_providers(
         self, vendor: str, model: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -158,12 +158,12 @@ class RawModelsClient:
                 return HttpResponse(response=_response, data=_data)
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
 
 class AsyncRawModelsClient:
@@ -259,12 +259,12 @@ class AsyncRawModelsClient:
                 return AsyncHttpResponse(response=_response, data=_data)
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)
 
     async def list_providers(
         self, vendor: str, model: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -309,9 +309,9 @@ class AsyncRawModelsClient:
                 return AsyncHttpResponse(response=_response, data=_data)
             _response_json = _response.json()
         except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+            raise error_for_status(_response.status_code, dict(_response.headers), _response.text)
         except ValidationError as e:
             raise ParsingError(
                 status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
             )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+        raise error_for_status(_response.status_code, dict(_response.headers), _response_json)

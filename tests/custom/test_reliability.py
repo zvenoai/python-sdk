@@ -5,7 +5,8 @@ from __future__ import annotations
 import pytest
 
 from zvenoai import AsyncZvenoAI, ZvenoAI
-from zvenoai.errors import BadGatewayError, ForbiddenError
+from zvenoai.core.api_error import ApiError
+from zvenoai.errors import BadGatewayError, ForbiddenError, PaymentRequiredError, UnauthorizedError
 
 from .conftest import CHAT_COMPLETION, SSE, Held
 
@@ -154,3 +155,26 @@ def test_malformed_stream_event_is_reported_without_its_content(server, caplog):
     [record] = caplog.records
     assert record.name.startswith("zvenoai") and "JSONDecodeError" in record.getMessage()
     assert "secret" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "status, body, expected",
+    [
+        (401, {"error": {"code": 401, "message": "bad key"}}, UnauthorizedError),
+        (402, {"error": {"code": 402, "message": "no money"}}, PaymentRequiredError),
+        (502, b"<html>Bad Gateway</html>", BadGatewayError),
+        (418, {"error": {"code": 418, "message": "teapot"}}, ApiError),
+    ],
+)
+def test_error_class_follows_status_in_every_method(server, status, body, expected):
+    server.on("GET", "/v1/credits", body, status=status)
+    with pytest.raises(ApiError) as exc:
+        connect(server).credits.get()
+    assert type(exc.value) is expected
+    assert exc.value.status_code == status
+
+
+async def test_async_error_class_follows_status(server):
+    server.on("GET", "/v1/credits", {"error": {"code": 401, "message": "bad key"}}, status=401)
+    with pytest.raises(UnauthorizedError):
+        await AsyncZvenoAI(api_key="k", base_url=server.url, max_retries=0).credits.get()
