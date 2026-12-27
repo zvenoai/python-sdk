@@ -68,6 +68,15 @@ def test_upload_sends_file_and_expiry(server, client):
     check_upload(server)
 
 
+def test_upload_accepts_a_path(server, client, tmp_path):
+    server.on("POST", "/v1/files", FILE)
+    path = tmp_path / "отчёт.txt"
+    path.write_bytes(b"hello")
+    client.files.upload(file=path)
+    assert 'filename="отчёт.txt"'.encode() in server.last["raw"]
+    assert form_parts(server.last)["file"].get_payload(decode=True) == b"hello"
+
+
 async def test_async_upload_sends_file_and_expiry(server):
     server.on("POST", "/v1/files", FILE)
     client = AsyncZvenoAI(api_key="k", base_url=server.url, max_retries=0)

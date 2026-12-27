@@ -1,5 +1,7 @@
 """Проверяется mypy в CI, не запускается: словари и объекты в аргументах, типы групп методов."""
 
+from pathlib import Path
+
 from zvenoai import ChatMessage, ProviderPreferences, ZvenoAI
 
 client = ZvenoAI()
@@ -22,4 +24,5 @@ client.messages.send(
     tools=[{"name": "web_search", "type": "web_search_20250305", "max_uses": 2}],
 )
 client.responses.send(model="m", input="x", truncation="auto", text={"format": {"type": "json_object"}})
+client.files.upload(file=Path("a.pdf"))
 client.chat.send(model="m", messages=[{"role": 1}])  # type: ignore[list-item]
