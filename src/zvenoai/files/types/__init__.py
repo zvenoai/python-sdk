@@ -9,11 +9,13 @@ if typing.TYPE_CHECKING:
     from .delete_files_response import DeleteFilesResponse
     from .get_files_response import GetFilesResponse
     from .list_files_response import ListFilesResponse
+    from .upload_files_request_expires_after_anchor import UploadFilesRequestExpiresAfterAnchor
     from .upload_files_response import UploadFilesResponse
 _dynamic_imports: typing.Dict[str, str] = {
     "DeleteFilesResponse": ".delete_files_response",
     "GetFilesResponse": ".get_files_response",
     "ListFilesResponse": ".list_files_response",
+    "UploadFilesRequestExpiresAfterAnchor": ".upload_files_request_expires_after_anchor",
     "UploadFilesResponse": ".upload_files_response",
 }
 
@@ -39,4 +41,10 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["DeleteFilesResponse", "GetFilesResponse", "ListFilesResponse", "UploadFilesResponse"]
+__all__ = [
+    "DeleteFilesResponse",
+    "GetFilesResponse",
+    "ListFilesResponse",
+    "UploadFilesRequestExpiresAfterAnchor",
+    "UploadFilesResponse",
+]

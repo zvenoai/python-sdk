@@ -30,7 +30,12 @@ class AnthropicFile(UniversalBaseModel):
 
     mime_type: str = pydantic.Field()
     """
-    MIME-тип, определённый по содержимому: `application/pdf`, `text/plain`, `image/jpeg`, `image/png`, `image/gif`, `image/webp`
+    MIME-тип, определённый по содержимому: `application/pdf`; `image/jpeg`, `image/png`,
+    `image/gif`, `image/webp`; `application/vnd.openxmlformats-officedocument.wordprocessingml.document`,
+    `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
+    `application/vnd.openxmlformats-officedocument.presentationml.presentation`;
+    `audio/mpeg`, `audio/wav`, `audio/flac`, `audio/ogg`; `text/plain`, `text/csv`,
+    `text/markdown`, `application/json`, `application/x-ndjson` (вид текста — по расширению имени)
     """
 
     size_bytes: int = pydantic.Field()

@@ -7,6 +7,7 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .anthropic_cache_control import AnthropicCacheControl
 from .provider_preferences import ProviderPreferences
 from .responses_reasoning_config import ResponsesReasoningConfig
+from .responses_request_stop import ResponsesRequestStop
 from .responses_text_config import ResponsesTextConfig
 from .responses_truncation_config import ResponsesTruncationConfig
 
@@ -78,7 +79,7 @@ class ResponsesRequest(UniversalBaseModel):
 
     store: typing.Optional[bool] = pydantic.Field(default=None)
     """
-    Сохранить ответ для последующего извлечения
+    Ответы не хранятся: допустимо только false, true даёт 400
     """
 
     include: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
@@ -88,12 +89,12 @@ class ResponsesRequest(UniversalBaseModel):
 
     previous_response_id: typing.Optional[str] = pydantic.Field(default=None)
     """
-    ID предыдущего ответа для multi-turn conversations
+    Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
     """
 
     truncation: typing.Optional[ResponsesTruncationConfig] = pydantic.Field(default=None)
     """
-    Стратегия усечения для длинных контекстов
+    Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
     """
 
     user: typing.Optional[str] = pydantic.Field(default=None)
@@ -126,6 +127,103 @@ class ResponsesRequest(UniversalBaseModel):
     Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
     Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
     У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+    """
+
+    parallel_tool_calls: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Разрешить модели несколько вызовов функций за ход
+    """
+
+    prompt_cache_key: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+    Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+    """
+
+    session_id: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+    Заголовок x-session-id равносилен полю; поле важнее заголовка
+    """
+
+    prompt_cache_options: typing.Optional[typing.Dict[str, typing.Any]] = pydantic.Field(default=None)
+    """
+    Настройки кэша промпта поставщика, передаются как есть
+    """
+
+    safety_identifier: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+    """
+
+    max_tool_calls: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Предел шагов встроенных инструментов за ответ
+    """
+
+    stop_server_tools_when: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Условие остановки встроенных инструментов, передаётся как есть
+    """
+
+    top_logprobs: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Сколько альтернатив токена вернуть в logprobs (0–20)
+    """
+
+    context_management: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+    """
+
+    modalities: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    Модальности ответа, например ["text", "image"]
+    """
+
+    image_config: typing.Optional[typing.Dict[str, typing.Any]] = pydantic.Field(default=None)
+    """
+    Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+    """
+
+    top_k: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Top-k sampling
+    """
+
+    frequency_penalty: typing.Optional[float] = pydantic.Field(default=None)
+    """
+    Штраф за частоту токенов
+    """
+
+    presence_penalty: typing.Optional[float] = pydantic.Field(default=None)
+    """
+    Штраф за присутствие токенов
+    """
+
+    stop: typing.Optional[ResponsesRequestStop] = pydantic.Field(default=None)
+    """
+    Стоп-последовательности: строка или массив строк
+    """
+
+    background: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Не поддерживается: фонового режима нет. true даёт 400
+    """
+
+    conversation: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+    """
+
+    stream_options: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Не поддерживается: любое значение, кроме null, даёт 400
+    """
+
+    prompt: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    """
+    Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
     """
 
     if IS_PYDANTIC_V2:

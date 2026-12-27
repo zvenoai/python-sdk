@@ -985,6 +985,342 @@ client.chat.send_stream()
 </dl>
 </details>
 
+## Containers
+<details><summary><code>client.containers.<a href="src/zvenoai/containers/client.py">list</a>(...) -> ContainerList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает контейнеры учётной записи, созданные через `POST /v1/containers`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Размер страницы, 1–100, по умолчанию 20
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**after:** `typing.Optional[str]` — Курсор: `last_id` предыдущей страницы
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**order:** `typing.Optional[ListContainersRequestOrder]` — Порядок по времени создания: `desc` (по умолчанию) или `asc`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.<a href="src/zvenoai/containers/client.py">create</a>(...) -> Container</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Создаёт контейнер.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.create(
+    name="name",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` — Название контейнера, до 256 символов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**file_ids:** `typing.Optional[typing.List[str]]` 
+
+Свои файлы Files API (`file_…`), до 20. Они появятся в домашнем каталоге
+контейнера при первом запросе с ним
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expires_after:** `typing.Optional[ContainerExpiresAfter]` — Принимается для совместимости: поставщик усыпляет контейнер после 5 минут простоя
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**memory_limit:** `typing.Optional[str]` — Принимается и сохраняется для совместимости, на песочницу не влияет
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.<a href="src/zvenoai/containers/client.py">get</a>(...) -> Container</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает контейнер.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.get(
+    container_id="container_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**container_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.<a href="src/zvenoai/containers/client.py">delete</a>(...) -> ContainerDeleted</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Удаляет контейнер: дальше он и его файлы недоступны клиенту (404 в ручках
+контейнера и в `/v1/responses`). Песочницу поставщик удаляет сам, через
+30 дней после последнего использования.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.delete(
+    container_id="container_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**container_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Credits
 <details><summary><code>client.credits.<a href="src/zvenoai/credits/client.py">get</a>() -> CreditsResponse</code></summary>
 <dl>
@@ -1461,7 +1797,13 @@ client.files.upload(
 <dl>
 <dd>
 
-**file:** `core.File` — Файл до 32 МБ: PDF, текст в UTF-8 или изображение JPEG, PNG, GIF, WebP. Тип определяется по содержимому
+**file:** `core.File` 
+
+Файл до 100 МиБ (104 857 600 байт). Типы: PDF; изображения JPEG, PNG, GIF, WebP;
+документы DOCX, XLSX, PPTX; аудио MP3, WAV, FLAC, OGG; текст в UTF-8 (обычный
+текст, CSV, JSON, NDJSON, Markdown). Тип определяется по содержимому, а не по
+имени файла или заявленному типу; только вид текста (CSV, JSON, NDJSON, Markdown)
+берётся из расширения имени: `.csv`, `.json`, `.ndjson`/`.jsonl`, `.md`/`.markdown`
     
 </dd>
 </dl>
@@ -1478,6 +1820,22 @@ client.files.upload(
 <dd>
 
 **purpose:** `typing.Optional[str]` — Параметр OpenAI SDK. Принимается с любым значением и не сохраняется
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expires_after_anchor:** `typing.Optional[UploadFilesRequestExpiresAfterAnchor]` — Точка отсчёта срока хранения: только `created_at`. Передаётся вместе с `expires_after[seconds]`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expires_after_seconds:** `typing.Optional[int]` — Срок хранения в секундах от загрузки: от 3600 (1 час) до 2592000 (30 дней)
     
 </dd>
 </dl>
@@ -1615,6 +1973,88 @@ client = ZvenoAI(
 )
 
 client.files.delete(
+    file_id="file_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**file_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**anthropic_version:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.files.<a href="src/zvenoai/files/client.py">get_content</a>(...) -> typing.Iterator[bytes]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+сервисом; загруженный клиентом файл получает 400.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.files.get_content(
     file_id="file_id",
 )
 
@@ -2368,7 +2808,7 @@ client.messages.send_stream(
 
 Поддерживает:
 - Поиск по названию, вендору и описанию (`search`)
-- Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation)
+- Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation, embeddings)
 - Фильтрацию по выходным модальностям (`output_modality`: text, image, audio, embeddings, video)
 - Гибкую сортировку (по цене, контексту, рейтингу и др.)
 - Пагинацию
@@ -2423,9 +2863,9 @@ client.models.list()
 
 **model_type:** `typing.Optional[str]` 
 
-Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation); другое значение — 400.
+Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation, embeddings); другое значение — 400.
 Без фильтра возвращаются только chat и audio_transcription.
-Модели embeddings — в GET /v1/embeddings/models.
+Модели embeddings отдаются только по model_type=embeddings; тот же список — в GET /v1/embeddings/models.
     
 </dd>
 </dl>
@@ -2799,9 +3239,16 @@ client.rerank.rerank(
 - Function calling / tool use
 - Structured output (JSON schema)
 - Reasoning (extended thinking)
-- Multi-turn conversations (`previous_response_id`)
 - Мульти-модельный fallback (`models: [...]`)
 - Настройки выбора провайдера (`provider`)
+
+Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+`background: true`, `conversation`, `stream_options`, `prompt`.
+
+Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
 Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -2940,7 +3387,7 @@ client.responses.send_stream()
 <dl>
 <dd>
 
-**store:** `typing.Optional[bool]` — Сохранить ответ для последующего извлечения
+**store:** `typing.Optional[bool]` — Ответы не хранятся: допустимо только false, true даёт 400
     
 </dd>
 </dl>
@@ -2956,7 +3403,7 @@ client.responses.send_stream()
 <dl>
 <dd>
 
-**previous_response_id:** `typing.Optional[str]` — ID предыдущего ответа для multi-turn conversations
+**previous_response_id:** `typing.Optional[str]` — Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
     
 </dd>
 </dl>
@@ -2964,7 +3411,7 @@ client.responses.send_stream()
 <dl>
 <dd>
 
-**truncation:** `typing.Optional[ResponsesTruncationConfig]` — Стратегия усечения для длинных контекстов
+**truncation:** `typing.Optional[ResponsesTruncationConfig]` — Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
     
 </dd>
 </dl>
@@ -3017,6 +3464,164 @@ client.responses.send_stream()
 Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
 Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
 У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parallel_tool_calls:** `typing.Optional[bool]` — Разрешить модели несколько вызовов функций за ход
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt_cache_key:** `typing.Optional[str]` 
+
+Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**session_id:** `typing.Optional[str]` 
+
+Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+Заголовок x-session-id равносилен полю; поле важнее заголовка
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt_cache_options:** `typing.Optional[typing.Dict[str, typing.Any]]` — Настройки кэша промпта поставщика, передаются как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**safety_identifier:** `typing.Optional[str]` — Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**max_tool_calls:** `typing.Optional[int]` — Предел шагов встроенных инструментов за ответ
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stop_server_tools_when:** `typing.Optional[typing.Any]` — Условие остановки встроенных инструментов, передаётся как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**top_logprobs:** `typing.Optional[int]` — Сколько альтернатив токена вернуть в logprobs (0–20)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**context_management:** `typing.Optional[typing.Any]` — Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**modalities:** `typing.Optional[typing.List[str]]` — Модальности ответа, например ["text", "image"]
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**image_config:** `typing.Optional[typing.Dict[str, typing.Any]]` — Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**top_k:** `typing.Optional[int]` — Top-k sampling
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**frequency_penalty:** `typing.Optional[float]` — Штраф за частоту токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**presence_penalty:** `typing.Optional[float]` — Штраф за присутствие токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stop:** `typing.Optional[SendResponsesStreamRequestStop]` — Стоп-последовательности: строка или массив строк
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `typing.Optional[bool]` — Не поддерживается: фонового режима нет. true даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**conversation:** `typing.Optional[typing.Any]` — Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream_options:** `typing.Optional[typing.Any]` — Не поддерживается: любое значение, кроме null, даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `typing.Optional[typing.Any]` — Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
     
 </dd>
 </dl>
@@ -3058,9 +3663,16 @@ client.responses.send_stream()
 - Function calling / tool use
 - Structured output (JSON schema)
 - Reasoning (extended thinking)
-- Multi-turn conversations (`previous_response_id`)
 - Мульти-модельный fallback (`models: [...]`)
 - Настройки выбора провайдера (`provider`)
+
+Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+`background: true`, `conversation`, `stream_options`, `prompt`.
+
+Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
 Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -3199,7 +3811,7 @@ client.responses.send_stream()
 <dl>
 <dd>
 
-**store:** `typing.Optional[bool]` — Сохранить ответ для последующего извлечения
+**store:** `typing.Optional[bool]` — Ответы не хранятся: допустимо только false, true даёт 400
     
 </dd>
 </dl>
@@ -3215,7 +3827,7 @@ client.responses.send_stream()
 <dl>
 <dd>
 
-**previous_response_id:** `typing.Optional[str]` — ID предыдущего ответа для multi-turn conversations
+**previous_response_id:** `typing.Optional[str]` — Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
     
 </dd>
 </dl>
@@ -3223,7 +3835,7 @@ client.responses.send_stream()
 <dl>
 <dd>
 
-**truncation:** `typing.Optional[ResponsesTruncationConfig]` — Стратегия усечения для длинных контекстов
+**truncation:** `typing.Optional[ResponsesTruncationConfig]` — Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
     
 </dd>
 </dl>
@@ -3276,6 +3888,164 @@ client.responses.send_stream()
 Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
 Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
 У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parallel_tool_calls:** `typing.Optional[bool]` — Разрешить модели несколько вызовов функций за ход
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt_cache_key:** `typing.Optional[str]` 
+
+Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**session_id:** `typing.Optional[str]` 
+
+Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+Заголовок x-session-id равносилен полю; поле важнее заголовка
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt_cache_options:** `typing.Optional[typing.Dict[str, typing.Any]]` — Настройки кэша промпта поставщика, передаются как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**safety_identifier:** `typing.Optional[str]` — Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**max_tool_calls:** `typing.Optional[int]` — Предел шагов встроенных инструментов за ответ
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stop_server_tools_when:** `typing.Optional[typing.Any]` — Условие остановки встроенных инструментов, передаётся как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**top_logprobs:** `typing.Optional[int]` — Сколько альтернатив токена вернуть в logprobs (0–20)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**context_management:** `typing.Optional[typing.Any]` — Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**modalities:** `typing.Optional[typing.List[str]]` — Модальности ответа, например ["text", "image"]
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**image_config:** `typing.Optional[typing.Dict[str, typing.Any]]` — Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**top_k:** `typing.Optional[int]` — Top-k sampling
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**frequency_penalty:** `typing.Optional[float]` — Штраф за частоту токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**presence_penalty:** `typing.Optional[float]` — Штраф за присутствие токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stop:** `typing.Optional[SendResponsesRequestStop]` — Стоп-последовательности: строка или массив строк
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `typing.Optional[bool]` — Не поддерживается: фонового режима нет. true даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**conversation:** `typing.Optional[typing.Any]` — Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream_options:** `typing.Optional[typing.Any]` — Не поддерживается: любое значение, кроме null, даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `typing.Optional[typing.Any]` — Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
     
 </dd>
 </dl>
@@ -3672,6 +4442,523 @@ client.videos.get_content(
 <dd>
 
 **range:** `typing.Optional[str]` — Range-заголовок для частичной загрузки
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Containers Files
+<details><summary><code>client.containers.files.<a href="src/zvenoai/containers/files/client.py">list</a>(...) -> ContainerFileList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает файлы контейнера.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.files.list(
+    container_id="container_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**container_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Размер страницы, 1–1000, по умолчанию 100
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**after:** `typing.Optional[str]` — Курсор: `last_id` предыдущей страницы
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="src/zvenoai/containers/files/client.py">upload</a>(...) -> ContainerFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Добавляет файл в контейнер: новый файл (multipart `file`) сохраняется в Files
+API учётной записи (лимиты Files API), либо берётся свой `file_id`. Файл
+появится в домашнем каталоге при следующем запросе с этим контейнером под
+именем `<последние 8 символов id>-<имя файла>`; до этого его нет в списке
+файлов контейнера. Только для контейнеров, созданных через `POST /v1/containers`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.files.upload(
+    container_id="container_id",
+    file="example_file",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**container_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**file:** `typing.Optional[core.File]` — Новый файл, правила те же, что у `POST /v1/files`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**file_id:** `typing.Optional[str]` — Свой файл Files API (`file_…`)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="src/zvenoai/containers/files/client.py">get</a>(...) -> ContainerFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает метаданные файла контейнера.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.files.get(
+    container_id="container_id",
+    file_id="file_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**container_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**file_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="src/zvenoai/containers/files/client.py">delete</a>(...) -> ContainerFileDeleted</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Скрывает файл: он пропадает из списка и метаданных, содержимое больше не
+отдаётся. Удалить файл внутри песочницы поставщик не даёт: модель видит его,
+пока он не истечёт (30 дней после последнего использования контейнера).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.files.delete(
+    container_id="container_id",
+    file_id="file_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**container_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**file_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="src/zvenoai/containers/files/client.py">get_content</a>(...) -> typing.Iterator[bytes]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Отдаёт содержимое файла контейнера потоком.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.files.get_content(
+    container_id="container_id",
+    file_id="file_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**container_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**file_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="src/zvenoai/containers/files/client.py">promote</a>(...) -> OpenAiFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Сохраняет копию файла контейнера в Files API учётной записи. Новый файл
+(`file_…`) можно скачать через `GET /v1/files/{file_id}/content` и подключать
+к запросам. Копия входит в лимиты Files API (100 файлов и 500 МБ на учётную
+запись, превышение — 400).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from zvenoai import ZvenoAI
+from zvenoai.environment import ZvenoAIEnvironment
+
+client = ZvenoAI(
+    api_key="<token>",
+    environment=ZvenoAIEnvironment.PRODUCTION,
+)
+
+client.containers.files.promote(
+    container_id="container_id",
+    file_id="file_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**container_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**file_id:** `str` 
     
 </dd>
 </dl>

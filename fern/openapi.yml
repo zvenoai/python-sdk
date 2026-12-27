@@ -12,6 +12,7 @@ tags:
 - name: Activity
 - name: Audio
 - name: Chat
+- name: Containers
 - name: Credits
 - name: Embeddings
 - name: Files
@@ -238,6 +239,487 @@ paths:
               $ref: '#/components/schemas/ChatCompletionRequest'
       security:
       - BearerAuth: []
+  /v1/containers:
+    post:
+      operationId: V1ContainerObjects_create
+      summary: Create Container
+      description: Создаёт контейнер.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Container'
+        '400':
+          description: 400 Bad Request — invalid or missing params, malformed input, CORS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateContainerRequest'
+      security:
+      - BearerAuth: []
+    get:
+      operationId: V1ContainerObjects_list
+      summary: List Containers
+      description: Возвращает контейнеры учётной записи, созданные через `POST /v1/containers`.
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        description: Размер страницы, 1–100, по умолчанию 20
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: after
+        in: query
+        required: false
+        description: 'Курсор: `last_id` предыдущей страницы'
+        schema:
+          type: string
+        explode: false
+      - name: order
+        in: query
+        required: false
+        description: 'Порядок по времени создания: `desc` (по умолчанию) или `asc`'
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+        explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerList'
+        '400':
+          description: 400 Bad Request — invalid or missing params, malformed input, CORS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      security:
+      - BearerAuth: []
+  /v1/containers/{container_id}:
+    get:
+      operationId: V1ContainerObjects_retrieve
+      summary: Retrieve Container
+      description: Возвращает контейнер.
+      parameters:
+      - name: container_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Container'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      security:
+      - BearerAuth: []
+    delete:
+      operationId: V1ContainerObjects_delete
+      summary: Delete Container
+      description: 'Удаляет контейнер: дальше он и его файлы недоступны клиенту (404 в ручках
+
+        контейнера и в `/v1/responses`). Песочницу поставщик удаляет сам, через
+
+        30 дней после последнего использования.'
+      parameters:
+      - name: container_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerDeleted'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      security:
+      - BearerAuth: []
+  /v1/containers/{container_id}/files:
+    get:
+      operationId: V1Containers_list
+      summary: List Container Files
+      description: Возвращает файлы контейнера.
+      parameters:
+      - name: container_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        description: Размер страницы, 1–1000, по умолчанию 100
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: after
+        in: query
+        required: false
+        description: 'Курсор: `last_id` предыдущей страницы'
+        schema:
+          type: string
+        explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerFileList'
+        '400':
+          description: 400 Bad Request — invalid or missing params, malformed input, CORS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 404 — контейнера или файла нет в этой учётной записи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 — хранилище контейнеров недоступно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      security:
+      - BearerAuth: []
+    post:
+      operationId: V1Containers_create
+      summary: Create Container File
+      description: 'Добавляет файл в контейнер: новый файл (multipart `file`) сохраняется в Files
+
+        API учётной записи (лимиты Files API), либо берётся свой `file_id`. Файл
+
+        появится в домашнем каталоге при следующем запросе с этим контейнером под
+
+        именем `<последние 8 символов id>-<имя файла>`; до этого его нет в списке
+
+        файлов контейнера. Только для контейнеров, созданных через `POST /v1/containers`.'
+      parameters:
+      - name: container_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerFile'
+        '400':
+          description: 400 Bad Request — invalid or missing params, malformed input, CORS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 404 — контейнера или файла нет в этой учётной записи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: 413 — файл больше 100 МиБ, сохранить его в Files API нельзя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoutesContainerFileUploadMultipart'
+      security:
+      - BearerAuth: []
+  /v1/containers/{container_id}/files/{file_id}:
+    get:
+      operationId: V1Containers_retrieve
+      summary: Retrieve Container File
+      description: Возвращает метаданные файла контейнера.
+      parameters:
+      - name: container_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerFile'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 404 — контейнера или файла нет в этой учётной записи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 — хранилище контейнеров недоступно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      security:
+      - BearerAuth: []
+    delete:
+      operationId: V1Containers_delete
+      summary: Delete Container File
+      description: 'Скрывает файл: он пропадает из списка и метаданных, содержимое больше не
+
+        отдаётся. Удалить файл внутри песочницы поставщик не даёт: модель видит его,
+
+        пока он не истечёт (30 дней после последнего использования контейнера).'
+      parameters:
+      - name: container_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerFileDeleted'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 404 — контейнера или файла нет в этой учётной записи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      security:
+      - BearerAuth: []
+  /v1/containers/{container_id}/files/{file_id}/content:
+    get:
+      operationId: V1Containers_content
+      summary: Retrieve Container File Content
+      description: Отдаёт содержимое файла контейнера потоком.
+      parameters:
+      - name: container_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 404 — контейнера или файла нет в этой учётной записи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 — хранилище контейнеров недоступно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      security:
+      - BearerAuth: []
+  /v1/containers/{container_id}/files/{file_id}/promote:
+    post:
+      operationId: V1Containers_promote
+      summary: Promote Container File
+      description: 'Сохраняет копию файла контейнера в Files API учётной записи. Новый файл
+
+        (`file_…`) можно скачать через `GET /v1/files/{file_id}/content` и подключать
+
+        к запросам. Копия входит в лимиты Files API (100 файлов и 500 МБ на учётную
+
+        запись, превышение — 400).'
+      parameters:
+      - name: container_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenAIFile'
+        '400':
+          description: 400 Bad Request — invalid or missing params, malformed input, CORS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 401 Unauthorized — invalid credentials, expired session, disabled/invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 404 — контейнера или файла нет в этой учётной записи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: 413 — файл больше 100 МиБ, сохранить его в Files API нельзя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 502 — хранилище контейнеров недоступно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+      - Containers
+      security:
+      - BearerAuth: []
   /v1/credits:
     get:
       operationId: V1Credits_getCredits
@@ -388,7 +870,8 @@ paths:
                 - $ref: '#/components/schemas/AnthropicFile'
                 - $ref: '#/components/schemas/OpenAIFile'
         '400':
-          description: 400 — неверный запрос, неподдерживаемый тип файла или параметр, превышен лимит аккаунта
+          description: 400 — неверный запрос, неподдерживаемый тип файла или параметр, превышен лимит аккаунта, скачивание
+            загруженного файла
           content:
             application/json:
               schema:
@@ -412,7 +895,7 @@ paths:
                 - $ref: '#/components/schemas/ErrorResponse'
                 - $ref: '#/components/schemas/AnthropicErrorResponse'
         '413':
-          description: 413 — файл больше 32 МБ
+          description: 413 — файл больше 100 МиБ
           content:
             application/json:
               schema:
@@ -451,6 +934,9 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/RoutesFileUploadMultipart'
+            encoding:
+              expires_after[seconds]:
+                contentType: text/plain
       security:
       - BearerAuth: []
     get:
@@ -511,7 +997,8 @@ paths:
                 - $ref: '#/components/schemas/AnthropicFileList'
                 - $ref: '#/components/schemas/OpenAIFileList'
         '400':
-          description: 400 — неверный запрос, неподдерживаемый тип файла или параметр, превышен лимит аккаунта
+          description: 400 — неверный запрос, неподдерживаемый тип файла или параметр, превышен лимит аккаунта, скачивание
+            загруженного файла
           content:
             application/json:
               schema:
@@ -601,6 +1088,75 @@ paths:
                 anyOf:
                 - $ref: '#/components/schemas/AnthropicFileDeleted'
                 - $ref: '#/components/schemas/OpenAIFileDeleted'
+        '401':
+          description: 401 — неверный или отключённый ключ
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '404':
+          description: '404 — файла нет у этого аккаунта: чужой, удалённый или неизвестный идентификатор'
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+        '502':
+          description: 502 — хранилище файлов недоступно, файл не сохранён либо не удалён
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
+      tags:
+      - Files
+      security:
+      - BearerAuth: []
+  /v1/files/{file_id}/content:
+    get:
+      operationId: V1Files_content
+      summary: Retrieve File Content
+      description: 'Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+
+        сервисом; загруженный клиентом файл получает 400.'
+      parameters:
+      - name: anthropic-version
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          headers:
+            Content-Disposition:
+              required: true
+              description: '`attachment` с именем файла'
+              schema:
+                type: string
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: 400 — неверный запрос, неподдерживаемый тип файла или параметр, превышен лимит аккаунта, скачивание
+            загруженного файла
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/AnthropicErrorResponse'
         '401':
           description: 401 — неверный или отключённый ключ
           content:
@@ -966,7 +1522,7 @@ paths:
 
         - Поиск по названию, вендору и описанию (`search`)
 
-        - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation)
+        - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation, embeddings)
 
         - Фильтрацию по выходным модальностям (`output_modality`: text, image, audio, embeddings, video)
 
@@ -989,12 +1545,12 @@ paths:
       - name: model_type
         in: query
         required: false
-        description: 'Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation); другое значение
-          — 400.
+        description: 'Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation, embeddings); другое
+          значение — 400.
 
           Без фильтра возвращаются только chat и audio_transcription.
 
-          Модели embeddings — в GET /v1/embeddings/models.'
+          Модели embeddings отдаются только по model_type=embeddings; тот же список — в GET /v1/embeddings/models.'
         schema:
           type: string
         explode: false
@@ -1223,11 +1779,23 @@ paths:
 
         - Reasoning (extended thinking)
 
-        - Multi-turn conversations (`previous_response_id`)
-
         - Мульти-модельный fallback (`models: [...]`)
 
         - Настройки выбора провайдера (`provider`)
+
+
+        Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+
+        400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+
+        `background: true`, `conversation`, `stream_options`, `prompt`.
+
+
+        Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+
+        Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+
+        В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
 
         Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
@@ -1783,8 +2351,17 @@ components:
           description: Имя файла
         mime_type:
           type: string
-          description: 'MIME-тип, определённый по содержимому: `application/pdf`, `text/plain`, `image/jpeg`, `image/png`,
-            `image/gif`, `image/webp`'
+          description: 'MIME-тип, определённый по содержимому: `application/pdf`; `image/jpeg`, `image/png`,
+
+            `image/gif`, `image/webp`; `application/vnd.openxmlformats-officedocument.wordprocessingml.document`,
+
+            `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
+
+            `application/vnd.openxmlformats-officedocument.presentationml.presentation`;
+
+            `audio/mpeg`, `audio/wav`, `audio/flac`, `audio/ogg`; `text/plain`, `text/csv`,
+
+            `text/markdown`, `application/json`, `application/x-ndjson` (вид текста — по расширению имени)'
         size_bytes:
           type: integer
           format: int64
@@ -2761,6 +3338,217 @@ components:
           format: int32
           description: Общее количество токенов
       description: Информация об использовании токенов (chat)
+    Container:
+      type: object
+      required:
+      - id
+      - object
+      - name
+      - created_at
+      - status
+      - last_active_at
+      - expires_after
+      properties:
+        id:
+          type: string
+          description: Идентификатор контейнера (`cntr_…`)
+        object:
+          type: string
+          enum:
+          - container
+        name:
+          type: string
+          description: Название, которое дал клиент
+        created_at:
+          type: integer
+          format: int64
+          description: Время создания, Unix-секунды
+        status:
+          type: string
+          enum:
+          - running
+          - expired
+          description: '`running` — контейнер использовали меньше 5 минут назад; `expired` — он спит
+
+            или ещё не запускался. Спящий контейнер просыпается при следующем запросе,
+
+            его файлы домашнего каталога сохраняются'
+        last_active_at:
+          type: integer
+          format: int64
+          description: Последняя активность (создание или запрос с этим контейнером), Unix-секунды
+        expires_after:
+          $ref: '#/components/schemas/ContainerExpiresAfter'
+        memory_limit:
+          type: string
+          description: Объём памяти, указанный при создании. Сохраняется, но не меняет песочницу
+      description: Контейнер песочницы (формат OpenAI `container`)
+    ContainerDeleted:
+      type: object
+      required:
+      - id
+      - object
+      - deleted
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          enum:
+          - container.deleted
+        deleted:
+          type: boolean
+          enum:
+          - true
+      description: Результат удаления контейнера
+    ContainerExpiresAfter:
+      type: object
+      required:
+      - anchor
+      - minutes
+      properties:
+        anchor:
+          type: string
+          enum:
+          - last_active_at
+          description: 'Точка отсчёта: только `last_active_at`'
+        minutes:
+          type: integer
+          format: int32
+          description: Минуты простоя до истечения
+      description: Срок жизни контейнера после последней активности (формат OpenAI)
+    ContainerFile:
+      type: object
+      required:
+      - id
+      - object
+      - container_id
+      - bytes
+      - created_at
+      - path
+      - source
+      properties:
+        id:
+          type: string
+          description: Идентификатор файла контейнера (`cfile_…`)
+        object:
+          type: string
+          enum:
+          - container.file
+        container_id:
+          type: string
+          description: Идентификатор контейнера, как его назвал клиент
+        bytes:
+          type: integer
+          format: int64
+          description: Размер в байтах
+        created_at:
+          type: integer
+          format: int64
+          description: Время создания, Unix-секунды
+        path:
+          type: string
+          description: Путь файла внутри домашнего каталога контейнера
+        source:
+          type: string
+          description: 'Кто создал файл: `assistant` (модель) или `user`'
+      description: Файл в контейнере песочницы (формат OpenAI `container.file`)
+    ContainerFileDeleted:
+      type: object
+      required:
+      - id
+      - object
+      - deleted
+      properties:
+        id:
+          type: string
+        object:
+          type: string
+          enum:
+          - container.file.deleted
+        deleted:
+          type: boolean
+          enum:
+          - true
+      description: Результат удаления файла контейнера
+    ContainerFileList:
+      type: object
+      required:
+      - object
+      - data
+      - has_more
+      - first_id
+      - last_id
+      properties:
+        object:
+          type: string
+          enum:
+          - list
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContainerFile'
+        has_more:
+          type: boolean
+          description: 'Есть ли следующая страница: передайте `last_id` в `after`'
+        first_id:
+          type: string
+          nullable: true
+        last_id:
+          type: string
+          nullable: true
+          description: 'Курсор следующей страницы; страница может быть пустой при `has_more: true`'
+      description: Страница файлов контейнера
+    ContainerList:
+      type: object
+      required:
+      - object
+      - data
+      - has_more
+      - first_id
+      - last_id
+      properties:
+        object:
+          type: string
+          enum:
+          - list
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Container'
+        has_more:
+          type: boolean
+        first_id:
+          type: string
+          nullable: true
+        last_id:
+          type: string
+          nullable: true
+          description: 'Курсор следующей страницы: передайте в `after`'
+      description: Страница контейнеров
+    CreateContainerRequest:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          description: Название контейнера, до 256 символов
+        file_ids:
+          type: array
+          items:
+            type: string
+          description: 'Свои файлы Files API (`file_…`), до 20. Они появятся в домашнем каталоге
+
+            контейнера при первом запросе с ним'
+        expires_after:
+          allOf:
+          - $ref: '#/components/schemas/ContainerExpiresAfter'
+          description: 'Принимается для совместимости: поставщик усыпляет контейнер после 5 минут простоя'
+        memory_limit:
+          type: string
+          description: Принимается и сохраняется для совместимости, на песочницу не влияет
+      description: Тело создания контейнера
     CreateVideoRequest:
       type: object
       required:
@@ -3600,6 +4388,7 @@ components:
       - filename
       - purpose
       - status
+      - expires_at
       properties:
         id:
           type: string
@@ -3630,6 +4419,11 @@ components:
           enum:
           - processed
           description: 'Состояние: файл готов сразу после загрузки'
+        expires_at:
+          type: integer
+          format: int64
+          nullable: true
+          description: Когда файл будет удалён, Unix-секунды; `null` без `expires_after`
       description: Файл в формате OpenAI Files API (запрос без заголовка `anthropic-version`)
     OpenAIFileDeleted:
       type: object
@@ -4185,7 +4979,7 @@ components:
           description: Метаданные запроса
         store:
           type: boolean
-          description: Сохранить ответ для последующего извлечения
+          description: 'Ответы не хранятся: допустимо только false, true даёт 400'
         include:
           type: array
           items:
@@ -4193,11 +4987,12 @@ components:
           description: Дополнительные поля ответа (usage, reasoning.encrypted_content, etc.)
         previous_response_id:
           type: string
-          description: ID предыдущего ответа для multi-turn conversations
+          description: 'Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт
+            400'
         truncation:
           allOf:
           - $ref: '#/components/schemas/ResponsesTruncationConfig'
-          description: Стратегия усечения для длинных контекстов
+          description: Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
         user:
           type: string
           description: Идентификатор пользователя
@@ -4223,6 +5018,77 @@ components:
             Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
 
             У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.'
+        parallel_tool_calls:
+          type: boolean
+          description: Разрешить модели несколько вызовов функций за ход
+        prompt_cache_key:
+          type: string
+          nullable: true
+          description: 'Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной
+            записи.
+
+            Другие учётные записи этот контейнер не видят, даже назвав тот же ключ'
+        session_id:
+          type: string
+          description: 'Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+
+            Заголовок x-session-id равносилен полю; поле важнее заголовка'
+        prompt_cache_options:
+          type: object
+          additionalProperties: {}
+          description: Настройки кэша промпта поставщика, передаются как есть
+        safety_identifier:
+          type: string
+          description: Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+        max_tool_calls:
+          type: integer
+          format: int32
+          description: Предел шагов встроенных инструментов за ответ
+        stop_server_tools_when:
+          description: Условие остановки встроенных инструментов, передаётся как есть
+        top_logprobs:
+          type: integer
+          format: int32
+          description: Сколько альтернатив токена вернуть в logprobs (0–20)
+        context_management:
+          description: Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+        modalities:
+          type: array
+          items:
+            type: string
+          description: Модальности ответа, например ["text", "image"]
+        image_config:
+          type: object
+          additionalProperties: {}
+          description: Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+        top_k:
+          type: integer
+          format: int32
+          description: Top-k sampling
+        frequency_penalty:
+          type: number
+          format: double
+          description: Штраф за частоту токенов
+        presence_penalty:
+          type: number
+          format: double
+          description: Штраф за присутствие токенов
+        stop:
+          anyOf:
+          - type: string
+          - type: array
+            items:
+              type: string
+          description: 'Стоп-последовательности: строка или массив строк'
+        background:
+          type: boolean
+          description: 'Не поддерживается: фонового режима нет. true даёт 400'
+        conversation:
+          description: 'Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400'
+        stream_options:
+          description: 'Не поддерживается: любое значение, кроме null, даёт 400'
+        prompt:
+          description: 'Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400'
       description: Запрос Responses API (OpenAI Responses API совместимый)
     ResponsesResponse:
       type: object
@@ -5443,15 +6309,43 @@ components:
       required:
       - file
       - model
+    RoutesContainerFileUploadMultipart:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: Новый файл, правила те же, что у `POST /v1/files`
+        file_id:
+          type: string
+          description: Свой файл Files API (`file_…`)
+      required: []
     RoutesFileUploadMultipart:
       type: object
       properties:
         file:
           type: string
           format: binary
-          description: 'Файл до 32 МБ: PDF, текст в UTF-8 или изображение JPEG, PNG, GIF, WebP. Тип определяется по содержимому'
+          description: 'Файл до 100 МиБ (104 857 600 байт). Типы: PDF; изображения JPEG, PNG, GIF, WebP;
+
+            документы DOCX, XLSX, PPTX; аудио MP3, WAV, FLAC, OGG; текст в UTF-8 (обычный
+
+            текст, CSV, JSON, NDJSON, Markdown). Тип определяется по содержимому, а не по
+
+            имени файла или заявленному типу; только вид текста (CSV, JSON, NDJSON, Markdown)
+
+            берётся из расширения имени: `.csv`, `.json`, `.ndjson`/`.jsonl`, `.md`/`.markdown`'
         purpose:
           type: string
           description: Параметр OpenAI SDK. Принимается с любым значением и не сохраняется
+        expires_after[anchor]:
+          type: string
+          enum:
+          - created_at
+          description: 'Точка отсчёта срока хранения: только `created_at`. Передаётся вместе с `expires_after[seconds]`'
+        expires_after[seconds]:
+          type: integer
+          format: int64
+          description: 'Срок хранения в секундах от загрузки: от 3600 (1 час) до 2592000 (30 дней)'
       required:
       - file

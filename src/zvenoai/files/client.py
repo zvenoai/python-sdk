@@ -9,6 +9,7 @@ from .raw_client import AsyncRawFilesClient, RawFilesClient
 from .types.delete_files_response import DeleteFilesResponse
 from .types.get_files_response import GetFilesResponse
 from .types.list_files_response import ListFilesResponse
+from .types.upload_files_request_expires_after_anchor import UploadFilesRequestExpiresAfterAnchor
 from .types.upload_files_response import UploadFilesResponse
 
 # this is used as the default value for optional parameters
@@ -97,6 +98,8 @@ class FilesClient:
         file: core.File,
         anthropic_version: typing.Optional[str] = None,
         purpose: typing.Optional[str] = OMIT,
+        expires_after_anchor: typing.Optional[UploadFilesRequestExpiresAfterAnchor] = OMIT,
+        expires_after_seconds: typing.Optional[int] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UploadFilesResponse:
         """
@@ -112,6 +115,12 @@ class FilesClient:
 
         purpose : typing.Optional[str]
             Параметр OpenAI SDK. Принимается с любым значением и не сохраняется
+
+        expires_after_anchor : typing.Optional[UploadFilesRequestExpiresAfterAnchor]
+            Точка отсчёта срока хранения: только `created_at`. Передаётся вместе с `expires_after[seconds]`
+
+        expires_after_seconds : typing.Optional[int]
+            Срок хранения в секундах от загрузки: от 3600 (1 час) до 2592000 (30 дней)
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -131,7 +140,12 @@ class FilesClient:
         client.files.upload()
         """
         _response = self._raw_client.upload(
-            file=file, anthropic_version=anthropic_version, purpose=purpose, request_options=request_options
+            file=file,
+            anthropic_version=anthropic_version,
+            purpose=purpose,
+            expires_after_anchor=expires_after_anchor,
+            expires_after_seconds=expires_after_seconds,
+            request_options=request_options,
         )
         return _response.data
 
@@ -213,6 +227,47 @@ class FilesClient:
             file_id, anthropic_version=anthropic_version, request_options=request_options
         )
         return _response.data
+
+    def get_content(
+        self,
+        file_id: str,
+        *,
+        anthropic_version: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.Iterator[bytes]:
+        """
+        Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+        сервисом; загруженный клиентом файл получает 400.
+
+        Parameters
+        ----------
+        file_id : str
+
+        anthropic_version : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration. You can pass in configuration such as `chunk_size`, and more to customize the request and response.
+
+        Returns
+        -------
+        typing.Iterator[bytes]
+            The request has succeeded.
+
+        Examples
+        --------
+        from zvenoai import ZvenoAI
+
+        client = ZvenoAI(
+            api_key="YOUR_API_KEY",
+        )
+        client.files.get_content(
+            file_id="file_id",
+        )
+        """
+        with self._raw_client.get_content(
+            file_id, anthropic_version=anthropic_version, request_options=request_options
+        ) as r:
+            yield from r.data
 
 
 class AsyncFilesClient:
@@ -305,6 +360,8 @@ class AsyncFilesClient:
         file: core.File,
         anthropic_version: typing.Optional[str] = None,
         purpose: typing.Optional[str] = OMIT,
+        expires_after_anchor: typing.Optional[UploadFilesRequestExpiresAfterAnchor] = OMIT,
+        expires_after_seconds: typing.Optional[int] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UploadFilesResponse:
         """
@@ -320,6 +377,12 @@ class AsyncFilesClient:
 
         purpose : typing.Optional[str]
             Параметр OpenAI SDK. Принимается с любым значением и не сохраняется
+
+        expires_after_anchor : typing.Optional[UploadFilesRequestExpiresAfterAnchor]
+            Точка отсчёта срока хранения: только `created_at`. Передаётся вместе с `expires_after[seconds]`
+
+        expires_after_seconds : typing.Optional[int]
+            Срок хранения в секундах от загрузки: от 3600 (1 час) до 2592000 (30 дней)
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -347,7 +410,12 @@ class AsyncFilesClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.upload(
-            file=file, anthropic_version=anthropic_version, purpose=purpose, request_options=request_options
+            file=file,
+            anthropic_version=anthropic_version,
+            purpose=purpose,
+            expires_after_anchor=expires_after_anchor,
+            expires_after_seconds=expires_after_seconds,
+            request_options=request_options,
         )
         return _response.data
 
@@ -447,3 +515,53 @@ class AsyncFilesClient:
             file_id, anthropic_version=anthropic_version, request_options=request_options
         )
         return _response.data
+
+    async def get_content(
+        self,
+        file_id: str,
+        *,
+        anthropic_version: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.AsyncIterator[bytes]:
+        """
+        Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+        сервисом; загруженный клиентом файл получает 400.
+
+        Parameters
+        ----------
+        file_id : str
+
+        anthropic_version : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration. You can pass in configuration such as `chunk_size`, and more to customize the request and response.
+
+        Returns
+        -------
+        typing.AsyncIterator[bytes]
+            The request has succeeded.
+
+        Examples
+        --------
+        import asyncio
+
+        from zvenoai import AsyncZvenoAI
+
+        client = AsyncZvenoAI(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.files.get_content(
+                file_id="file_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        async with self._raw_client.get_content(
+            file_id, anthropic_version=anthropic_version, request_options=request_options
+        ) as r:
+            async for _chunk in r.data:
+                yield _chunk

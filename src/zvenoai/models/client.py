@@ -42,7 +42,7 @@ class ModelsClient:
 
         Поддерживает:
         - Поиск по названию, вендору и описанию (`search`)
-        - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation)
+        - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation, embeddings)
         - Фильтрацию по выходным модальностям (`output_modality`: text, image, audio, embeddings, video)
         - Гибкую сортировку (по цене, контексту, рейтингу и др.)
         - Пагинацию
@@ -56,9 +56,9 @@ class ModelsClient:
             Поиск по названию, вендору или описанию
 
         model_type : typing.Optional[str]
-            Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation); другое значение — 400.
+            Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation, embeddings); другое значение — 400.
             Без фильтра возвращаются только chat и audio_transcription.
-            Модели embeddings — в GET /v1/embeddings/models.
+            Модели embeddings отдаются только по model_type=embeddings; тот же список — в GET /v1/embeddings/models.
 
         output_modality : typing.Optional[typing.Union[str, typing.Sequence[str]]]
             Фильтр по выходным модальностям (text, image, audio, embeddings, video), значения через запятую; неизвестное значение — 400.
@@ -181,7 +181,7 @@ class AsyncModelsClient:
 
         Поддерживает:
         - Поиск по названию, вендору и описанию (`search`)
-        - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation)
+        - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation, embeddings)
         - Фильтрацию по выходным модальностям (`output_modality`: text, image, audio, embeddings, video)
         - Гибкую сортировку (по цене, контексту, рейтингу и др.)
         - Пагинацию
@@ -195,9 +195,9 @@ class AsyncModelsClient:
             Поиск по названию, вендору или описанию
 
         model_type : typing.Optional[str]
-            Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation); другое значение — 400.
+            Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation, embeddings); другое значение — 400.
             Без фильтра возвращаются только chat и audio_transcription.
-            Модели embeddings — в GET /v1/embeddings/models.
+            Модели embeddings отдаются только по model_type=embeddings; тот же список — в GET /v1/embeddings/models.
 
         output_modality : typing.Optional[typing.Union[str, typing.Sequence[str]]]
             Фильтр по выходным модальностям (text, image, audio, embeddings, video), значения через запятую; неизвестное значение — 400.

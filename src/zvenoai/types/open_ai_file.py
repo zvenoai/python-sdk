@@ -49,6 +49,11 @@ class OpenAiFile(UniversalBaseModel):
     Состояние: файл готов сразу после загрузки
     """
 
+    expires_at: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Когда файл будет удалён, Unix-секунды; `null` без `expires_after`
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:
