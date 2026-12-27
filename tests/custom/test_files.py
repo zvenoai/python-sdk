@@ -118,3 +118,20 @@ def test_container_files_page_and_not_found(server, client):
     assert page.has_more is True
     with pytest.raises(NotFoundError):
         client.containers.get("cntr_2")
+
+
+def test_container_reads_and_deletes_reach_their_urls(server, client):
+    data = bytes([0, 255, 10, 13, 128])
+    server.on("GET", "/v1/containers", {"object": "list", "data": [CONTAINER], "has_more": False})
+    server.on("GET", "/v1/containers/cntr_1/files/cfile_1", CONTAINER_FILE)
+    server.on("GET", "/v1/containers/cntr_1/files/cfile_1/content", data)
+    server.on(
+        "DELETE",
+        "/v1/containers/cntr_1/files/cfile_1",
+        {"id": "cfile_1", "object": "container.file.deleted", "deleted": True},
+    )
+
+    assert [container.id for container in client.containers.list().data] == ["cntr_1"]
+    assert client.containers.files.get("cntr_1", "cfile_1").path == "/home/a.txt"
+    assert b"".join(client.containers.files.get_content("cntr_1", "cfile_1")) == data
+    assert client.containers.files.delete("cntr_1", "cfile_1").deleted is True
